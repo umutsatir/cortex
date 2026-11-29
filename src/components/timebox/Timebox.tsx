@@ -220,7 +220,8 @@ export function Timebox() {
           {hasAccounts && (
             <IconButton
               onClick={() => ensureEvents(timeboxDate, { force: true })}
-              title={calIssue ? `${calIssue.label}: ${calIssue.error ?? ''}` : t('Refresh calendars')}
+              title={calIssue ? calIssue.label : t('Refresh calendars')}
+              hint={calIssue ? calIssue.error ?? undefined : t('Fetch the latest events from your connected calendars.')}
               tone={calIssue ? 'var(--warn)' : undefined}
               size={26}
             >
@@ -230,11 +231,11 @@ export function Timebox() {
               </svg>
             </IconButton>
           )}
-          <IconButton onClick={() => navigateTimeboxDate('prev')} size={26} title="Previous day">
+          <IconButton onClick={() => navigateTimeboxDate('prev')} size={26} title={t('Previous day')}>
             <Chevron dir="left" />
           </IconButton>
           <PillButton onClick={() => navigateTimeboxDate('today')} active={isCurToday}>{t('Today')}</PillButton>
-          <IconButton onClick={() => navigateTimeboxDate('next')} size={26} title="Next day">
+          <IconButton onClick={() => navigateTimeboxDate('next')} size={26} title={t('Next day')}>
             <Chevron dir="right" />
           </IconButton>
         </div>
@@ -253,7 +254,11 @@ export function Timebox() {
         </span>
         <span className="text-[14px] font-semibold tracking-[-0.01em] truncate" style={{ color: 'var(--ink)' }}>{dayLabel}</span>
         <div className="ml-auto flex items-center gap-0.5 flex-shrink-0">
-          <IconButton onClick={() => { void planMyDay(timeboxDate); }} title={`${t('Plan my day')} (P)`} size={26}>
+          <IconButton onClick={() => { void planMyDay(timeboxDate); }} title={t('Plan my day')}
+            hint={t('Fills this day’s unscheduled tasks into your free time, between calendar events and within your work hours. Higher priority first, with breaks between tasks.')}
+            shortcut="P"
+            size={26}
+          >
             {/* Magic wand */}
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
               <path d="M2.5 13.5l7-7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -262,7 +267,10 @@ export function Timebox() {
             </svg>
           </IconButton>
           {hasOpenBlocks && (
-            <IconButton onClick={() => { void clearTimebox(timeboxDate); }} title={t('Clear timebox')} size={26}>
+            <IconButton onClick={() => { void clearTimebox(timeboxDate); }} title={t('Clear timebox')}
+              hint={t('Takes every unfinished task off this day’s timebox. The tasks stay on the day, just without a time. ⌘Z brings them back.')}
+              size={26}
+            >
               {/* Eraser */}
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                 <path d="M9.2 2.8l4 4a1 1 0 010 1.4L8 13.4H4.6L2.8 11.6a1 1 0 010-1.4l5-5 1.4-2.4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />

@@ -41,10 +41,10 @@ export function WeekNav({ onTodayClick }: Props) {
       </div>
 
       <div className="flex items-center gap-0.5 ml-1">
-        <IconButton onClick={() => navigateWeek('prev')} size={26} title="Previous week">
+        <IconButton onClick={() => navigateWeek('prev')} size={26} title={t('Previous week')}>
           <Chevron dir="left" />
         </IconButton>
-        <IconButton onClick={() => navigateWeek('next')} size={26} title="Next week">
+        <IconButton onClick={() => navigateWeek('next')} size={26} title={t('Next week')}>
           <Chevron dir="right" />
         </IconButton>
       </div>

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
+import { Tooltip } from './Tooltip';
 
 export const TOOLBAR_H = 52;
 /** Room for the macOS traffic lights when a toolbar starts at the window's left edge. */
@@ -38,18 +39,21 @@ export function Toolbar({ children, paddingLeft = 16, paddingRight = 12 }: {
   );
 }
 
-export function IconButton({ onClick, title, active = false, tone, size = 28, children }: {
+export function IconButton({ onClick, title, hint, shortcut, active = false, tone, size = 28, children }: {
   onClick: () => void;
+  /** Name shown in the tooltip and read by screen readers. */
   title?: string;
+  /** What the button does, for actions an icon can't explain on its own. */
+  hint?: string;
+  shortcut?: string;
   active?: boolean;
   tone?: string;
   size?: number;
   children: ReactNode;
 }) {
-  return (
+  const button = (
     <button
       onClick={onClick}
-      title={title}
       aria-label={title}
       aria-pressed={active}
       className="cx-press flex items-center justify-center flex-shrink-0 hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
@@ -64,6 +68,7 @@ export function IconButton({ onClick, title, active = false, tone, size = 28, ch
       {children}
     </button>
   );
+  return title ? <Tooltip label={title} hint={hint} shortcut={shortcut}>{button}</Tooltip> : button;
 }
 
 /** Small bordered button: "Today" and other secondary actions in a toolbar. */
@@ -169,8 +174,11 @@ export function ViewSwitcher() {
 export function PanelToggle({ side }: { side: 'left' | 'right' }) {
   const shown = useTaskStore((s) => (side === 'left' ? s.showBrainDump : s.showTimebox));
   const toggle = useTaskStore((s) => (side === 'left' ? s.toggleBrainDump : s.toggleTimebox));
+  const t = useT();
   return (
-    <IconButton onClick={toggle} active={shown} title={side === 'left' ? 'Toggle sidebar (B)' : 'Toggle timebox (T)'}>
+    <IconButton onClick={toggle} active={shown} title={t(side === 'left' ? 'Toggle sidebar' : 'Toggle timebox')}
+      shortcut={side === 'left' ? 'B' : 'T'}
+    >
       <PanelIcon side={side} open={shown} />
     </IconButton>
   );
@@ -180,7 +188,9 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
 export function StatsButton() {
   const t = useT();
   return (
-    <IconButton onClick={() => window.dispatchEvent(new Event('cortex:open-stats'))} title={t('Stats')}>
+    <IconButton onClick={() => window.dispatchEvent(new Event('cortex:open-stats'))} title={t('Stats')}
+      hint={t('Done vs. planned, time blocked, your streak and how accurate your estimates are.')}
+    >
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
         <path d="M3 13.5V9M8 13.5V3M13 13.5V6.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
@@ -194,7 +204,9 @@ export function SearchButton() {
   return (
     <IconButton
       onClick={() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true }))}
-      title={`${t('Search')} (⌘K)`}
+      title={t('Search')}
+      hint={t('Find a task, jump to a day or run any command.')}
+      shortcut="⌘K"
     >
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
         <circle cx="7" cy="7" r="4.5" stroke="currentColor" strokeWidth="1.5" />

@@ -256,6 +256,14 @@ const dict: Record<Lang, Record<string, string>> = {
     'Previous month': 'Önceki ay',
     'Clear matrix': 'Matrisi boşalt',
     'tasks removed from the matrix': 'görev matristen kaldırıldı',
+    'Done vs. planned, time blocked, your streak and how accurate your estimates are.': 'Yapılan / planlanan, zaman blokları, serin ve tahminlerinin ne kadar tuttuğu.',
+    'Find a task, jump to a day or run any command.': 'Görev bul, bir güne git ya da herhangi bir komutu çalıştır.',
+    'Fetch the latest events from your connected calendars.': 'Bağlı takvimlerinden en güncel etkinlikleri çeker.',
+    'Previous day': 'Önceki gün',
+    'Next day': 'Sonraki gün',
+    'Fills this day’s unscheduled tasks into your free time, between calendar events and within your work hours. Higher priority first, with breaks between tasks.': 'Bu günün saati belirlenmemiş görevlerini, takvim etkinliklerinin arasındaki boş zamana ve çalışma saatlerinin içine yerleştirir. Önce yüksek öncelik, görevler arasında mola.',
+    'Takes every unfinished task off this day’s timebox. The tasks stay on the day, just without a time. ⌘Z brings them back.': 'Bu günün zaman çizelgesindeki bitmemiş tüm görevleri kaldırır. Görevler günde kalır, sadece saatleri silinir. ⌘Z ile geri alınır.',
+    'Takes the tasks shown here out of the four quadrants, including automatic placements. The tasks themselves are kept. ⌘Z brings them back.': 'Burada görünen görevleri, otomatik yerleştirilenler dahil, dört bölmeden çıkarır. Görevlerin kendisi silinmez. ⌘Z ile geri alınır.',
   },
 };
 
