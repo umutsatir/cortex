@@ -4,6 +4,16 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.4.1 — 2026-11-29
+
+### Improved
+- **Buttons explain themselves.** Hover over a toolbar button to see its name, its shortcut and, for actions like Plan my day, Clear timebox and Clear matrix, exactly what it will do.
+
+---
+
+### İyileştirmeler
+- **Butonlar ne yaptığını söylüyor.** Bir araç çubuğu butonunun üzerine gelince adı ve kısayolu görünür. Günümü planla, Zaman çizelgesini boşalt ve Matrisi boşalt gibi işlemlerde ne yapacağı da tam olarak yazar.
+
 ## v0.4.0 — 2026-11-27
 
 ### New
