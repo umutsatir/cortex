@@ -1,11 +1,13 @@
 // Test helpers: pin "now" and reset the in-memory stores between tests.
-// Outside Tauri the db layer throws and the task store keeps working in memory.
+// Each test gets a fresh in-memory task repo (see `resetStores`).
 import { vi } from 'vitest';
 import { startOfWeek } from 'date-fns';
 import { useTaskStore } from '../store/taskStore';
 import { useGeneralStore } from '../store/generalStore';
 import { useLabelStore } from '../store/labelStore';
 import { useToastStore } from '../store/toastStore';
+import { setTaskRepo } from '../store/tasks/writes';
+import { createMemoryTaskRepo } from '../lib/taskRepo';
 import type { Task } from '../types';
 
 const generalInitial = useGeneralStore.getState();
@@ -30,6 +32,7 @@ export function resetStores(today = TODAY) {
   useGeneralStore.setState(generalInitial, true);
   useLabelStore.setState({ ...labelInitial, labels: [] }, true);
   useToastStore.setState({ toasts: [] });
+  setTaskRepo(createMemoryTaskRepo());
   useTaskStore.setState({
     tasks: [],
     currentView: 'main',

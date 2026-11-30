@@ -1,58 +1,39 @@
 import Database from '@tauri-apps/plugin-sql';
 import type { Task, TaskUpdate } from '../types';
+import { pendingMigrations } from './migrations';
+import { createMemoryTaskRepo, type TaskRepo } from './taskRepo';
 
 // @ts-expect-error Tauri injects this global in the webview
 const isTauri = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
 
-let _db: Database | null = null;
+let dbPromise: Promise<Database> | null = null;
 
-async function getDb(): Promise<Database> {
-  if (!isTauri) throw new Error('Not running inside Tauri');
-  if (!_db) {
-    _db = await Database.load('sqlite:cortex.db');
-    await initSchema(_db);
-    await migrateSchema(_db);
-  }
-  return _db;
+function getDb(): Promise<Database> {
+  if (!isTauri) return Promise.reject(new Error('Not running inside Tauri'));
+  // One shared promise, so concurrent first calls don't run the migrations twice.
+  dbPromise ??= openDb().catch((e: unknown) => {
+    dbPromise = null; // let the next call try again
+    throw e;
+  });
+  return dbPromise;
 }
 
-async function initSchema(db: Database): Promise<void> {
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS tasks (
-      id TEXT PRIMARY KEY,
-      title TEXT NOT NULL,
-      is_completed INTEGER DEFAULT 0,
-      scheduled_date TEXT,
-      timebox_start TEXT,
-      timebox_end TEXT,
-      eisenhower_quadrant TEXT,
-      due_date TEXT,
-      estimated_minutes INTEGER,
-      priority TEXT,
-      label TEXT,
-      notes TEXT,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL
-    )
-  `);
+async function openDb(): Promise<Database> {
+  const db = await Database.load('sqlite:cortex.db');
+  await migrate(db);
+  return db;
 }
 
-async function migrateSchema(db: Database): Promise<void> {
-  const newCols: [string, string][] = [
-    ['due_date', 'TEXT'],
-    ['estimated_minutes', 'INTEGER'],
-    ['priority', 'TEXT'],
-    ['label', 'TEXT'],
-    ['notes', 'TEXT'],
-    ['recurrence', 'TEXT'],
-    ['completed_at', 'TEXT'],
-  ];
-  for (const [col, type] of newCols) {
-    try {
-      await db.execute(`ALTER TABLE tasks ADD COLUMN ${col} ${type}`);
-    } catch {
-      // Column already exists
+/** Runs the pending migrations in order, bumping `user_version` after each one. */
+async function migrate(db: Database): Promise<void> {
+  const [{ user_version }] = await db.select<{ user_version: number }[]>('PRAGMA user_version');
+  for (const migration of pendingMigrations(user_version)) {
+    // Re-read the columns each time: the previous migration may have changed them.
+    const columns = await db.select<{ name: string }[]>('PRAGMA table_info(tasks)');
+    for (const sql of migration.statements(new Set(columns.map((c) => c.name)))) {
+      await db.execute(sql);
     }
+    await db.execute(`PRAGMA user_version = ${migration.version}`);
   }
 }
 
@@ -79,13 +60,13 @@ function rowToTask(row: RawRow): Task {
   };
 }
 
-export async function dbGetAllTasks(): Promise<Task[]> {
+async function getAllTasks(): Promise<Task[]> {
   const db = await getDb();
   const rows = await db.select<RawRow[]>('SELECT * FROM tasks ORDER BY created_at ASC');
   return rows.map(rowToTask);
 }
 
-export async function dbCreateTask(task: Task): Promise<void> {
+async function createTask(task: Task): Promise<void> {
   const db = await getDb();
   await db.execute(
     `INSERT INTO tasks (id, title, is_completed, scheduled_date, timebox_start, timebox_end,
@@ -107,36 +88,35 @@ const ALLOWED_UPDATE_FIELDS = [
   'eisenhower_quadrant', 'due_date', 'estimated_minutes', 'priority', 'label', 'notes', 'recurrence', 'completed_at', 'updated_at',
 ] as const;
 
-export async function dbUpdateTask(id: string, updates: TaskUpdate): Promise<void> {
-  const db = await getDb();
-  const now = new Date().toISOString();
-  const merged = { ...updates, updated_at: now };
-  const entries = Object.entries(merged).filter(([k]) =>
+/** `UPDATE tasks SET …` for the allowed fields in `fields`; does nothing when there are none. */
+async function setFields(id: string, fields: Record<string, unknown>): Promise<void> {
+  const entries = Object.entries(fields).filter(([k]) =>
     ALLOWED_UPDATE_FIELDS.includes(k as (typeof ALLOWED_UPDATE_FIELDS)[number])
   );
   if (entries.length === 0) return;
-
-  const setClauses = entries.map(([key], i) => `${key} = $${i + 2}`).join(', ');
-  const values: unknown[] = [
-    id,
-    ...entries.map(([, v]) => (typeof v === 'boolean' ? (v ? 1 : 0) : v)),
-  ];
-  await db.execute(`UPDATE tasks SET ${setClauses} WHERE id = $1`, values);
-}
-
-/** Writes every editable field of `task` back (used by undo). */
-export async function dbReplaceTask(task: Task): Promise<void> {
-  const { id, created_at: _c, ...rest } = task;
   const db = await getDb();
-  const entries = Object.entries(rest).filter(([k]) =>
-    ALLOWED_UPDATE_FIELDS.includes(k as (typeof ALLOWED_UPDATE_FIELDS)[number])
-  );
   const setClauses = entries.map(([key], i) => `${key} = $${i + 2}`).join(', ');
   const values: unknown[] = [id, ...entries.map(([, v]) => (typeof v === 'boolean' ? (v ? 1 : 0) : v))];
   await db.execute(`UPDATE tasks SET ${setClauses} WHERE id = $1`, values);
 }
 
-export async function dbDeleteTask(id: string): Promise<void> {
+const updateTask = (id: string, updates: TaskUpdate) =>
+  setFields(id, { ...updates, updated_at: new Date().toISOString() });
+
+const replaceTask = ({ id, created_at: _c, ...rest }: Task) => setFields(id, rest);
+
+async function deleteTask(id: string): Promise<void> {
   const db = await getDb();
   await db.execute('DELETE FROM tasks WHERE id = $1', [id]);
 }
+
+const sqliteTaskRepo: TaskRepo = {
+  getAll: getAllTasks,
+  create: createTask,
+  update: updateTask,
+  delete: deleteTask,
+  replace: replaceTask,
+};
+
+/** SQLite inside the app; in the browser (vite dev, tests) tasks live in memory only. */
+export const createTaskRepo = (): TaskRepo => (isTauri ? sqliteTaskRepo : createMemoryTaskRepo());

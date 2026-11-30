@@ -278,6 +278,8 @@ const dict: Record<Lang, Record<string, string>> = {
     'Press keys…': 'Tuşlara bas…',
     'Quick add can’t use {keys}: another app on this Mac already uses it (often Raycast, Alfred or ChatGPT).': 'Hızlı ekleme {keys} kısayolunu kullanamıyor: bu Mac’te başka bir uygulama zaten kullanıyor (genelde Raycast, Alfred ya da ChatGPT).',
     'Quick add can’t use {keys}: it isn’t a valid shortcut.': 'Hızlı ekleme {keys} kısayolunu kullanamıyor: geçerli bir kısayol değil.',
+    'Couldn’t save your change. It may be gone after Cortex restarts.': 'Değişiklik kaydedilemedi. Cortex yeniden açılınca kaybolabilir.',
+    'Couldn’t load your tasks.': 'Görevler yüklenemedi.',
   },
 };
 

@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { format } from 'date-fns';
 import { useTaskStore } from './taskStore';
 import { useGeneralStore } from './generalStore';
-import { advance, byId, makeTask, NOW, pinNow, resetStores, tasks, TODAY } from '../test/stores';
+import { setTaskRepo } from './tasks/writes';
+import { createMemoryTaskRepo, type TaskRepo } from '../lib/taskRepo';
+import { advance, byId, makeTask, NOW, pinNow, resetStores, tasks, toastTexts, TODAY } from '../test/stores';
 
 const store = () => useTaskStore.getState();
 const seed = (...list: ReturnType<typeof makeTask>[]) => useTaskStore.setState({ tasks: list });
@@ -60,11 +62,65 @@ describe('taskStore: CRUD', () => {
     expect(store().selectedTaskId).toBeNull();
   });
 
-  it('init marks the store initialized and keeps in-memory tasks when the db is unavailable', async () => {
+  it('init loads the stored tasks once and marks the store initialized', async () => {
+    setTaskRepo(createMemoryTaskRepo([makeTask({ id: 'a' })]));
+    await store().init();
+    expect(store().initialized).toBe(true);
+    expect(tasks().map((x) => x.id)).toEqual(['a']);
+    seed();
+    await store().init();
+    expect(tasks()).toEqual([]);
+  });
+
+  it('writes reach the repo', async () => {
+    const repo = createMemoryTaskRepo();
+    setTaskRepo(repo);
+    const t = await store().addTask('X');
+    await store().updateTask(t.id, { title: 'Y' });
+    expect((await repo.getAll()).map((x) => x.title)).toEqual(['Y']);
+    await store().undo();
+    expect((await repo.getAll()).map((x) => x.title)).toEqual(['X']);
+    await store().deleteTask(t.id);
+    expect(await repo.getAll()).toEqual([]);
+  });
+});
+
+describe('taskStore: storage failures', () => {
+  const failing = (): TaskRepo => {
+    const fail = () => Promise.reject(new Error('disk I/O error'));
+    return { getAll: fail, create: fail, update: fail, delete: fail, replace: fail };
+  };
+  let consoleError: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    setTaskRepo(failing());
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => { consoleError.mockRestore(); });
+
+  it('init keeps in-memory tasks, marks the store initialized and tells the user', async () => {
     seed(makeTask({ id: 'a' }));
     await store().init();
     expect(store().initialized).toBe(true);
     expect(tasks().map((x) => x.id)).toEqual(['a']);
+    expect(toastTexts()).toEqual(['Couldn’t load your tasks.']);
+    expect(consoleError).toHaveBeenCalledOnce();
+  });
+
+  it('a failed write keeps the change on screen, logs it and shows one toast without throwing', async () => {
+    const t = await store().addTask('X');
+    await expect(store().updateTask(t.id, { title: 'Y' })).resolves.toBeUndefined();
+    await store().toggleComplete(t.id);
+    expect(byId(t.id)).toMatchObject({ title: 'Y', is_completed: true });
+    expect(toastTexts()).toEqual(['Couldn’t save your change. It may be gone after Cortex restarts.']);
+    expect(consoleError).toHaveBeenCalledTimes(3);
+    expect(await store().undo()).toBe('Complete task');
+    expect(byId(t.id)).toMatchObject({ is_completed: false });
+  });
+
+  it('the toast is translated', async () => {
+    useGeneralStore.setState({ language: 'tr' });
+    await store().deleteTask('missing');
+    expect(toastTexts()).toEqual(['Değişiklik kaydedilemedi. Cortex yeniden açılınca kaybolabilir.']);
   });
 });
 
