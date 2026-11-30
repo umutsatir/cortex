@@ -8,7 +8,7 @@ export function ListRow({ task }: { task: Task }) {
   const t = useT();
   const listLabel = task.scheduled_date
     ? format(new Date(task.scheduled_date + 'T00:00:00'), 'EEE, MMM d')
-    : 'Brain Dump';
+    : t('Brain Dump');
 
   return (
     <DetailRow

@@ -36,7 +36,7 @@ export function TaskQuickActions({ label, priority, active, onOpenLabel, onOpenP
             borderColor: label ? label.color : 'var(--border-strong)',
           }}
         />
-        {label ? label.name : 'Select Label'}
+        {label ? label.name : t('Select Label')}
       </button>
 
       <button

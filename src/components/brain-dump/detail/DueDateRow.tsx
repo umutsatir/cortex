@@ -55,7 +55,9 @@ export function DueDateRow({ task }: { task: Task }) {
             className="text-[11px]"
             style={{ color: dueDiff < 0 ? 'var(--danger)' : dueDiff <= 2 ? '#F59E0B' : 'var(--text-4)' }}
           >
-            {dueDiff < 0 ? `${Math.abs(dueDiff)}d overdue` : dueDiff === 0 ? 'Today' : `in ${dueDiff}d`}
+            {dueDiff < 0
+              ? t('{n}d overdue').replace('{n}', String(Math.abs(dueDiff)))
+              : dueDiff === 0 ? t('Today') : t('in {n}d').replace('{n}', String(dueDiff))}
           </span>
         )}
       </div>

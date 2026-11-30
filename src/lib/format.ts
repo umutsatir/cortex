@@ -44,6 +44,11 @@ export function parseDuration(val: string): number | null {
   return null;
 }
 
+/** Minutes without spaces, as on a timebox block: "45m", "1h", "1h30m". */
+export function formatDurationCompact(min: number): string {
+  return min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${min % 60 ? (min % 60) + 'm' : ''}`;
+}
+
 /** A task's estimate in its compact list form: "45m" under an hour, else "1:30". */
 export function formatEstimate(min: number): string {
   return min < 60 ? `${min}m` : `${Math.floor(min / 60)}:${pad2(min % 60)}`;

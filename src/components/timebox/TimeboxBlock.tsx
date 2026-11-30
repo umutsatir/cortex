@@ -4,7 +4,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useGeneralStore } from '../../store/generalStore';
-import { formatTimeStr } from '../../lib/format';
+import { formatDurationCompact, formatTimeStr } from '../../lib/format';
+import { useT } from '../../hooks/useT';
 import type { BlockColor } from '../../lib/blockColor';
 import { HOUR_PX, SLOT_MIN, minutesToTime, timeToMinutes } from '../../lib/time';
 import type { Task } from '../../types';
@@ -20,6 +21,7 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
     useShallow((s) => ({ toggleComplete: s.toggleComplete, updateTask: s.updateTask, selectTask: s.selectTask }))
   );
   const timeFormat = useGeneralStore((s) => s.timeFormat);
+  const t = useT();
   // End time while the resize handle is being dragged; saved once on mouseup.
   const [resizeEnd, setResizeEnd] = useState<number | null>(null);
 
@@ -129,7 +131,7 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
             const match = blockMin === task.estimated_minutes;
             return (
               <span className="text-[12px] font-medium tabular-nums" style={{ color: match ? completedStyle.meta : 'var(--warn)' }}>
-                · est {task.estimated_minutes < 60 ? `${task.estimated_minutes}m` : `${Math.floor(task.estimated_minutes / 60)}h${task.estimated_minutes % 60 ? (task.estimated_minutes % 60) + 'm' : ''}`}
+                · {t('est {duration}').replace('{duration}', formatDurationCompact(task.estimated_minutes))}
               </span>
             );
           })()}

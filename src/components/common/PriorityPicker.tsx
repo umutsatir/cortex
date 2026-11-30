@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from '../../hooks/useDismiss';
+import { useT } from '../../hooks/useT';
 import type { Priority } from '../../types';
 
 const OPTIONS: { value: Priority | null; label: string; color: string }[] = [
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
 
   const [pos] = useState(() => {
@@ -56,7 +58,7 @@ export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props)
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-[13px] text-(--text-2)">{opt.label}</span>
+          <span className="text-[13px] text-(--text-2)">{t(opt.label)}</span>
           {selected === opt.value && (
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="ml-auto">
               <path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
