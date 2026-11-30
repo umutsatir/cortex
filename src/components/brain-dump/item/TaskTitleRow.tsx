@@ -39,9 +39,8 @@ export function TaskTitleRow({ task, active, onRemove }: Props) {
         )}
         <button
           tabIndex={active ? 0 : -1}
-          className="absolute right-0 top-1/2 p-0.5 rounded transition-[color,opacity,rotate,scale] duration-200 hover:rotate-90 hover:text-[var(--danger)]"
+          className="absolute right-0 top-1/2 p-0.5 rounded transition-[color,opacity,rotate,scale] duration-200 text-[var(--ink-muted)] hover:rotate-90 hover:text-[var(--danger)]"
           style={{
-            color: 'var(--ink-muted)',
             opacity: active ? 1 : 0,
             scale: active ? '1' : '0.6',
             translate: '0 -50%',
