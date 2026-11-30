@@ -25,12 +25,14 @@ export function TaskQuickActions({ label, priority, active, onOpenLabel, onOpenP
         pointerEvents: active ? undefined : 'none',
       }}
       aria-hidden={!active}
-      onPointerDown={(e) => e.stopPropagation()}
     >
+      {/* Only the buttons keep the pointer from dnd-kit: this row spans the card's full width,
+          and the empty space around them must still pick the card up. */}
       <button
         tabIndex={active ? 0 : -1}
         className="cx-press flex items-center gap-1.5 text-[11px] rounded-md px-1.5 py-0.5 -ml-1.5 hover:bg-[var(--surface-hover)]"
         style={{ color: label ? label.color : 'var(--ink-secondary)' }}
+        onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
           onOpenLabel(e.currentTarget);
@@ -50,6 +52,7 @@ export function TaskQuickActions({ label, priority, active, onOpenLabel, onOpenP
         tabIndex={active ? 0 : -1}
         className="cx-press flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-[var(--surface-hover)]"
         title={t('Priority')}
+        onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
           onOpenPriority(e.currentTarget);
