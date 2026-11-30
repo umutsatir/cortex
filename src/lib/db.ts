@@ -1,10 +1,8 @@
 import Database from '@tauri-apps/plugin-sql';
 import type { Task, TaskUpdate } from '../types';
 import { pendingMigrations } from './migrations';
+import { isTauri } from './platform';
 import { createMemoryTaskRepo, type TaskRepo } from './taskRepo';
-
-// @ts-expect-error Tauri injects this global in the webview
-const isTauri = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
 
 let dbPromise: Promise<Database> | null = null;
 

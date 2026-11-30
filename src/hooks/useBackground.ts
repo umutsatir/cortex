@@ -10,10 +10,9 @@ import { eventsForDay } from '../lib/calendarEvents';
 import { timeToMinutes } from '../lib/time';
 import { translate } from '../i18n';
 import { toast } from '../store/toastStore';
+import { isTauri } from '../lib/platform';
 import { formatShortcut, openSettings, useShortcutStatus } from '../lib/shortcut';
 
-// @ts-expect-error Tauri injects this global in the webview
-const isTauri = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
 const TICK_MS = 20_000;
 
 interface Block { key: string; title: string; start: number; end: number; kind: 'task' | 'event' }

@@ -34,10 +34,8 @@ import type { QuickAddPayload } from '../quick/QuickWindow';
 import { toast } from '../../store/toastStore';
 import { useGeneralStore } from '../../store/generalStore';
 import { translate } from '../../i18n';
+import { isTauri } from '../../lib/platform';
 import type { Task } from '../../types';
-
-// @ts-expect-error Tauri injects this global in the webview
-const isTauri = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
 // mode="wait", which also waits for every exit animation inside the old view (side panels,
