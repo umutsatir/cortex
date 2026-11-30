@@ -1,5 +1,4 @@
 // App-level actions shared by inputs, the command palette, shortcuts and the quick-add window.
-import { format } from 'date-fns';
 import { useTaskStore } from '../store/taskStore';
 import { useLabelStore, PRESET_COLORS, findLabelBySlug } from '../store/labelStore';
 import { useGeneralStore } from '../store/generalStore';
@@ -10,11 +9,11 @@ import { parseTask, type ParsedTask } from './parseTask';
 import { planDay } from './planDay';
 import { eventsForDay } from './calendarEvents';
 import { minutesToTime, timeToMinutes, SLOT_MIN } from './time';
+import { todayYmd } from './date';
 import type { Task } from '../types';
 import { inScope, suggestQuadrant } from './eisenhower';
 
 const t = (key: string) => translate(key, useGeneralStore.getState().language);
-const todayStr = () => format(new Date(), 'yyyy-MM-dd');
 
 /** Default length of a block created from a typed time ("14:00") without a duration. */
 const TYPED_TIME_MINUTES = 30;
@@ -45,10 +44,10 @@ export async function addTaskFromText(
   if (p.labelName) extras.label = labelIdFor(p.labelName);
   if (p.recurrence) {
     extras.recurrence = p.recurrence;
-    extras.scheduled_date ??= todayStr();
+    extras.scheduled_date ??= todayYmd();
   }
   if (p.time) {
-    extras.scheduled_date ??= todayStr();
+    extras.scheduled_date ??= todayYmd();
     extras.timebox_start = p.time;
     extras.timebox_end = minutesToTime(timeToMinutes(p.time) + (p.minutes ?? TYPED_TIME_MINUTES));
   }
@@ -72,7 +71,7 @@ export function overdueTasks(tasks: Task[], today: string): Task[] {
 
 export async function moveOverdueToToday() {
   const s = useTaskStore.getState();
-  const today = todayStr();
+  const today = todayYmd();
   const list = overdueTasks(s.tasks, today);
   if (!list.length) return;
   await s.batch('Move to today', async () => {
@@ -115,7 +114,7 @@ export async function planMyDay(date = useTaskStore.getState().timeboxDate) {
   }
 
   let from = workStart;
-  if (date === todayStr()) {
+  if (date === todayYmd()) {
     const now = new Date();
     from = Math.max(from, Math.ceil((now.getHours() * 60 + now.getMinutes()) / SLOT_MIN) * SLOT_MIN);
   }

@@ -6,7 +6,8 @@ import { useTaskStore } from '../../store/taskStore';
 import { useLabelStore } from '../../store/labelStore';
 import { useGeneralStore } from '../../store/generalStore';
 import { useT } from '../../hooks/useT';
-import { formatTimeStr } from '../timebox/Timebox';
+import { formatTimeStr } from '../../lib/format';
+import { todayYmd } from '../../lib/date';
 import { LabelPicker } from '../common/LabelPicker';
 import { PriorityPicker } from '../common/PriorityPicker';
 import type { Priority, Recurrence } from '../../types';
@@ -308,7 +309,7 @@ export function TaskDetailPanel() {
                       onClick={() => updateTask(task.id, {
                         recurrence: r,
                         // A repeating task needs a day to start from.
-                        ...(r && !task.scheduled_date ? { scheduled_date: format(new Date(), 'yyyy-MM-dd') } : {}),
+                        ...(r && !task.scheduled_date ? { scheduled_date: todayYmd() } : {}),
                       })}
                       className="cx-press px-2 py-0.5 rounded-full text-[11px] font-medium"
                       style={{

@@ -6,6 +6,14 @@ export const HOUR_PX = 60;
 export const LABEL_W = 48;
 export const SLOT_MIN = 15;
 
+/** Zero-pads an hour or minute to two digits. */
+export const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Hour of the day → "HH:00". */
+export function hourToTime(hour: number): string {
+  return `${pad2(hour)}:00`;
+}
+
 export function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return h * 60 + m;
@@ -14,7 +22,7 @@ export function timeToMinutes(time: string): number {
 /** Minutes since midnight → "HH:MM", clamped to the last minute of the day. */
 export function minutesToTime(min: number): string {
   const clamped = Math.max(0, Math.min(min, 24 * 60 - 1));
-  return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`;
+  return `${pad2(Math.floor(clamped / 60))}:${pad2(clamped % 60)}`;
 }
 
 /** Vertical pixel offset of a minute-of-day inside the timebox grid. */

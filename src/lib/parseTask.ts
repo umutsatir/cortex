@@ -1,7 +1,9 @@
 // Natural-language quick entry: "Call Ali tomorrow 14:00 45m #work !high every week".
 // English and Turkish keywords are both understood regardless of the UI language.
-import { addDays, addMonths, format } from 'date-fns';
+import { addDays, addMonths } from 'date-fns';
 import type { Priority, Recurrence } from '../types';
+import { toYmd } from './date';
+import { pad2 } from './time';
 
 export type TokenKind = 'date' | 'time' | 'duration' | 'label' | 'priority' | 'repeat';
 
@@ -56,8 +58,6 @@ const MONTHS: [RegExp, number][] = [
 const MONTH_WORDS =
   'january|february|march|april|june|july|august|september|october|november|december|ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik|jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec';
 
-const ymd = (d: Date) => format(d, 'yyyy-MM-dd');
-
 const SMALL_NUMBERS: Record<string, number> = {
   a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5,
   bir: 1, iki: 2, üç: 3, uc: 3, dört: 4, dort: 4, beş: 5, bes: 5,
@@ -76,18 +76,17 @@ const ON = '(?:on\\s+|by\\s+)?';
 function shift(now: Date, n: number, unit: string): string | null {
   if (!n || n > 400) return null;
   const u = unit.toLocaleLowerCase('tr');
-  if (/^(day|gün|gun)/.test(u)) return ymd(addDays(now, n));
-  if (/^(week|hafta)/.test(u)) return ymd(addDays(now, 7 * n));
-  if (/^(month|ay)/.test(u)) return ymd(addMonths(now, n));
+  if (/^(day|gün|gun)/.test(u)) return toYmd(addDays(now, n));
+  if (/^(week|hafta)/.test(u)) return toYmd(addDays(now, 7 * n));
+  if (/^(month|ay)/.test(u)) return toYmd(addMonths(now, n));
   return null;
 }
 
 /** That weekday in the coming week (weeks start on Monday). */
 function weekdayNextWeek(now: Date, day: number): string {
   const nextMonday = addDays(now, ((8 - now.getDay()) % 7) || 7);
-  return ymd(addDays(nextMonday, (day + 6) % 7));
+  return toYmd(addDays(nextMonday, (day + 6) % 7));
 }
-const pad = (n: number) => String(n).padStart(2, '0');
 
 function weekdayNum(word: string): number | null {
   return WEEKDAYS.find(([re]) => re.test(word))?.[1] ?? null;
@@ -98,7 +97,7 @@ function monthNum(word: string): number | null {
 
 /** Same weekday counts as today. */
 function nextWeekday(now: Date, day: number): string {
-  return ymd(addDays(now, (day - now.getDay() + 7) % 7));
+  return toYmd(addDays(now, (day - now.getDay() + 7) % 7));
 }
 
 /** A day/month without a year: this year, or next year once it has passed. */
@@ -108,8 +107,8 @@ function dayMonth(now: Date, day: number, month: number, year?: number): string 
   if (y < 100) y += 2000;
   const d = new Date(y, month - 1, day);
   if (d.getMonth() !== month - 1) return null; // 31.02
-  if (year === undefined && ymd(d) < ymd(now)) d.setFullYear(y + 1);
-  return ymd(d);
+  if (year === undefined && toYmd(d) < toYmd(now)) d.setFullYear(y + 1);
+  return toYmd(d);
 }
 
 export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
@@ -170,7 +169,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   // Time with am/pm or a part of the day goes before dates, so "10.11pm" isn't the 10th of November.
   const setTime = (h: number, min: number) => {
     if (h > 23 || min > 59) return false;
-    out.time = `${pad(h)}:${pad(min)}`;
+    out.time = `${pad2(h)}:${pad2(min)}`;
   };
   // 10pm, 10:30pm, 10.30 pm, 10 p.m.
   take('(?:at\\s+|saat\\s+|@)?(\\d{1,2})(?:[:.](\\d{2}))?\\s?([ap])\\.?m\\.?' + AT_SUFFIX, 'time', (m) => {
@@ -220,16 +219,16 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   }
   // "next week" / "haftaya": a week from today; "next month" / "gelecek ay": a month from today
   if (!out.date) {
-    take('(next\\s+week|haftaya(?:\\s+bugün)?|gelecek\\s+hafta|önümüzdeki\\s+hafta|onumuzdeki\\s+hafta)', 'date', () => { out.date = ymd(addDays(now, 7)); });
+    take('(next\\s+week|haftaya(?:\\s+bugün)?|gelecek\\s+hafta|önümüzdeki\\s+hafta|onumuzdeki\\s+hafta)', 'date', () => { out.date = toYmd(addDays(now, 7)); });
   }
   if (!out.date) {
-    take('(next\\s+month|gelecek\\s+ay|önümüzdeki\\s+ay|onumuzdeki\\s+ay)', 'date', () => { out.date = ymd(addMonths(now, 1)); });
+    take('(next\\s+month|gelecek\\s+ay|önümüzdeki\\s+ay|onumuzdeki\\s+ay)', 'date', () => { out.date = toYmd(addMonths(now, 1)); });
   }
   if (!out.date) {
-    take('(day\\s+after\\s+tomorrow|öbür\\s*gün|obur\\s*gun|ertesi\\s+gün)', 'date', () => { out.date = ymd(addDays(now, 2)); });
+    take('(day\\s+after\\s+tomorrow|öbür\\s*gün|obur\\s*gun|ertesi\\s+gün)', 'date', () => { out.date = toYmd(addDays(now, 2)); });
   }
-  if (!out.date) take(ON + '(today|bugün|bugun)', 'date', () => { out.date = ymd(now); });
-  if (!out.date) take(ON + '(tomorrow|tmrw|tmr|yarın|yarin|yarına|yarina)', 'date', () => { out.date = ymd(addDays(now, 1)); });
+  if (!out.date) take(ON + '(today|bugün|bugun)', 'date', () => { out.date = toYmd(now); });
+  if (!out.date) take(ON + '(tomorrow|tmrw|tmr|yarın|yarin|yarına|yarina)', 'date', () => { out.date = toYmd(addDays(now, 1)); });
   if (!out.date) {
     take(`${ON}(${WEEKDAY_WORDS})${DAY_SUFFIX}`, 'date', (m) => {
       const wd = weekdayNum(m[2]);

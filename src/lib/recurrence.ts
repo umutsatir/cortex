@@ -1,5 +1,6 @@
-import { addDays, format, parseISO } from 'date-fns';
+import { addDays, parseISO } from 'date-fns';
 import type { Recurrence } from '../types';
+import { toYmd } from './date';
 
 function step(rule: Recurrence, d: Date): Date {
   if (rule === 'weekly') return addDays(d, 7);
@@ -14,6 +15,6 @@ function step(rule: Recurrence, d: Date): Date {
  */
 export function nextOccurrence(rule: Recurrence, base: string, today: string): string {
   let d = step(rule, parseISO(base));
-  while (format(d, 'yyyy-MM-dd') < today) d = step(rule, d);
-  return format(d, 'yyyy-MM-dd');
+  while (toYmd(d) < today) d = step(rule, d);
+  return toYmd(d);
 }

@@ -11,6 +11,7 @@ import { useTaskStore } from '../../store/taskStore';
 import { IntegrationsSection } from './IntegrationsSection';
 import { QuickShortcutRow } from './QuickShortcutRow';
 import { formatShortcut } from '../../lib/shortcut';
+import { hourToTime } from '../../lib/time';
 import { useT } from '../../hooks/useT';
 import type { AppView } from '../../types';
 
@@ -140,7 +141,7 @@ function HourSelect({ value, onChange, min = 0, max = 23 }: { value: number; onC
       style={{ background: 'var(--surface-3)', color: 'var(--text-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}
     >
       {HOUR_OPTIONS.filter((h) => h >= min && h <= max).map((h) => (
-        <option key={h} value={h}>{`${String(h).padStart(2, '0')}:00`}</option>
+        <option key={h} value={h}>{hourToTime(h)}</option>
       ))}
     </select>
   );

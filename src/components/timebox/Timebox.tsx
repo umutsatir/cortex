@@ -11,8 +11,10 @@ import { useDateLocale } from '../../hooks/useDateLocale';
 import { useDayEvents, type ColoredDayEvent } from '../../hooks/useDayEvents';
 import {
   END_HOUR, HOUR_PX, LABEL_W, START_HOUR, layoutColumns, minutesToOffset, minutesToTime,
-  timeToMinutes, timeToOffset, type Span,
+  pad2, timeToMinutes, timeToOffset, type Span,
 } from '../../lib/time';
+import { formatHour, formatTimeStr } from '../../lib/format';
+import { getBlockColor } from '../../lib/blockColor';
 import { TimeboxBlock } from './TimeboxBlock';
 import { Chevron, IconButton, PillButton, Toolbar } from '../ui/Toolbar';
 import { eventHatch } from '../ui/eventStyle';
@@ -21,47 +23,7 @@ import type { Task } from '../../types';
 
 type TimeboxItem = { kind: 'task'; task: Task } | { kind: 'event'; event: ColoredDayEvent };
 
-function ampm(h: number, lang: string) {
-  if (lang === 'tr') return h < 12 ? 'ÖÖ' : 'ÖS';
-  return h < 12 ? 'AM' : 'PM';
-}
-
-function formatHour(hour: number, fmt: '12h' | '24h', lang: string): string {
-  if (fmt === '24h') return `${String(hour).padStart(2, '0')}:00`;
-  const label = ampm(hour, lang);
-  if (hour === 0) return `12 ${label}`;
-  if (hour === 12) return `12 ${label}`;
-  return hour < 12 ? `${hour} ${label}` : `${hour - 12} ${label}`;
-}
-
-export function formatTimeStr(timeStr: string, fmt: '12h' | '24h', lang = 'en'): string {
-  if (fmt === '24h') return timeStr;
-  const [h, m] = timeStr.split(':').map(Number);
-  const label = ampm(h, lang);
-  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
-  return m === 0 ? `${h12} ${label}` : `${h12}:${String(m).padStart(2, '0')} ${label}`;
-}
-
 const BLOCK_GAP = 4;
-
-export interface BlockColor { bg: string; border: string; text: string; meta: string }
-
-// Design system: task blocks are accent or neutral; a label's own color is the only exception.
-const ACCENT_BLOCK: BlockColor = {
-  bg: 'var(--accent-soft)', border: 'var(--accent-line)', text: 'var(--ink)', meta: 'var(--accent-hover)',
-};
-
-export function getBlockColor(labelColor?: string | null): BlockColor {
-  if (labelColor) {
-    return {
-      bg: `color-mix(in srgb, ${labelColor} 14%, var(--surface))`,
-      border: `color-mix(in srgb, ${labelColor} 45%, var(--surface))`,
-      text: 'var(--ink)',
-      meta: `color-mix(in srgb, ${labelColor} 75%, var(--ink))`,
-    };
-  }
-  return ACCENT_BLOCK;
-}
 
 function DropPreview() {
   const { active, over } = useDndContext();
@@ -119,7 +81,6 @@ function QuarterSlot({ timeStr, isHour }: { timeStr: string; isHour: boolean }) 
 }
 
 function HourRow({ hour, timeFormat, lang }: { hour: number; timeFormat: '12h' | '24h'; lang: string }) {
-  const pad = (n: number) => String(n).padStart(2, '0');
   return (
     <div className="flex" style={{ height: `${HOUR_PX}px` }}>
       <div className="flex-shrink-0 relative" style={{ width: `${LABEL_W}px` }}>
@@ -128,10 +89,10 @@ function HourRow({ hour, timeFormat, lang }: { hour: number; timeFormat: '12h' |
         </span>
       </div>
       <div className="flex-1 flex flex-col">
-        <QuarterSlot timeStr={`${pad(hour)}:00`} isHour={false} />
-        <QuarterSlot timeStr={`${pad(hour)}:15`} isHour={false} />
-        <QuarterSlot timeStr={`${pad(hour)}:30`} isHour={false} />
-        <QuarterSlot timeStr={`${pad(hour)}:45`} isHour={true}  />
+        <QuarterSlot timeStr={`${pad2(hour)}:00`} isHour={false} />
+        <QuarterSlot timeStr={`${pad2(hour)}:15`} isHour={false} />
+        <QuarterSlot timeStr={`${pad2(hour)}:30`} isHour={false} />
+        <QuarterSlot timeStr={`${pad2(hour)}:45`} isHour={true}  />
       </div>
     </div>
   );

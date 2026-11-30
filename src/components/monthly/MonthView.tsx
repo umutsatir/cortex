@@ -13,7 +13,8 @@ import { useDateLocale } from '../../hooks/useDateLocale';
 import { useDayEvents } from '../../hooks/useDayEvents';
 import { eventHatch } from '../ui/eventStyle';
 import { minutesToTime } from '../../lib/time';
-import { formatTimeStr } from '../timebox/Timebox';
+import { formatTimeStr } from '../../lib/format';
+import { toYmd } from '../../lib/date';
 import { SettingsButton } from '../layout/SettingsButton';
 import {
   Chevron, IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
@@ -22,7 +23,6 @@ import type { Task } from '../../types';
 
 /** Rows of items a day cell shows before "+N more". */
 const MAX_ITEMS = 4;
-const ymd = (d: Date) => format(d, 'yyyy-MM-dd');
 
 function MonthNav() {
   const monthCursor = useTaskStore((s) => s.monthCursor);
@@ -123,7 +123,7 @@ function DueFlag({ task, today }: { task: Task; today: string }) {
 }
 
 function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
-  const dateStr = ymd(date);
+  const dateStr = toYmd(date);
   const today = useTaskStore((s) => s.today);
   const selected = useTaskStore((s) => s.timeboxDate === dateStr);
   const tasks = useTaskStore(useShallow((s) => s.tasks.filter((x) => x.scheduled_date === dateStr)));

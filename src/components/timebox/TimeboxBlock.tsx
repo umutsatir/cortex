@@ -4,7 +4,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useGeneralStore } from '../../store/generalStore';
-import { formatTimeStr, type BlockColor } from './Timebox';
+import { formatTimeStr } from '../../lib/format';
+import type { BlockColor } from '../../lib/blockColor';
 import { HOUR_PX, SLOT_MIN, minutesToTime, timeToMinutes } from '../../lib/time';
 import type { Task } from '../../types';
 

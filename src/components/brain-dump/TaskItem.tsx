@@ -9,6 +9,7 @@ import { LabelPicker } from '../common/LabelPicker';
 import { PriorityPicker } from '../common/PriorityPicker';
 import type { Task } from '../../types';
 import { deleteWithUndo } from '../../lib/actions';
+import { formatEstimate } from '../../lib/format';
 import { useT } from '../../hooks/useT';
 
 function DueBadge({ dueDate }: { dueDate: string }) {
@@ -173,7 +174,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
                   className="text-[11px] font-medium tabular-nums transition-opacity duration-150"
                   style={{ color: 'var(--ink-secondary)', opacity: active ? 0 : 1 }}
                 >
-                  {task.estimated_minutes < 60 ? `${task.estimated_minutes}m` : `${Math.floor(task.estimated_minutes / 60)}:${String(task.estimated_minutes % 60).padStart(2, '0')}`}
+                  {formatEstimate(task.estimated_minutes)}
                 </span>
               )}
               <button

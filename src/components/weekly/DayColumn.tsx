@@ -10,7 +10,8 @@ import { TaskItem } from '../brain-dump/TaskItem';
 import { useDayEvents, type ColoredDayEvent } from '../../hooks/useDayEvents';
 import { useGeneralStore } from '../../store/generalStore';
 import { eventHatch } from '../ui/eventStyle';
-import { formatTimeStr } from '../timebox/Timebox';
+import { formatTimeStr } from '../../lib/format';
+import { toYmd } from '../../lib/date';
 import { minutesToTime } from '../../lib/time';
 import { addTaskFromText, parseInput } from '../../lib/actions';
 import { ParsePreview } from '../common/ParsePreview';
@@ -123,7 +124,7 @@ interface Props {
 }
 
 export function DayColumn({ date, last = false }: Props) {
-  const dateStr = format(date, 'yyyy-MM-dd');
+  const dateStr = toYmd(date);
   const isCurrentDay = isToday(date);
   const locale = useDateLocale();
 

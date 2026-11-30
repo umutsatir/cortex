@@ -5,17 +5,11 @@ import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { useGeneralStore } from '../../store/generalStore';
 import { useLabelStore, labelSlug } from '../../store/labelStore';
-import { formatTimeStr } from '../timebox/Timebox';
+import { formatDuration, formatTimeStr } from '../../lib/format';
+import { toYmd, todayYmd } from '../../lib/date';
 import { tokenColor, tokenInk, tokenWash } from './tokenColors';
 
 const REPEAT_KEY = { daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' } as const;
-
-export function formatDuration(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (!h) return `${m}m`;
-  return m ? `${h}h ${m}m` : `${h}h`;
-}
 
 function Chip({ icon, text, color, muted = false }: { icon: React.ReactNode; text: string; color?: string; muted?: boolean }) {
   return (
@@ -58,8 +52,8 @@ export function ParsePreview({ parsed, compact = false }: { parsed: ParsedTask |
 
   const chips: { key: string; icon: React.ReactNode; text: string; color?: string }[] = [];
   if (parsed.date) {
-    const today = format(new Date(), 'yyyy-MM-dd');
-    const tomorrow = format(addDays(new Date(), 1), 'yyyy-MM-dd');
+    const today = todayYmd();
+    const tomorrow = toYmd(addDays(new Date(), 1));
     const text = parsed.date === today ? t('Today')
       : parsed.date === tomorrow ? t('Tomorrow')
       : format(parseISO(parsed.date), 'EEE, d MMM', { locale });
