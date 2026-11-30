@@ -6,32 +6,13 @@ import { useTaskStore } from '../../store/taskStore';
 import { useLabelStore } from '../../store/labelStore';
 import { useGeneralStore } from '../../store/generalStore';
 import { useT } from '../../hooks/useT';
-import { formatTimeStr } from '../../lib/format';
+import { formatDuration, formatTimeStr, parseDuration } from '../../lib/format';
 import { todayYmd } from '../../lib/date';
 import { LabelPicker } from '../common/LabelPicker';
 import { PriorityPicker } from '../common/PriorityPicker';
 import type { Priority, Recurrence } from '../../types';
 import { deleteWithUndo } from '../../lib/actions';
 import { CheckIcon, ClockIcon, PriorityIcon, RepeatIcon } from '../ui/icons';
-
-function parseEstimated(val: string): number | null {
-  const v = val.trim().toLowerCase();
-  const full = v.match(/^(\d+)h\s*(\d+)m?$/);
-  if (full) return parseInt(full[1]) * 60 + parseInt(full[2]);
-  const hours = v.match(/^(\d+)h$/);
-  if (hours) return parseInt(hours[1]) * 60;
-  const mins = v.match(/^(\d+)m?$/);
-  if (mins) return parseInt(mins[1]);
-  return null;
-}
-
-function formatMinutes(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
-}
 
 const PRIORITY_CONFIG: Record<Priority, { labelKey: string; color: string; bg: string }> = {
   low:    { labelKey: 'Low',    color: '#10B981', bg: '#D1FAE5' },
@@ -91,7 +72,7 @@ export function TaskDetailPanel() {
     if (task) {
       setTitleVal(task.title);
       setNotesVal(task.notes ?? '');
-      setEstimatedVal(task.estimated_minutes ? formatMinutes(task.estimated_minutes) : '');
+      setEstimatedVal(task.estimated_minutes ? formatDuration(task.estimated_minutes) : '');
     }
     setShowLabelPicker(false);
     setShowPriorityPicker(false);
@@ -118,9 +99,9 @@ export function TaskDetailPanel() {
   }
 
   function saveEstimated() {
-    const mins = estimatedVal ? parseEstimated(estimatedVal) : null;
+    const mins = estimatedVal ? parseDuration(estimatedVal) : null;
     if (mins !== task!.estimated_minutes) updateTask(task!.id, { estimated_minutes: mins });
-    setEstimatedVal(mins ? formatMinutes(mins) : '');
+    setEstimatedVal(mins ? formatDuration(mins) : '');
   }
 
   const listLabel = task.scheduled_date

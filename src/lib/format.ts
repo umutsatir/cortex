@@ -32,6 +32,18 @@ export function formatDuration(min: number): string {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
+/** Typed duration ("90", "45m", "2h", "1h 30m") → minutes, or null when unreadable. */
+export function parseDuration(val: string): number | null {
+  const v = val.trim().toLowerCase();
+  const full = v.match(/^(\d+)h\s*(\d+)m?$/);
+  if (full) return parseInt(full[1]) * 60 + parseInt(full[2]);
+  const hours = v.match(/^(\d+)h$/);
+  if (hours) return parseInt(hours[1]) * 60;
+  const mins = v.match(/^(\d+)m?$/);
+  if (mins) return parseInt(mins[1]);
+  return null;
+}
+
 /** A task's estimate in its compact list form: "45m" under an hour, else "1:30". */
 export function formatEstimate(min: number): string {
   return min < 60 ? `${min}m` : `${Math.floor(min / 60)}:${pad2(min % 60)}`;

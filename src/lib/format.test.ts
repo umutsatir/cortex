@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatEstimate, formatHour, formatTimeStr } from './format';
+import { formatDuration, formatEstimate, formatHour, formatTimeStr, parseDuration } from './format';
 
 describe('formatDuration', () => {
   it.each([[0, '0m'], [5, '5m'], [59, '59m'], [60, '1h'], [90, '1h 30m'], [125, '2h 5m'], [120, '2h']])('%i -> %s', (m, out) => {
@@ -34,6 +34,16 @@ describe('formatHour', () => {
     expect(formatHour(0, '12h', 'en')).toBe('12 AM');
     expect(formatHour(12, '12h', 'en')).toBe('12 PM');
     expect(formatHour(15, '12h', 'tr')).toBe('3 ÖS');
+  });
+});
+
+describe('parseDuration', () => {
+  it.each([['90', 90], ['45m', 45], ['2h', 120], ['1h 30m', 90], ['1h30', 90], [' 2H ', 120], ['', null], ['soon', null], ['1.5h', null]])('%s -> %s', (val, out) => {
+    expect(parseDuration(val)).toBe(out);
+  });
+
+  it('round-trips formatDuration', () => {
+    for (const m of [5, 60, 90, 125]) expect(parseDuration(formatDuration(m))).toBe(m);
   });
 });
 
