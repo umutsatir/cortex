@@ -3,6 +3,7 @@ import { useTaskStore } from '../../store/taskStore';
 import { useGeneralStore } from '../../store/generalStore';
 import { useT } from '../../hooks/useT';
 import { moveOverdueToToday, overdueTasks } from '../../lib/actions';
+import { CloseIcon } from '../ui/icons';
 
 /** Offers to move unfinished tasks from earlier days to today, once per day. */
 export function RolloverBanner({ className = '' }: { className?: string }) {
@@ -53,9 +54,7 @@ export function RolloverBanner({ className = '' }: { className?: string }) {
               aria-label={t('Not now')}
               onClick={() => dismiss(today)}
             >
-              <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              </svg>
+              <CloseIcon size={10} />
             </button>
           </div>
         </motion.div>

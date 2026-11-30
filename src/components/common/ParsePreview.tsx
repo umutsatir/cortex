@@ -8,6 +8,7 @@ import { useLabelStore, labelSlug } from '../../store/labelStore';
 import { formatDuration, formatTimeStr } from '../../lib/format';
 import { toYmd, todayYmd } from '../../lib/date';
 import { tokenColor, tokenInk, tokenWash } from './tokenColors';
+import { PriorityIcon, RepeatIcon } from '../ui/icons';
 
 const REPEAT_KEY = { daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' } as const;
 
@@ -37,8 +38,8 @@ const I = {
   date: <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="2" width="8" height="7" rx="1" stroke="currentColor" /><path d="M1 4.2h8M3.3 1v2M6.7 1v2" stroke="currentColor" strokeLinecap="round" /></svg>,
   time: <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" /><path d="M5 3v2.2l1.4.9" stroke="currentColor" strokeLinecap="round" /></svg>,
   duration: <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 1h4M3 9h4M3.3 1.2c0 2.3 3.4 2.3 3.4 3.8S3.3 6.7 3.3 8.8M6.7 1.2c0 2.3-3.4 2.3-3.4 3.8s3.4 1.7 3.4 3.8" stroke="currentColor" strokeLinecap="round" /></svg>,
-  repeat: <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M8.5 4A3.6 3.6 0 0 0 2 3M1.5 6A3.6 3.6 0 0 0 8 7" stroke="currentColor" strokeLinecap="round" /><path d="M2 1v2h2M8 9V7H6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" /></svg>,
-  priority: <svg width="8" height="10" viewBox="0 0 9 11" fill="none"><path d="M1 10V1l7 4-7 4z" fill="currentColor" /></svg>,
+  repeat: <RepeatIcon />,
+  priority: <PriorityIcon width={8} height={10} fill="currentColor" />,
 };
 
 /** Chips showing what quick-entry text was understood as. */

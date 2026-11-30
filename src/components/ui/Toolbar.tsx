@@ -113,15 +113,6 @@ export function PanelIcon({ side, open = true }: { side: 'left' | 'right'; open?
   );
 }
 
-export function Chevron({ dir }: { dir: 'left' | 'right' }) {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <path d={dir === 'left' ? 'M7.5 2.5L4 6l3.5 3.5' : 'M4.5 2.5L8 6l-3.5 3.5'}
-        stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 /** Week / Month / Focus segmented control. */
 export function ViewSwitcher() {
   const currentView = useTaskStore((s) => s.currentView);

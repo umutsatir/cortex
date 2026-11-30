@@ -7,6 +7,7 @@ import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { formatDuration } from '../../lib/format';
 import { computeStats } from '../../lib/stats';
+import { CloseIcon } from '../ui/icons';
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -72,7 +73,7 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
             style={{ color: 'var(--ink-secondary)', borderRadius: 'var(--radius-sm)' }}
             aria-label={t('Close')}
           >
-            <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            <CloseIcon size={11} />
           </button>
         </div>
 

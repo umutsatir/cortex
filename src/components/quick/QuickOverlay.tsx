@@ -6,6 +6,7 @@ import { useT } from '../../hooks/useT';
 import { addTaskFromText, parseInput } from '../../lib/actions';
 import { ParsePreview } from '../common/ParsePreview';
 import { SmartInput } from '../common/SmartInput';
+import { PlusIcon } from '../ui/icons';
 
 const WIDTH = 600;
 const SPRING = { type: 'spring', stiffness: 360, damping: 34, mass: 0.9 } as const;
@@ -93,10 +94,8 @@ function QuickBox() {
         onAnimationComplete={() => { if (leaving) hide(); }}
       >
         <div className="flex items-center gap-3 h-9">
-          <svg width="18" height="18" viewBox="0 0 14 14" fill="none" className="flex-shrink-0"
-            style={{ color: 'var(--accent)', scale: 'var(--qicon)' as unknown as number }}>
-            <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <PlusIcon size={18} strokeWidth={1.6} className="flex-shrink-0"
+            style={{ color: 'var(--accent)', scale: 'var(--qicon)' as unknown as number }} />
           <SmartInput
             ref={inputRef}
             value={value}

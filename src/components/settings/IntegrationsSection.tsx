@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { MAX_ACCOUNTS, useIntegrationStore, type CalendarAccount, type Provider } from '../../store/integrationStore';
 import { useT } from '../../hooks/useT';
+import { RefreshIcon } from '../ui/icons';
 
 const SWATCH_COLORS = [
   '#6366f1','#3b82f6','#0ea5e9','#10b981','#84cc16',
@@ -214,10 +215,7 @@ function AccountCard({ account }: { account: CalendarAccount }) {
             className="w-7 h-7 flex items-center justify-center rounded-lg flex-shrink-0"
             style={{ color: 'var(--text-4)' }}
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M10.5 6A4.5 4.5 0 1 1 9 2.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-              <path d="M9.5 1v2.2H7.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <RefreshIcon />
           </button>
         )}
         {needsReauth && account.provider === 'google' && (

@@ -3,6 +3,7 @@ import { useQuickStore, QUICK_SOURCE_ID } from '../../store/quickStore';
 import { useT } from '../../hooks/useT';
 import { addTaskFromText, parseInput } from '../../lib/actions';
 import { ParsePreview } from '../common/ParsePreview';
+import { PlusIcon } from '../ui/icons';
 
 interface Props {
   onAdd?: (title: string) => void;
@@ -56,10 +57,8 @@ export function TaskInput({ onAdd, placeholder = 'Add task…', scheduledDate = 
           boxShadow: focused ? '0 0 0 3px var(--accent-soft)' : 'var(--shadow-card)',
         }}
       >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="flex-shrink-0"
-          style={{ color: focused ? 'var(--accent)' : 'var(--ink-secondary)' }}>
-          <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-        </svg>
+        <PlusIcon strokeWidth={1.75} className="flex-shrink-0"
+          style={{ color: focused ? 'var(--accent)' : 'var(--ink-secondary)' }} />
         <input
           ref={inputRef}
           type="text"

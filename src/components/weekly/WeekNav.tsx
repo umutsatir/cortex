@@ -5,8 +5,9 @@ import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { SettingsButton } from '../layout/SettingsButton';
 import {
-  Chevron, IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
+  IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
 } from '../ui/Toolbar';
+import { Chevron } from '../ui/icons';
 
 interface Props {
   onTodayClick?: () => void;

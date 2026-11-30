@@ -16,10 +16,11 @@ import {
 import { formatHour, formatTimeStr } from '../../lib/format';
 import { getBlockColor } from '../../lib/blockColor';
 import { TimeboxBlock } from './TimeboxBlock';
-import { Chevron, IconButton, PillButton, Toolbar } from '../ui/Toolbar';
+import { IconButton, PillButton, Toolbar } from '../ui/Toolbar';
 import { eventHatch } from '../ui/eventStyle';
 import { clearTimebox, planMyDay } from '../../lib/actions';
 import type { Task } from '../../types';
+import { Chevron, EraserIcon, RefreshIcon } from '../ui/icons';
 
 type TimeboxItem = { kind: 'task'; task: Task } | { kind: 'event'; event: ColoredDayEvent };
 
@@ -186,10 +187,7 @@ export function Timebox() {
               tone={calIssue ? 'var(--warn)' : undefined}
               size={26}
             >
-              <svg width="13" height="13" viewBox="0 0 12 12" fill="none" className={calLoading ? 'animate-spin' : ''}>
-                <path d="M10.5 6A4.5 4.5 0 1 1 9 2.6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-                <path d="M9.5 1v2.2H7.3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <RefreshIcon size={13} className={calLoading ? 'animate-spin' : ''} />
             </IconButton>
           )}
           <IconButton onClick={() => navigateTimeboxDate('prev')} size={26} title={t('Previous day')}>
@@ -232,11 +230,7 @@ export function Timebox() {
               hint={t('Takes every unfinished task off this day’s timebox. The tasks stay on the day, just without a time. ⌘Z brings them back.')}
               size={26}
             >
-              {/* Eraser */}
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-                <path d="M9.2 2.8l4 4a1 1 0 010 1.4L8 13.4H4.6L2.8 11.6a1 1 0 010-1.4l5-5 1.4-2.4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-                <path d="M6 6.6l4.4 4.4M8 13.4h5.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-              </svg>
+              <EraserIcon />
             </IconButton>
           )}
         </div>

@@ -11,6 +11,7 @@ import { useGeneralStore } from '../../store/generalStore';
 import { inScope, suggestQuadrant, weekRange, type MatrixScope } from '../../lib/eisenhower';
 import { clearMatrix } from '../../lib/actions';
 import type { EisenhowerQuadrant, Task } from '../../types';
+import { EraserIcon } from '../ui/icons';
 
 const QUADRANTS: EisenhowerQuadrant[] = ['do_first', 'schedule', 'delegate', 'eliminate'];
 
@@ -98,11 +99,7 @@ export function EisenhowerMatrix() {
             hint={t('Takes the tasks shown here out of the four quadrants, including automatic placements. The tasks themselves are kept. ⌘Z brings them back.')}
             size={26}
           >
-            {/* Eraser */}
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <path d="M9.2 2.8l4 4a1 1 0 010 1.4L8 13.4H4.6L2.8 11.6a1 1 0 010-1.4l5-5 1.4-2.4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-              <path d="M6 6.6l4.4 4.4M8 13.4h5.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-            </svg>
+            <EraserIcon />
           </IconButton>
         )}
         <div className="ml-auto flex items-center gap-1.5">

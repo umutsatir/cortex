@@ -9,6 +9,7 @@ import { useLabelStore } from '../../store/labelStore';
 import { applyTheme, useThemeStore } from '../../store/themeStore';
 import { ParsePreview } from '../common/ParsePreview';
 import { SmartInput } from '../common/SmartInput';
+import { PlusIcon } from '../ui/icons';
 
 /** Payload of `quick-add-text`, handled by the main window (it owns the tasks and undo). */
 export interface QuickAddPayload { text: string }
@@ -75,9 +76,7 @@ export function QuickWindow() {
         }}
       >
         <div className="flex items-center gap-3 h-9">
-          <svg width="18" height="18" viewBox="0 0 14 14" fill="none" className="flex-shrink-0" style={{ color: 'var(--accent)' }}>
-            <path d="M7 2v10M2 7h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
+          <PlusIcon size={18} strokeWidth={1.6} className="flex-shrink-0" style={{ color: 'var(--accent)' }} />
           <SmartInput
             ref={inputRef}
             autoFocus

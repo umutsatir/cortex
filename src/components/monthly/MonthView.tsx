@@ -17,9 +17,10 @@ import { formatTimeStr } from '../../lib/format';
 import { toYmd } from '../../lib/date';
 import { SettingsButton } from '../layout/SettingsButton';
 import {
-  Chevron, IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
+  IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
 } from '../ui/Toolbar';
 import type { Task } from '../../types';
+import { CheckIcon, Chevron } from '../ui/icons';
 
 /** Rows of items a day cell shows before "+N more". */
 const MAX_ITEMS = 4;
@@ -85,9 +86,7 @@ function TaskChip({ task }: { task: Task }) {
         onClick={(e) => { e.stopPropagation(); void toggleComplete(task.id); }}
       >
         {task.is_completed && (
-          <svg width="6" height="6" viewBox="0 0 8 8" fill="none">
-            <path d="M1.5 4L3.5 6L6.5 2" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <CheckIcon size={6} color="white" strokeWidth={1.6} />
         )}
       </button>
       <span

@@ -11,6 +11,7 @@ import type { Task } from '../../types';
 import { deleteWithUndo } from '../../lib/actions';
 import { formatEstimate } from '../../lib/format';
 import { useT } from '../../hooks/useT';
+import { CheckIcon, PriorityIcon, RepeatIcon } from '../ui/icons';
 
 function DueBadge({ dueDate }: { dueDate: string }) {
   const diff = differenceInCalendarDays(new Date(dueDate + 'T00:00:00'), new Date());
@@ -146,9 +147,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
             </svg>
           ) : (
             // Hint of the check on hover.
-            <svg width="8" height="8" viewBox="0 0 8 8" fill="none" className="opacity-0 group-hover:opacity-40 transition-opacity">
-              <path d="M1.5 4L3.5 6L6.5 2" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <CheckIcon color="var(--accent)" className="opacity-0 group-hover:opacity-40 transition-opacity" />
           )}
         </motion.button>
 
@@ -220,9 +219,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
                   </span>
                 )}
                 {task.priority && (
-                  <svg width="9" height="11" viewBox="0 0 9 11" fill="none">
-                    <path d="M1 10V1l7 4-7 4z" fill={PRIORITY_COLOR[task.priority]} stroke={PRIORITY_COLOR[task.priority]} strokeWidth="1" strokeLinejoin="round" />
-                  </svg>
+                  <PriorityIcon width={9} height={11} fill={PRIORITY_COLOR[task.priority]} stroke={PRIORITY_COLOR[task.priority]} strokeWidth="1" />
                 )}
                 {task.due_date && <DueBadge dueDate={task.due_date} />}
                 {auto && (
@@ -239,10 +236,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
                 )}
                 {task.recurrence && (
                   <span className="flex items-center" style={{ color: 'var(--ink-secondary)' }} title={task.recurrence}>
-                    <svg width="11" height="11" viewBox="0 0 10 10" fill="none">
-                      <path d="M8.5 4A3.6 3.6 0 0 0 2 3M1.5 6A3.6 3.6 0 0 0 8 7" stroke="currentColor" strokeLinecap="round" />
-                      <path d="M2 1v2h2M8 9V7H6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <RepeatIcon size={11} />
                   </span>
                 )}
               </div>
@@ -277,15 +271,12 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
                   title="Priority"
                   onClick={(e) => { e.stopPropagation(); setShowPriorityPicker(true); }}
                 >
-                  <svg width="9" height="11" viewBox="0 0 9 11" fill="none">
-                    <path
-                      d="M1 10V1l7 4-7 4z"
-                      fill={task.priority ? PRIORITY_COLOR[task.priority] : 'none'}
-                      stroke={task.priority ? PRIORITY_COLOR[task.priority] : 'var(--border-strong)'}
-                      strokeWidth="1.2"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <PriorityIcon
+                    width={9} height={11}
+                    fill={task.priority ? PRIORITY_COLOR[task.priority] : 'none'}
+                    stroke={task.priority ? PRIORITY_COLOR[task.priority] : 'var(--border-strong)'}
+                    strokeWidth="1.2"
+                  />
                 </button>
               </div>
             </div>

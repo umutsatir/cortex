@@ -14,6 +14,7 @@ import { formatShortcut } from '../../lib/shortcut';
 import { hourToTime } from '../../lib/time';
 import { useT } from '../../hooks/useT';
 import type { AppView } from '../../types';
+import { ClockIcon, CloseIcon } from '../ui/icons';
 
 const THEME_OPTIONS: { value: Theme; label: string; icon: React.ReactNode }[] = [
   {
@@ -66,12 +67,7 @@ const SECTIONS: SectionDef[] = [
   {
     id: 'planning',
     labelKey: 'Planning',
-    icon: (
-      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-        <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2" />
-        <path d="M7 4v3l2 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
-    ),
+    icon: <ClockIcon />,
   },
   {
     id: 'appearance',
@@ -323,9 +319,7 @@ export function SettingsPanel({ onClose, initialSection }: Props) {
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-3)'; (e.currentTarget as HTMLElement).style.color = 'var(--text-2)'; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; (e.currentTarget as HTMLElement).style.color = 'var(--text-4)'; }}
               >
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
+                <CloseIcon />
               </button>
             </div>
 

@@ -12,6 +12,7 @@ import { LabelPicker } from '../common/LabelPicker';
 import { PriorityPicker } from '../common/PriorityPicker';
 import type { Priority, Recurrence } from '../../types';
 import { deleteWithUndo } from '../../lib/actions';
+import { CheckIcon, ClockIcon, PriorityIcon, RepeatIcon } from '../ui/icons';
 
 function parseEstimated(val: string): number | null {
   const v = val.trim().toLowerCase();
@@ -164,9 +165,7 @@ export function TaskDetailPanel() {
               onClick={() => useTaskStore.getState().toggleComplete(task.id)}
             >
               {task.is_completed && (
-                <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
-                  <path d="M1.5 4L3.5 6L6.5 2" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
+                <CheckIcon color="white" />
               )}
             </button>
             <input
@@ -251,7 +250,7 @@ export function TaskDetailPanel() {
 
             {/* Estimated time */}
             <DetailRow
-              icon={<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.2" /><path d="M7 4v3l2 1.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>}
+              icon={<ClockIcon size={13} />}
               label={t('Estimated')}
             >
               <input
@@ -270,7 +269,7 @@ export function TaskDetailPanel() {
 
             {/* Priority */}
             <DetailRow
-              icon={<svg width="11" height="13" viewBox="0 0 9 11" fill="none"><path d="M1 10V1l7 4-7 4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>}
+              icon={<PriorityIcon width={11} height={13} stroke="currentColor" strokeWidth="1.3" />}
               label={t('Priority')}
             >
               <div className="flex gap-1.5">
@@ -297,7 +296,7 @@ export function TaskDetailPanel() {
 
             {/* Repeat */}
             <DetailRow
-              icon={<svg width="13" height="13" viewBox="0 0 10 10" fill="none"><path d="M8.5 4A3.6 3.6 0 0 0 2 3M1.5 6A3.6 3.6 0 0 0 8 7" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" /><path d="M2 1v2h2M8 9V7H6" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+              icon={<RepeatIcon size={13} strokeWidth={0.9} />}
               label={t('Repeat')}
             >
               <div className="flex gap-1.5 flex-wrap">

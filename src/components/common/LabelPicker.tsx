@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLabelStore, PRESET_COLORS } from '../../store/labelStore';
+import { CloseIcon } from '../ui/icons';
 
 interface Props {
   anchorEl: HTMLElement;
@@ -95,9 +96,7 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
             onClick={() => { onSelect(null); onClose(); }}
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-            </svg>
+            <CloseIcon />
             Remove label
           </button>
         )}
