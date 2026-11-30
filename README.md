@@ -190,49 +190,32 @@ This is expected for apps not signed with an Apple Developer certificate.
 
 ## Project Structure
 
+The rules for where code goes (and how big it may get) are in [`CLAUDE.md`](CLAUDE.md).
+
 ```
 src/
-├── components/
-│   ├── brain-dump/       # BrainDump, TaskItem, TaskInput, TaskDetailPanel
-│   ├── common/           # CommandPalette, SmartInput, ParsePreview, StatsDialog, Toaster, RolloverBanner, pickers
+├── components/           # UI only, grouped by area; no non-component exports
+│   ├── brain-dump/       # BrainDump, TaskInput, TaskItem (+ item/), TaskDetailPanel (+ detail/)
+│   ├── common/           # CommandPalette, SmartInput, ParsePreview, StatsDialog, Toaster, pickers
 │   ├── eisenhower/       # EisenhowerMatrix, Quadrant
 │   ├── layout/           # AppShell, SettingsButton
-│   ├── monthly/          # MonthView
-│   ├── quick/            # QuickOverlay (the N add box)
-│   ├── settings/         # SettingsPanel (modal), IntegrationsSection
-│   ├── timebox/          # Timebox, TimeboxBlock, TimeSlot
+│   ├── monthly/          # MonthView, DayCell, chips
+│   ├── quick/            # QuickOverlay (N), QuickWindow (⌥Space panel)
+│   ├── settings/         # SettingsPanel shell + SettingsNav, controls/, sections/
+│   ├── timebox/          # Timebox (header, date row, grid, blocks, now line)
 │   ├── today/            # TodayFocus, TodayTaskList
+│   ├── ui/               # Toolbar, IconButton, Tooltip, icons, event styles
 │   ├── updater/          # UpdateBanner
 │   └── weekly/           # WeeklyTimeline, WeekNav, DayColumn
-├── hooks/
-│   ├── useDateLocale.ts  # Returns date-fns locale based on language setting
-│   ├── useBackground.ts  # Timebox reminders + menu bar status
-│   ├── useDayEvents.ts   # Calendar events for one day (all accounts)
-│   ├── useDragDrop.ts    # Centralised drag-end handler
-│   ├── useIsDark.ts      # Reactive dark-mode detector
-│   ├── useT.ts           # Translation hook
-│   └── useUpdater.ts     # Auto-update check + install logic
-├── i18n/
-│   └── index.ts          # EN / TR translation dictionaries
-├── store/
-│   ├── generalStore.ts   # Language, week start, views, planning and reminder settings
-│   ├── integrationStore.ts # Calendar accounts, calendars, cached events per month
-│   ├── labelStore.ts     # User-defined labels
-│   ├── quickStore.ts     # The N add box
-│   ├── toastStore.ts     # Toasts (with Undo)
-│   ├── taskStore.ts      # Tasks, undo history, repeats, view state, navigation
-│   └── themeStore.ts     # Theme, accent colour, CSS variable application
-├── types/
-│   └── index.ts
-└── lib/
-    ├── actions.ts        # Quick add, plan my day, clear, rollover, undo
-    ├── calendarEvents.ts # Event → local day slices, month bounds
-    ├── db.ts             # Tauri SQLite helpers
-    ├── eisenhower.ts     # Quadrant suggestions and matrix scopes
-    ├── parseTask.ts      # Natural-language task parsing (EN + TR)
-    ├── planDay.ts        # Plan my day placement
-    ├── recurrence.ts     # Next occurrence of a repeating task
-    └── time.ts           # Timebox grid constants, HH:MM helpers, column layout
+├── hooks/                # Wiring: shortcuts, app events, drag & drop, background, updates…
+├── i18n/                 # EN / TR dictionaries
+├── lib/                  # Pure logic, each module with a *.test.ts: parsing, dates, planning,
+│                         # formatting, timebox layout, stats, colours, migrations, task repo
+├── store/                # Zustand stores
+│   ├── tasks/            # taskStore slices: undo, navigation, storage writes
+│   └── integrations/     # Apple / Google commands, event cache, persisted-state migration
+├── test/                 # Test helpers (pinned clock, store reset)
+└── types/
 
 src-tauri/src/
 ├── lib.rs                # Tauri builder + command registration
@@ -240,7 +223,8 @@ src-tauri/src/
 ├── ical.rs               # iCalendar parsing + recurrence expansion
 ├── google.rs             # Google OAuth (loopback + PKCE) and Calendar API
 ├── secrets.rs            # Credential store (app data dir, 0600)
-├── desktop.rs            # Menu bar item
+├── desktop.rs            # Menu bar item + global shortcut
+├── quick.rs              # ⌥Space quick-add panel (NSPanel)
 └── events.rs             # Shared event type
 ```
 
@@ -263,9 +247,9 @@ pnpm tauri dev
 # Build for production
 pnpm tauri build
 
-# Tests (frontend + Rust)
-pnpm test
-cd src-tauri && cargo test
+# Checks (CI runs the same on every pull request)
+pnpm lint && pnpm typecheck && pnpm test && pnpm format:check
+cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
 The Vite dev server runs on `http://localhost:1420`.
