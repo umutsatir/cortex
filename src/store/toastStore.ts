@@ -21,7 +21,8 @@ export const useToastStore = create<ToastStore>((set, get) => ({
     const id = nextId++;
     // At most three on screen; the newest replaces the oldest.
     set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, action }] }));
-    setTimeout(() => get().dismiss(id), TTL_MS);
+    // Longer when there's something to click.
+    setTimeout(() => get().dismiss(id), action ? TTL_MS * 2 : TTL_MS);
   },
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));

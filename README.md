@@ -61,6 +61,9 @@ Set *Repeat* (every day, weekdays, every week) in the task panel or type it. Che
 - **Unfinished tasks** from earlier days are offered to move to today, once a day.
 - **Undo** (`⌘Z`) reverts adds, edits, moves, completions and deletes; batch actions undo in one step.
 
+### Quick add from anywhere
+`⌥Space` opens a small add box on top of whatever app you're in (including full-screen apps), without bringing Cortex to the front. Type the task, press `↩` and keep working; `Esc` or a click elsewhere closes it. If another app (Raycast, Alfred, ChatGPT…) already owns the shortcut, Cortex says so and links to Settings to pick another.
+
 ### Command palette
 `⌘K` searches tasks (accent-insensitive) and runs commands; type a day (`friday`, `3.12`) to jump to it.
 
@@ -104,7 +107,7 @@ Open settings via the **⚙** icon (or press `,`).
 | Show in menu bar | On / Off | On |
 
 ### Shortcuts
-Overview of all single-key shortcuts (see table below).
+Turn **quick add from anywhere** on or off and choose its shortcut (⌥Space by default; click it and press new keys). Below that, an overview of all shortcuts.
 
 ### Update
 Manually check for a new version and install it in-app without going to the browser.
@@ -125,6 +128,7 @@ All settings persist across sessions.
 | Key | Action |
 |---|---|
 | `N` | New task (the add box grows into the middle) |
+| `⌥Space` | Quick add from any app (changeable in Settings → Shortcuts) |
 | `⌘K` | Search and commands |
 | `⌘Z` | Undo |
 | `P` | Plan my day |

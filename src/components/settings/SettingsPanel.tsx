@@ -9,6 +9,8 @@ import { useThemeStore, applyTheme, ACCENT_PRESETS, type Theme } from '../../sto
 import { useGeneralStore, type Lang, type TimeFormat, type WeekStart, type DateFormat } from '../../store/generalStore';
 import { useTaskStore } from '../../store/taskStore';
 import { IntegrationsSection } from './IntegrationsSection';
+import { QuickShortcutRow } from './QuickShortcutRow';
+import { formatShortcut } from '../../lib/shortcut';
 import { useT } from '../../hooks/useT';
 import type { AppView } from '../../types';
 
@@ -184,15 +186,19 @@ function SegmentedControl<T>({
 
 interface Props {
   onClose: () => void;
+  /** Section to show first, e.g. 'shortcuts' from the shortcut warning. */
+  initialSection?: string;
 }
 
-export function SettingsPanel({ onClose }: Props) {
+export function SettingsPanel({ onClose, initialSection }: Props) {
   const { theme, accent, setTheme, setAccent } = useThemeStore();
   const { language, weekStartsOn, defaultView, timeFormat, dateFormat,
           setLanguage, setDefaultView, setTimeFormat, setDateFormat } = useGeneralStore();
   const setWeekStartsOn = useGeneralStore((s) => s.setWeekStartsOn);
-  const { workStart, workEnd, breakMinutes, setBreakMinutes, warmUp, setWarmUp, notifyEnabled, notifyLead, showMenuBar, setWorkHours, setNotifyEnabled, setNotifyLead, setShowMenuBar } = useGeneralStore();
-  const [activeSection, setActiveSection] = useState('general');
+  const { workStart, workEnd, breakMinutes, setBreakMinutes, warmUp, setWarmUp, notifyEnabled, notifyLead, showMenuBar, setWorkHours, setNotifyEnabled, setNotifyLead, setShowMenuBar, quickShortcut, setQuickShortcut, quickShortcutKeys } = useGeneralStore();
+  const [activeSection, setActiveSection] = useState(initialSection ?? 'general');
+  // Already open and asked for another section (e.g. from a toast).
+  useEffect(() => { if (initialSection) setActiveSection(initialSection); }, [initialSection]);
   const [updateStatus, setUpdateStatus] = useState<'idle' | 'checking' | 'available' | 'none' | 'installing'>('idle');
   const [updateVersion, setUpdateVersion] = useState<string | null>(null);
   const t = useT();
@@ -470,10 +476,19 @@ export function SettingsPanel({ onClose }: Props) {
 
               {activeSection === 'shortcuts' && (
                 <div className="flex flex-col gap-1">
+                  <SettingRow label={t('Quick add from anywhere')} hint={t('Opens a small add box over any app, even when Cortex is in the background.')}>
+                    <SegmentedControl<boolean>
+                      value={quickShortcut}
+                      onChange={setQuickShortcut}
+                      options={[{ value: true, label: t('On') }, { value: false, label: t('Off') }]}
+                    />
+                  </SettingRow>
+                  {quickShortcut && <QuickShortcutRow />}
                   {([
                     { key: '⌘K', description: t('Search and commands') },
                     { key: '⌘Z', description: t('Undo') },
                     { key: 'N', description: t('New task') },
+                    ...(quickShortcut ? [{ key: formatShortcut(quickShortcutKeys), description: t('Quick add from any app') }] : []),
                     { key: 'P', description: t('Plan my day') },
                     { key: 'V', description: t('Switch view (Week / Month / Focus)') },
                     { key: 'B', description: t('Toggle sidebar') },

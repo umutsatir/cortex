@@ -17,7 +17,7 @@ export function formatDuration(min: number): string {
   return m ? `${h}h ${m}m` : `${h}h`;
 }
 
-function Chip({ icon, text, color }: { icon: React.ReactNode; text: string; color?: string }) {
+function Chip({ icon, text, color, muted = false }: { icon: React.ReactNode; text: string; color?: string; muted?: boolean }) {
   return (
     <motion.span
       layout
@@ -28,8 +28,9 @@ function Chip({ icon, text, color }: { icon: React.ReactNode; text: string; colo
       className="inline-flex items-center gap-1 h-5 px-1.5 text-[11px] font-medium whitespace-nowrap"
       style={{
         borderRadius: 'var(--radius-xs)',
-        background: color ? tokenWash(color) : 'var(--accent-soft)',
-        color: color ? tokenInk(color) : 'var(--accent-hover)',
+        background: muted ? 'transparent' : color ? tokenWash(color) : 'var(--accent-soft)',
+        color: muted ? 'var(--ink-secondary)' : color ? tokenInk(color) : 'var(--accent-hover)',
+        border: muted ? '1px dashed var(--border-strong)' : undefined,
       }}
     >
       {icon}
@@ -81,6 +82,12 @@ export function ParsePreview({ parsed, compact = false }: { parsed: ParsedTask |
     });
   }
 
+  // Only keywords so far ("tomorrow 14:00"): say what's missing instead of failing silently.
+  const needsName = !parsed.title && parsed.tokens.length > 0;
+  if (needsName) {
+    chips.push({ key: 'needs-name', icon: <span aria-hidden>✎</span>, text: t('Now add what the task is') });
+  }
+
   return (
     <AnimatePresence initial={false}>
       {chips.length > 0 && (
@@ -93,7 +100,7 @@ export function ParsePreview({ parsed, compact = false }: { parsed: ParsedTask |
           transition={{ duration: 0.16 }}
         >
           <AnimatePresence initial={false}>
-            {chips.map((c) => <Chip key={c.key} icon={c.icon} text={c.text} color={c.color} />)}
+            {chips.map((c) => <Chip key={c.key} icon={c.icon} text={c.text} color={c.color} muted={c.key === 'needs-name'} />)}
           </AnimatePresence>
         </motion.div>
       )}

@@ -29,11 +29,24 @@ import { openQuickOverlay } from '../../store/quickStore';
 import { CommandPalette } from '../common/CommandPalette';
 import { StatsDialog } from '../common/StatsDialog';
 import { useBackground } from '../../hooks/useBackground';
-import { planMyDay, undoLast } from '../../lib/actions';
+import { addTaskFromText, planMyDay, undoLast } from '../../lib/actions';
+import type { QuickAddPayload } from '../quick/QuickWindow';
+import { toast } from '../../store/toastStore';
+import { useGeneralStore } from '../../store/generalStore';
+import { translate } from '../../i18n';
 import type { Task } from '../../types';
 
 // @ts-expect-error Tauri injects this global in the webview
 const isTauri = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
+
+// Views swap instantly and only fade in. They used to go through AnimatePresence
+// mode="wait", which also waits for every exit animation inside the old view (side panels,
+// cards, springs settling): up to ~0.7s of empty grey between views.
+// The new view focuses in: a light blur and a hint of scale clearing as it fades up. The
+// filter is dropped at the end so the view doesn't stay on a composited layer.
+const VIEW_ENTER = { duration: 0.22, ease: [0.2, 0.7, 0.2, 1] } as const;
+const VIEW_FROM = { opacity: 0, filter: 'blur(6px)', scale: 0.995 };
+const VIEW_TO = { opacity: 1, filter: 'blur(0px)', scale: 1, transitionEnd: { filter: 'none' } };
 
 export function AppShell() {
   const { tasks, currentView, init, showBrainDump, showTimebox } = useTaskStore(
@@ -54,15 +67,15 @@ export function AppShell() {
   useEffect(() => { init(); }, [init]);
   useBackground();
 
-  // "Quick add…" in the menu bar item opens the same box as C.
+  // Text typed into the global quick-add box (⌥Space) is added here, where the tasks live.
   useEffect(() => {
     if (!isTauri) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
     import('@tauri-apps/api/event').then(({ listen }) =>
-      listen('open-quick-add', () => {
-        const s = useTaskStore.getState();
-        openQuickOverlay(s.currentView, s.today);
+      listen<QuickAddPayload>('quick-add-text', async ({ payload }) => {
+        const task = await addTaskFromText(payload.text);
+        if (task) toast(`${translate('Added', useGeneralStore.getState().language)}: ${task.title}`);
       }),
     ).then((fn) => { if (cancelled) fn(); else unlisten = fn; });
     return () => { cancelled = true; unlisten?.(); };
@@ -164,15 +177,13 @@ export function AppShell() {
       accessibility={{ restoreFocus: false }}
     >
       <div className="absolute inset-0 flex overflow-hidden" style={{ background: 'var(--bg)' }}>
-        <AnimatePresence mode="wait" initial={false}>
-          {currentView !== 'today' ? (
+        {currentView !== 'today' ? (
             <motion.div
               key="main"
               className="flex flex-1 overflow-hidden"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              initial={VIEW_FROM}
+              animate={VIEW_TO}
+              transition={VIEW_ENTER}
             >
               <AnimatePresence initial={false}>
                 {showBrainDump && (
@@ -189,18 +200,15 @@ export function AppShell() {
                 )}
               </AnimatePresence>
               {/* Week and month swap in place; the side panels stay put. */}
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={currentView}
-                  className="flex flex-1 min-w-0"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.16, ease: [0.2, 0.7, 0.2, 1] }}
-                >
-                  {currentView === 'month' ? <MonthView /> : <WeeklyTimeline />}
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                key={currentView}
+                className="flex flex-1 min-w-0"
+                initial={VIEW_FROM}
+                animate={VIEW_TO}
+                transition={VIEW_ENTER}
+              >
+                {currentView === 'month' ? <MonthView /> : <WeeklyTimeline />}
+              </motion.div>
               <AnimatePresence initial={false}>
                 {showTimebox && (
                   <motion.div
@@ -220,15 +228,13 @@ export function AppShell() {
             <motion.div
               key="today"
               className="flex flex-1 overflow-hidden"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              transition={{ duration: 0.2, ease: 'easeOut' }}
+              initial={VIEW_FROM}
+              animate={VIEW_TO}
+              transition={VIEW_ENTER}
             >
               <TodayFocus />
             </motion.div>
           )}
-        </AnimatePresence>
       </div>
 
       <TaskDetailPanel />

@@ -97,6 +97,7 @@ function InlineAdd({ dateStr }: { dateStr: string }) {
         className="text-[13px]"
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
+            if (value.trim() && !parsed?.title) return; // ParsePreview asks for a name
             void addTaskFromText(value, { scheduled_date: dateStr });
             setValue('');
             setActive(false);

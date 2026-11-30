@@ -1,14 +1,35 @@
-//! Menu bar item: shows the current / next timebox and opens Cortex.
+//! Desktop-only pieces: the menu bar item and the global quick-add shortcut.
+
+use std::sync::Mutex;
 
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Emitter, Manager, Runtime};
+use tauri::{AppHandle, Manager, Runtime};
+
+use crate::quick;
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
 const TRAY_ID: &str = "cortex";
 const MAIN: &str = "main";
+/// The shortcut currently registered for quick add, if any. The lock also serialises
+/// changes, so two quick calls can't both try to register the same keys.
+static QUICK_SHORTCUT: Mutex<Option<Shortcut>> = Mutex::new(None);
+
+pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    tauri_plugin_global_shortcut::Builder::new()
+        .with_handler(|app, shortcut, event| {
+            let ours = QUICK_SHORTCUT.lock().map(|c| c.as_ref() == Some(shortcut)).unwrap_or(false);
+            if ours && event.state() == ShortcutState::Pressed {
+                quick::toggle(app);
+            }
+        })
+        .build()
+}
 
 pub fn setup(app: &tauri::App) -> tauri::Result<()> {
+    quick::build(app.handle())?;
+
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
         .icon_as_template(true)
@@ -17,11 +38,7 @@ pub fn setup(app: &tauri::App) -> tauri::Result<()> {
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" => show_main(app),
-            "quick" => {
-                // Same as pressing C: the add box grows out of the sidebar.
-                show_main(app);
-                let _ = app.emit_to(MAIN, "open-quick-add", ());
-            }
+            "quick" => quick::show(app),
             "quit" => app.exit(0),
             _ => {}
         })
@@ -59,4 +76,28 @@ pub fn tray_update(app: AppHandle, visible: bool, title: Option<String>, labels:
         .map_err(|e| e.to_string())?;
     tray.set_title(title.as_deref()).map_err(|e| e.to_string())?;
     tray.set_visible(visible).map_err(|e| e.to_string())
+}
+
+/// Sets the quick-add shortcut ("Alt+Space", "Super+Shift+KeyK"), or turns it off with
+/// `None`. Errors: "invalid" for keys that can't be parsed, "taken" when macOS won't give
+/// them to us (another app already uses them); the shortcut is then off.
+#[tauri::command]
+pub fn set_quick_shortcut(app: AppHandle, shortcut: Option<String>) -> Result<(), String> {
+    let wanted = match shortcut.as_deref() {
+        Some(s) => Some(s.parse::<Shortcut>().map_err(|_| "invalid".to_string())?),
+        None => None,
+    };
+    let mut current = QUICK_SHORTCUT.lock().map_err(|e| e.to_string())?;
+    if *current == wanted {
+        return Ok(());
+    }
+    let gs = app.global_shortcut();
+    if let Some(old) = current.take() {
+        let _ = gs.unregister(old);
+    }
+    if let Some(sc) = wanted {
+        gs.register(sc).map_err(|_| "taken".to_string())?;
+        *current = Some(sc);
+    }
+    Ok(())
 }

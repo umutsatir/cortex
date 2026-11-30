@@ -37,6 +37,7 @@ export async function addTaskFromText(
 ): Promise<Task | null> {
   if (!text.trim()) return null;
   const p = parseInput(text);
+  if (!p.title) return null;
   const extras: Partial<Task> = { ...defaults };
   if (p.date) extras.scheduled_date = p.date;
   if (p.minutes) extras.estimated_minutes = p.minutes;

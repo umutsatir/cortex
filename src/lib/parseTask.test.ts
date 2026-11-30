@@ -74,10 +74,6 @@ describe('parseTask', () => {
     expect(p('Read chapter p12').priority).toBe(null);
   });
 
-  it('keeps text that is only keywords', () => {
-    expect(p('tomorrow')).toMatchObject({ title: 'tomorrow', date: null });
-  });
-
   it('does not eat words inside other words', () => {
     expect(p('Monday.com sync').date).toBe(null);
     expect(p('Buy a todayish gift').date).toBe(null);
@@ -121,5 +117,33 @@ describe('parseTask', () => {
     expect(p('Toplantı haftaya salı 10:00')).toMatchObject({ title: 'Toplantı', date: '2026-12-01', time: '10:00' });
     expect(p('Fatura gelecek ay').date).toBe('2026-12-26');
     expect(p('Read 3 days of notes').date).toBe(null);
+  });
+
+  it('keeps what it understood when the name is still missing', () => {
+    // now: Thursday 2026-11-26
+    const r = p('tomorrow 14:00');
+    expect(r).toMatchObject({ title: '', date: '2026-11-27', time: '14:00' });
+    expect(r.tokens.map((x) => x.kind).sort()).toEqual(['date', 'time']);
+    expect(p('yarın 14:00')).toMatchObject({ title: '', date: '2026-11-27', time: '14:00' });
+  });
+
+  it('reads day and time in any order and with fillers', () => {
+    // now: Thursday 2026-11-26
+    for (const text of ['14:00 tomorrow meeting', 'meeting at 14:00 tomorrow', 'tomorrow meeting 2pm', 'meeting on tomorrow at 2pm']) {
+      expect(p(text)).toMatchObject({ title: 'meeting', date: '2026-11-27', time: '14:00' });
+    }
+    expect(p('Gym on friday at 9')).toMatchObject({ title: 'Gym', date: '2026-11-27', time: '09:00' });
+    expect(p('Run for 30m')).toMatchObject({ title: 'Run', minutes: 30 });
+  });
+
+  it('understands Turkish suffixes', () => {
+    // now: Thursday 2026-11-26
+    expect(p('yarın 14.30da toplantı')).toMatchObject({ title: 'toplantı', date: '2026-11-27', time: '14:30' });
+    expect(p("Toplantı yarın 14:00'te")).toMatchObject({ title: 'Toplantı', time: '14:00' });
+    expect(p('pazartesi saat 10da ders')).toMatchObject({ title: 'ders', date: '2026-11-30', time: '10:00' });
+    expect(p('Rapor cumaya')).toMatchObject({ title: 'Rapor', date: '2026-11-27' });
+    expect(p("Rapor pazartesi'ye")).toMatchObject({ title: 'Rapor', date: '2026-11-30' });
+    expect(p('Ders salı günü')).toMatchObject({ title: 'Ders', date: '2026-12-01' });
+    expect(p('Sunum yarına')).toMatchObject({ title: 'Sunum', date: '2026-11-27' });
   });
 });

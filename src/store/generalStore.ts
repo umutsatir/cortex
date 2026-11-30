@@ -26,6 +26,10 @@ interface GeneralStore {
   /** Minutes before a timebox to notify. */
   notifyLead: number;
   showMenuBar: boolean;
+  /** A global shortcut opens the quick-add box over any app. */
+  quickShortcut: boolean;
+  /** That shortcut as an accelerator, e.g. "Alt+Space". */
+  quickShortcutKeys: string;
   /** Day the "unfinished tasks" banner was dismissed. */
   rolloverDismissed: string | null;
   /** Tasks whose suggested Eisenhower quadrant was dismissed (×). */
@@ -43,6 +47,8 @@ interface GeneralStore {
   setNotifyEnabled: (v: boolean) => void;
   setNotifyLead: (m: number) => void;
   setShowMenuBar: (v: boolean) => void;
+  setQuickShortcut: (v: boolean) => void;
+  setQuickShortcutKeys: (v: string) => void;
   dismissRollover: (day: string) => void;
   hideSuggestion: (taskId: string) => void;
   setHiddenSuggestions: (ids: string[]) => void;
@@ -64,6 +70,8 @@ export const useGeneralStore = create<GeneralStore>()(
       notifyEnabled: true,
       notifyLead: 5,
       showMenuBar: true,
+      quickShortcut: true,
+      quickShortcutKeys: 'Alt+Space',
       rolloverDismissed: null,
       hiddenSuggestions: [],
       matrixScope: 'week',
@@ -78,6 +86,8 @@ export const useGeneralStore = create<GeneralStore>()(
       setNotifyEnabled: (notifyEnabled) => set({ notifyEnabled }),
       setNotifyLead:   (notifyLead)   => set({ notifyLead }),
       setShowMenuBar:  (showMenuBar)  => set({ showMenuBar }),
+      setQuickShortcut: (quickShortcut) => set({ quickShortcut }),
+      setQuickShortcutKeys: (quickShortcutKeys) => set({ quickShortcutKeys }),
       dismissRollover: (rolloverDismissed) => set({ rolloverDismissed }),
       setMatrixScope:  (matrixScope)  => set({ matrixScope }),
       setHiddenSuggestions: (hiddenSuggestions) => set({ hiddenSuggestions }),

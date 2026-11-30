@@ -135,6 +135,9 @@ html, body, #root {
 }
 * { overscroll-behavior: contain; }
 
+/* The global quick-add window (⌥Space) is transparent around its box. */
+html.cx-quick-window, html.cx-quick-window body, html.cx-quick-window #root { background: transparent; }
+
 /* Text fields stay selectable. */
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
 

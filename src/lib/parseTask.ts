@@ -65,6 +65,13 @@ const SMALL_NUMBERS: Record<string, number> = {
 const NUMBER = '(\\d{1,3}|an?|one|two|three|four|five|bir|iki|üç|uc|dört|dort|beş|bes)';
 const toNumber = (w: string) => SMALL_NUMBERS[w.toLocaleLowerCase('tr')] ?? Number(w);
 
+/** Turkish locative after a time: "14:30'da", "10da", "3'te". */
+const AT_SUFFIX = "(?:['’]?(?:da|de|ta|te))?";
+/** Turkish suffix after a day: "cumaya", "pazartesi'ye", "cuma günü". */
+const DAY_SUFFIX = "(?:['’]?y[ae]|['’]a|\\s+günü|\\s+gunu)?";
+/** English filler before a day: "on friday", "by tomorrow". */
+const ON = '(?:on\\s+|by\\s+)?';
+
 /** `n` days / weeks / months from now. */
 function shift(now: Date, n: number, unit: string): string | null {
   if (!n || n > 400) return null;
@@ -147,13 +154,13 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   }
 
   // Duration first, so "1.5 saat" isn't read as the 1st of May. Duration: 1h, 1h30m, 1.5h, 90m, 45dk, 2 saat
-  take('(\\d+(?:[.,]\\d+)?)\\s?(?:h|hr|hrs|hours?|sa|saat)(?:\\s?(\\d{1,2})\\s?(?:m|min|mins|dk)?)?', 'duration', (m) => {
+  take('(?:for\\s+)?(\\d+(?:[.,]\\d+)?)\\s?(?:h|hr|hrs|hours?|sa|saat)(?:\\s?(\\d{1,2})\\s?(?:m|min|mins|dk)?)?', 'duration', (m) => {
     const total = Math.round(parseFloat(m[2].replace(',', '.')) * 60) + Number(m[3] ?? 0);
     if (!total || total > 24 * 60) return false;
     out.minutes = total;
   });
   if (out.minutes === null) {
-    take('(\\d+)\\s?(?:m|min|mins|minutes?|dk|dakika)', 'duration', (m) => {
+    take('(?:for\\s+)?(\\d+)\\s?(?:m|min|mins|minutes?|dk|dakika)', 'duration', (m) => {
       const total = Number(m[2]);
       if (!total || total > 24 * 60) return false;
       out.minutes = total;
@@ -166,7 +173,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
     out.time = `${pad(h)}:${pad(min)}`;
   };
   // 10pm, 10:30pm, 10.30 pm, 10 p.m.
-  take('(?:at\\s+|saat\\s+|@)?(\\d{1,2})(?:[:.](\\d{2}))?\\s?([ap])\\.?m\\.?', 'time', (m) => {
+  take('(?:at\\s+|saat\\s+|@)?(\\d{1,2})(?:[:.](\\d{2}))?\\s?([ap])\\.?m\\.?' + AT_SUFFIX, 'time', (m) => {
     let h = Number(m[2]);
     if (h < 1 || h > 12) return false;
     const pm = m[4].toLowerCase() === 'p';
@@ -176,7 +183,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   });
   // sabah 9, öğlen 1, akşam 8, gece 11:30, öğleden sonra 3
   if (!out.time) {
-    take('(sabah|öğle(?:n|den\\s+sonra)?|ogle(?:n|den\\s+sonra)?|akşam|aksam|gece)\\s+(?:saat\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?', 'time', (m) => {
+    take('(sabah|öğle(?:n|den\\s+sonra)?|ogle(?:n|den\\s+sonra)?|akşam|aksam|gece)\\s+(?:saat\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?' + AT_SUFFIX, 'time', (m) => {
       let h = Number(m[3]);
       const part = m[2].toLocaleLowerCase('tr');
       if (h > 12) return setTime(h, Number(m[4] ?? 0));
@@ -205,7 +212,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   }
   // "next friday", "gelecek cuma", "haftaya salı"
   if (!out.date) {
-    take(`(?:next|gelecek|haftaya|önümüzdeki|onumuzdeki)\\s+(${WEEKDAY_WORDS})`, 'date', (m) => {
+    take(`${ON}(?:next|gelecek|haftaya|önümüzdeki|onumuzdeki)\\s+(${WEEKDAY_WORDS})${DAY_SUFFIX}`, 'date', (m) => {
       const wd = weekdayNum(m[2]);
       if (wd === null) return false;
       out.date = weekdayNextWeek(now, wd);
@@ -221,10 +228,10 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   if (!out.date) {
     take('(day\\s+after\\s+tomorrow|öbür\\s*gün|obur\\s*gun|ertesi\\s+gün)', 'date', () => { out.date = ymd(addDays(now, 2)); });
   }
-  if (!out.date) take('(today|bugün|bugun)', 'date', () => { out.date = ymd(now); });
-  if (!out.date) take('(tomorrow|tmrw|tmr|yarın|yarin)', 'date', () => { out.date = ymd(addDays(now, 1)); });
+  if (!out.date) take(ON + '(today|bugün|bugun)', 'date', () => { out.date = ymd(now); });
+  if (!out.date) take(ON + '(tomorrow|tmrw|tmr|yarın|yarin|yarına|yarina)', 'date', () => { out.date = ymd(addDays(now, 1)); });
   if (!out.date) {
-    take(`(${WEEKDAY_WORDS})`, 'date', (m) => {
+    take(`${ON}(${WEEKDAY_WORDS})${DAY_SUFFIX}`, 'date', (m) => {
       const wd = weekdayNum(m[2]);
       if (wd === null) return false;
       out.date = nextWeekday(now, wd);
@@ -232,7 +239,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   }
   if (!out.date) {
     // "3 dec", "3 aralık"
-    take(`(\\d{1,2})\\s+(${MONTH_WORDS})`, 'date', (m) => {
+    take(`${ON}(\\d{1,2})\\s+(${MONTH_WORDS})`, 'date', (m) => {
       const mo = monthNum(m[3]);
       const d = mo ? dayMonth(now, Number(m[2]), mo) : null;
       if (!d) return false;
@@ -241,7 +248,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   }
   if (!out.date) {
     // "dec 3"
-    take(`(${MONTH_WORDS})\\s+(\\d{1,2})`, 'date', (m) => {
+    take(`${ON}(${MONTH_WORDS})\\s+(\\d{1,2})`, 'date', (m) => {
       const mo = monthNum(m[2]);
       const d = mo ? dayMonth(now, Number(m[3]), mo) : null;
       if (!d) return false;
@@ -261,10 +268,10 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   }
 
   // Other times
-  if (!out.time) take('(?:at\\s+|saat\\s+|@)?(\\d{1,2})[:.](\\d{2})', 'time', (m) => setTime(Number(m[2]), Number(m[3])));
+  if (!out.time) take('(?:at\\s+|saat\\s+|@)?(\\d{1,2})[:.](\\d{2})' + AT_SUFFIX, 'time', (m) => setTime(Number(m[2]), Number(m[3])));
   if (!out.time) {
     // "at 3" / "saat 3": a bare hour before 8 means the afternoon.
-    take('(?:at|saat)\\s+(\\d{1,2})', 'time', (m) => {
+    take('(?:at|saat)\\s+(\\d{1,2})' + AT_SUFFIX, 'time', (m) => {
       const h = Number(m[2]);
       return setTime(h >= 1 && h < 8 ? h + 12 : h, 0);
     });
@@ -278,10 +285,8 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   // Label
   take('#([^\\s#]+)', 'label', (m) => { out.labelName = m[2]; });
 
+  // Empty when everything was a keyword ("tomorrow 14:00"): the tokens still show what was
+  // understood, and the input asks for a name before adding.
   out.title = s.replace(/\s+/g, ' ').trim();
-  if (!out.title) {
-    // Everything looked like a keyword: keep the text as the title instead.
-    return { ...out, title: input.trim(), date: null, time: null, minutes: null, labelName: null, priority: null, recurrence: null, tokens: [] };
-  }
   return out;
 }

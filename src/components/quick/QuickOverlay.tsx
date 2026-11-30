@@ -57,7 +57,7 @@ function QuickBox() {
 
   async function submit() {
     const text = value.trim();
-    if (!text) return;
+    if (!text || !parseInput(text).title) return; // ParsePreview asks for a name
     close();
     const task = await addTaskFromText(text, scheduledDate ? { scheduled_date: scheduledDate } : {});
     if (task) toast(`${t('Added')}: ${task.title}`);
@@ -106,7 +106,7 @@ function QuickBox() {
               if (e.key === 'Enter') { e.preventDefault(); void submit(); }
               if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
             }}
-            placeholder={t('Add a task… try “tomorrow 14:00 45m #work p1”')}
+            placeholder={t('e.g. “Call Ali tomorrow 14:00 45m #work p1”')}
             className="text-[length:var(--qfs)]"
           />
           <kbd className="cx-kbd">↵</kbd>

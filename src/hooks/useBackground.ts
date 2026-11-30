@@ -9,6 +9,8 @@ import { useIntegrationStore } from '../store/integrationStore';
 import { eventsForDay } from '../lib/calendarEvents';
 import { timeToMinutes } from '../lib/time';
 import { translate } from '../i18n';
+import { toast } from '../store/toastStore';
+import { formatShortcut, openSettings, useShortcutStatus } from '../lib/shortcut';
 
 // @ts-expect-error Tauri injects this global in the webview
 const isTauri = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__);
@@ -102,5 +104,32 @@ export function useBackground() {
     const unsubTasks = useTaskStore.subscribe((s, prev) => { if (s.tasks !== prev.tasks) void tick(); });
     const unsubGeneral = useGeneralStore.subscribe(() => { void tick(); });
     return () => { clearInterval(id); unsubTasks(); unsubGeneral(); };
+  }, []);
+
+  // Global quick add: register the shortcut from settings (or release it when turned off).
+  useEffect(() => {
+    if (!isTauri) return;
+    const apply = () => {
+      const { quickShortcut, quickShortcutKeys, language } = useGeneralStore.getState();
+      invoke('set_quick_shortcut', { shortcut: quickShortcut ? quickShortcutKeys : null })
+        .then(() => useShortcutStatus.setState({ error: null }))
+        .catch((err) => {
+          const error = err === 'invalid' ? 'invalid' : 'taken';
+          useShortcutStatus.setState({ error });
+          // Say which keys, why, and where to change them; the setting itself stays as chosen.
+          const tr = (k: string) => translate(k, language);
+          const message = tr(error === 'taken'
+            ? 'Quick add can’t use {keys}: another app on this Mac already uses it (often Raycast, Alfred or ChatGPT).'
+            : 'Quick add can’t use {keys}: it isn’t a valid shortcut.');
+          toast(message.replace('{keys}', formatShortcut(quickShortcutKeys)), {
+            label: tr('Change shortcut'),
+            run: () => openSettings('shortcuts'),
+          });
+        });
+    };
+    apply();
+    return useGeneralStore.subscribe((s, prev) => {
+      if (s.quickShortcut !== prev.quickShortcut || s.quickShortcutKeys !== prev.quickShortcutKeys) apply();
+    });
   }, []);
 }

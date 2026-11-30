@@ -6,10 +6,14 @@ import { useT } from '../../hooks/useT';
 
 export function SettingsButton() {
   const [open, setOpen] = useState(false);
+  const [section, setSection] = useState<string | undefined>();
   const t = useT();
 
   useEffect(() => {
-    function onOpen() { setOpen(true); }
+    function onOpen(e: Event) {
+      setSection((e as CustomEvent<{ section?: string } | null>).detail?.section);
+      setOpen(true);
+    }
     window.addEventListener('cortex:open-settings', onOpen);
     return () => window.removeEventListener('cortex:open-settings', onOpen);
   }, []);
@@ -24,7 +28,7 @@ export function SettingsButton() {
       </IconButton>
 
       <AnimatePresence>
-        {open && <SettingsPanel onClose={() => setOpen(false)} />}
+        {open && <SettingsPanel initialSection={section} onClose={() => { setOpen(false); setSection(undefined); }} />}
       </AnimatePresence>
     </>
   );

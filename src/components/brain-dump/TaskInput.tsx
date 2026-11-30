@@ -31,7 +31,7 @@ export function TaskInput({ onAdd, placeholder = 'Add task…', scheduledDate = 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const text = value.trim();
-    if (!text) return;
+    if (!text || !parseInput(text).title) return; // ParsePreview asks for a name
     setValue('');
     const task = await addTaskFromText(text, scheduledDate ? { scheduled_date: scheduledDate } : {});
     if (task) onAdd?.(task.title);

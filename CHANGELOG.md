@@ -4,6 +4,30 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.5.0 — 2026-11-30
+
+### New
+- **Quick add from anywhere.** Press **⌥Space** in any app, even a full-screen one, and a small add box appears on top without bringing Cortex to the front. Type the task, press ↩ and you're back where you were; Esc or a click elsewhere closes it.
+- **Choose the shortcut.** Settings → Shortcuts lets you turn quick add from anywhere on or off and pick different keys. If another app already uses them, Cortex tells you which keys and why, with a button straight to Settings.
+
+### Improved
+- **Quick add understands more.** Day and time can go anywhere in the text (`14:00 tomorrow meeting`, `meeting at 2pm tomorrow`). Turkish suffixes (`14.30'da`, `saat 10da`, `cumaya`, `pazartesi'ye`, `salı günü`, `yarına`) and English fillers (`on friday`, `by tomorrow`, `for 30m`) are recognised.
+- **Clearer quick add.** The example in the box now starts with a task name, and if you type only a day and time Cortex still highlights them and asks for the name instead of ignoring them.
+- **Faster view switching.** Week, Month and Focus no longer leave a blank grey screen in between; the new view comes into focus in a fraction of a second.
+- Long notifications wrap onto a second line instead of running off the screen.
+
+---
+
+### Yeni
+- **Her yerden hızlı ekleme.** Herhangi bir uygulamada, tam ekran olsa bile, **⌥Space**'e bas; Cortex'i öne getirmeden üstte küçük bir ekleme kutusu açılır. Görevi yaz, ↩'ye bas ve kaldığın yere dön; Esc ya da başka bir yere tıklamak kutuyu kapatır.
+- **Kısayolu sen seç.** Ayarlar → Kısayollar'dan her yerden hızlı eklemeyi açıp kapatabilir ve farklı tuşlar seçebilirsin. Tuşları başka bir uygulama kullanıyorsa Cortex hangi tuşlar olduğunu ve nedenini söyler, doğrudan Ayarlar'a götüren bir düğme gösterir.
+
+### İyileştirmeler
+- **Hızlı ekleme daha çok şey anlıyor.** Gün ve saat metnin herhangi bir yerinde olabilir (`14:00 yarın toplantı`, `toplantı yarın 14:00`). Türkçe ekler (`14.30'da`, `saat 10da`, `cumaya`, `pazartesi'ye`, `salı günü`, `yarına`) ve İngilizce bağlaçlar (`on friday`, `by tomorrow`, `for 30m`) tanınıyor.
+- **Daha anlaşılır hızlı ekleme.** Kutudaki örnek artık bir görev adıyla başlıyor. Sadece gün ve saat yazarsan Cortex bunları yine renklendiriyor ve yok saymak yerine görevin adını soruyor.
+- **Daha hızlı görünüm geçişi.** Hafta, Ay ve Odak arasında geçerken arada boş gri ekran kalmıyor; yeni görünüm saniyenin bir kesrinde netleşerek geliyor.
+- Uzun bildirimler ekrandan taşmak yerine ikinci satıra geçiyor.
+
 ## v0.4.1 — 2026-11-29
 
 ### Improved

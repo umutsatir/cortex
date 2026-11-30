@@ -1,6 +1,8 @@
 mod caldav;
 #[cfg(desktop)]
 mod desktop;
+#[cfg(desktop)]
+mod quick;
 mod events;
 mod google;
 mod ical;
@@ -14,7 +16,12 @@ fn integration_forget(account_id: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(desktop)]
+    let builder = builder.plugin(desktop::plugin());
+    #[cfg(target_os = "macos")]
+    let builder = builder.plugin(tauri_nspanel::init());
+    builder
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_opener::init())
@@ -41,6 +48,9 @@ pub fn run() {
             google::google_get_events,
             google::google_disconnect,
             desktop::tray_update,
+            quick::quick_close,
+            quick::quick_reveal,
+            desktop::set_quick_shortcut,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
