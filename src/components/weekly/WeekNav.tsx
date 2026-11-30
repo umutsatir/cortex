@@ -4,8 +4,9 @@ import { useGeneralStore } from '../../store/generalStore';
 import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { SettingsButton } from '../layout/SettingsButton';
+import { TRAFFIC_LIGHTS_W } from '../../lib/layout';
 import {
-  IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
+  IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, ViewSwitcher,
 } from '../ui/Toolbar';
 import { Chevron } from '../ui/icons';
 

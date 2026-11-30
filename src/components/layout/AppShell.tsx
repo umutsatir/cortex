@@ -10,6 +10,7 @@ import { TodayFocus } from '../today/TodayFocus';
 import { TaskDetailPanel } from '../brain-dump/TaskDetailPanel';
 import { TaskDragCard } from '../brain-dump/TaskItem';
 import { useTaskStore } from '../../store/taskStore';
+import { SIDE_PANEL_W, TIMEBOX_W } from '../../lib/layout';
 import { UpdateBanner } from '../updater/UpdateBanner';
 import { Toaster } from '../common/Toaster';
 import { QuickOverlay } from '../quick/QuickOverlay';
@@ -70,7 +71,7 @@ export function AppShell() {
                   <motion.div
                     key="braindump"
                     initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: 280, opacity: 1 }}
+                    animate={{ width: SIDE_PANEL_W, opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                     className="overflow-hidden flex-shrink-0 h-full"
@@ -94,7 +95,7 @@ export function AppShell() {
                   <motion.div
                     key="timebox"
                     initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: 300, opacity: 1 }}
+                    animate={{ width: TIMEBOX_W, opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                     className="overflow-hidden flex-shrink-0 h-full"

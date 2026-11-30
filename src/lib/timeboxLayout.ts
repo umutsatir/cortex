@@ -2,10 +2,9 @@
 import { isSameDay, parseISO } from 'date-fns';
 import type { Task } from '../types';
 import type { DayEvent } from './calendarEvents';
+import { TIMEBOX_W } from './layout';
 import { END_HOUR, HOUR_PX, LABEL_W, START_HOUR, layoutColumns, timeToMinutes, type Placed } from './time';
 
-/** Width of the timebox panel (its `w-[300px]`). */
-export const TIMEBOX_W = 300;
 const BLOCK_GAP = 4;
 
 export type TimeboxItem<E extends DayEvent = DayEvent> =

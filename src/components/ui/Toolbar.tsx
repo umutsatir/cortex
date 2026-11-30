@@ -1,23 +1,10 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
 import { openStats } from '../../lib/appEvents';
+import { TOOLBAR_H, startWindowDrag } from '../../lib/layout';
 import { Tooltip } from './Tooltip';
-
-export const TOOLBAR_H = 52;
-/** Room for the macOS traffic lights when a toolbar starts at the window's left edge. */
-export const TRAFFIC_LIGHTS_W = 80;
-
-/** Lets empty toolbar space drag the window without dnd-kit grabbing the pointer. */
-export function startWindowDrag(e: React.PointerEvent) {
-  const target = e.target as HTMLElement;
-  if (!target.closest('button, input, a, [role="button"]')) {
-    e.stopPropagation();
-    getCurrentWindow().startDragging();
-  }
-}
 
 export function Toolbar({ children, paddingLeft = 16, paddingRight = 12 }: {
   children: ReactNode; paddingLeft?: number; paddingRight?: number;

@@ -5,6 +5,7 @@ import type { EisenhowerQuadrant } from '../types';
 import { useGeneralStore } from '../store/generalStore';
 import { dateOnDrop } from '../lib/eisenhower';
 import { todayYmd } from '../lib/date';
+import { taskIdFromDragId } from '../lib/dragId';
 
 export function useDragDrop() {
   const updateTask = useTaskStore((s) => s.updateTask);
@@ -27,9 +28,7 @@ export function useDragDrop() {
       if (!overId.startsWith('eisenhower__')) return;
     }
 
-    const taskId = rawId.startsWith('tb::') ? rawId.slice(4)
-                 : rawId.startsWith('eis::') ? rawId.slice(5)
-                 : rawId;
+    const taskId = taskIdFromDragId(rawId);
 
     if (overId === 'braindump') {
       updateTask(taskId, {

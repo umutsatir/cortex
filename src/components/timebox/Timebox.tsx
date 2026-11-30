@@ -2,6 +2,7 @@ import { isToday, parseISO } from 'date-fns';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useDayEvents } from '../../hooks/useDayEvents';
+import { TIMEBOX_W } from '../../lib/layout';
 import { AllDayEvents } from './AllDayEvents';
 import { TimeboxDateRow } from './TimeboxDateRow';
 import { TimeboxGrid } from './TimeboxGrid';
@@ -18,7 +19,7 @@ export function Timebox() {
   const isCurToday = isToday(day);
 
   return (
-    <div className="w-[300px] flex-shrink-0 flex flex-col h-full border-l border-[var(--border)] bg-[var(--surface)]">
+    <div style={{ width: TIMEBOX_W }} className="flex-shrink-0 flex flex-col h-full border-l border-[var(--border)] bg-[var(--surface)]">
       <TimeboxHeader date={timeboxDate} isToday={isCurToday} />
       <TimeboxDateRow
         date={timeboxDate}

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useTaskStore } from '../../store/taskStore';
+import { SIDE_PANEL_W, TIMEBOX_W } from '../../lib/layout';
 import { TodayTaskList } from './TodayTaskList';
 import { EisenhowerMatrix } from '../eisenhower/EisenhowerMatrix';
 import { Timebox } from '../timebox/Timebox';
@@ -15,7 +16,7 @@ export function TodayFocus() {
           <motion.div
             key="today-left"
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 280, opacity: 1 }}
+            animate={{ width: SIDE_PANEL_W, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeInOut' }}
             className="overflow-hidden flex-shrink-0 h-full"
@@ -32,7 +33,7 @@ export function TodayFocus() {
           <motion.div
             key="today-right"
             initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 300, opacity: 1 }}
+            animate={{ width: TIMEBOX_W, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeInOut' }}
             className="overflow-hidden flex-shrink-0 h-full"
