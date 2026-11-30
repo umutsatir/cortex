@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AppView } from '../types';
 import type { MatrixScope } from '../lib/eisenhower';
+import { sameShapeSinceV0 } from './persistVersion';
 
 export type Lang = 'en' | 'tr';
 export type TimeFormat = '12h' | '24h';
@@ -93,6 +94,6 @@ export const useGeneralStore = create<GeneralStore>()(
       setHiddenSuggestions: (hiddenSuggestions) => set({ hiddenSuggestions }),
       hideSuggestion:  (id) => set((s) => ({ hiddenSuggestions: [...s.hiddenSuggestions.slice(-499), id] })),
     }),
-    { name: 'cortex-general' }
+    { name: 'cortex-general', version: 1, migrate: sameShapeSinceV0<GeneralStore> }
   )
 );

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { sameShapeSinceV0 } from './persistVersion';
 
 export interface Label {
   id: string;
@@ -32,7 +33,7 @@ export const useLabelStore = create<LabelStore>()(
       deleteLabel: (id) =>
         set((s) => ({ labels: s.labels.filter((l) => l.id !== id) })),
     }),
-    { name: 'cortex-labels' }
+    { name: 'cortex-labels', version: 1, migrate: sameShapeSinceV0<LabelStore> }
   )
 );
 

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { sameShapeSinceV0 } from './persistVersion';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -72,7 +73,7 @@ export const useThemeStore = create<ThemeStore>()(
       setTheme: (theme) => set({ theme }),
       setAccent: (accent) => set({ accent }),
     }),
-    { name: 'cortex-theme' }
+    { name: 'cortex-theme', version: 1, migrate: sameShapeSinceV0<ThemeStore> }
   )
 );
 
