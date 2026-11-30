@@ -4,7 +4,9 @@ import { CSS } from '@dnd-kit/utilities';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useGeneralStore } from '../../store/generalStore';
-import { formatTimeStr, type BlockColor } from './Timebox';
+import { formatDurationCompact, formatTimeStr } from '../../lib/format';
+import { useT } from '../../hooks/useT';
+import type { BlockColor } from '../../lib/blockColor';
 import { HOUR_PX, SLOT_MIN, minutesToTime, timeToMinutes } from '../../lib/time';
 import type { Task } from '../../types';
 
@@ -16,9 +18,10 @@ interface Props {
 
 export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
   const { toggleComplete, updateTask, selectTask } = useTaskStore(
-    useShallow((s) => ({ toggleComplete: s.toggleComplete, updateTask: s.updateTask, selectTask: s.selectTask }))
+    useShallow((s) => ({ toggleComplete: s.toggleComplete, updateTask: s.updateTask, selectTask: s.selectTask })),
   );
   const timeFormat = useGeneralStore((s) => s.timeFormat);
+  const t = useT();
   // End time while the resize handle is being dragged; saved once on mouseup.
   const [resizeEnd, setResizeEnd] = useState<number | null>(null);
 
@@ -35,7 +38,12 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
   const height = Math.max(((endMin - startMin) / 60) * HOUR_PX, 24);
 
   const completedStyle: BlockColor = task.is_completed
-    ? { bg: 'var(--surface-hover)', border: 'var(--border)', text: 'var(--ink-secondary)', meta: 'var(--ink-secondary)' }
+    ? {
+        bg: 'var(--surface-hover)',
+        border: 'var(--border)',
+        text: 'var(--ink-secondary)',
+        meta: 'var(--ink-secondary)',
+      }
     : color;
 
   function handleResizeMouseDown(e: React.MouseEvent) {
@@ -46,7 +54,7 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
     let latest = startEndMin;
 
     function onMouseMove(ev: MouseEvent) {
-      const delta = Math.round(((ev.clientY - startY) / HOUR_PX) * 60 / SLOT_MIN) * SLOT_MIN;
+      const delta = Math.round((((ev.clientY - startY) / HOUR_PX) * 60) / SLOT_MIN) * SLOT_MIN;
       latest = Math.max(startMin + SLOT_MIN, Math.min(startEndMin + delta, 24 * 60));
       setResizeEnd(latest);
     }
@@ -86,11 +94,20 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
             background: task.is_completed ? 'var(--accent)' : undefined,
           }}
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => { e.stopPropagation(); toggleComplete(task.id); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleComplete(task.id);
+          }}
         >
           {task.is_completed && (
             <svg width="7" height="7" viewBox="0 0 7 7" fill="none">
-              <path d="M1 3.5L3 5.5L6 1.5" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M1 3.5L3 5.5L6 1.5"
+                stroke="white"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           )}
         </button>
@@ -98,7 +115,10 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
           className={`flex-1 min-w-0 text-[13px] font-semibold leading-[18px] cursor-pointer hover:underline ${task.is_completed ? 'line-through' : ''}`}
           style={{ color: completedStyle.text }}
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => { e.stopPropagation(); selectTask(task.id); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            selectTask(task.id);
+          }}
         >
           {task.title}
         </span>
@@ -123,15 +143,20 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
           <span className="text-[12px] font-medium tabular-nums" style={{ color: completedStyle.meta }}>
             {formatTimeStr(task.timebox_start!, timeFormat, lang)} – {formatTimeStr(endStr, timeFormat, lang)}
           </span>
-          {task.estimated_minutes != null && task.estimated_minutes > 0 && (() => {
-            const blockMin = endMin - startMin;
-            const match = blockMin === task.estimated_minutes;
-            return (
-              <span className="text-[12px] font-medium tabular-nums" style={{ color: match ? completedStyle.meta : 'var(--warn)' }}>
-                · est {task.estimated_minutes < 60 ? `${task.estimated_minutes}m` : `${Math.floor(task.estimated_minutes / 60)}h${task.estimated_minutes % 60 ? (task.estimated_minutes % 60) + 'm' : ''}`}
-              </span>
-            );
-          })()}
+          {task.estimated_minutes != null &&
+            task.estimated_minutes > 0 &&
+            (() => {
+              const blockMin = endMin - startMin;
+              const match = blockMin === task.estimated_minutes;
+              return (
+                <span
+                  className="text-[12px] font-medium tabular-nums"
+                  style={{ color: match ? completedStyle.meta : 'var(--warn)' }}
+                >
+                  · {t('est {duration}').replace('{duration}', formatDurationCompact(task.estimated_minutes))}
+                </span>
+              );
+            })()}
         </div>
       )}
 
@@ -140,7 +165,10 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
         onMouseDown={handleResizeMouseDown}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="w-[22px] h-[3px] rounded-full opacity-0 group-hover/block:opacity-60 transition-opacity" style={{ background: 'var(--accent)' }} />
+        <div
+          className="w-[22px] h-[3px] rounded-full opacity-0 group-hover/block:opacity-60 transition-opacity"
+          style={{ background: 'var(--accent)' }}
+        />
       </div>
     </div>
   );

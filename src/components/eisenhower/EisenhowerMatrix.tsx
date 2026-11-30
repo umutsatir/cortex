@@ -5,12 +5,14 @@ import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { SettingsButton } from '../layout/SettingsButton';
-import { IconButton, PanelToggle, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher } from '../ui/Toolbar';
+import { TRAFFIC_LIGHTS_W } from '../../lib/layout';
+import { IconButton, PanelToggle, SearchButton, StatsButton, Toolbar, ViewSwitcher } from '../ui/Toolbar';
 import { Quadrant } from './Quadrant';
 import { useGeneralStore } from '../../store/generalStore';
 import { inScope, suggestQuadrant, weekRange, type MatrixScope } from '../../lib/eisenhower';
 import { clearMatrix } from '../../lib/actions';
 import type { EisenhowerQuadrant, Task } from '../../types';
+import { EraserIcon } from '../ui/icons';
 
 const QUADRANTS: EisenhowerQuadrant[] = ['do_first', 'schedule', 'delegate', 'eliminate'];
 
@@ -24,7 +26,11 @@ const SCOPES: { id: MatrixScope; label: string }[] = [
 function ScopeSwitcher({ value, onChange }: { value: MatrixScope; onChange: (s: MatrixScope) => void }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-0.5 p-[3px]" style={{ background: 'var(--surface-hover)', borderRadius: 'var(--radius-sm)' }} role="tablist">
+    <div
+      className="flex items-center gap-0.5 p-[3px]"
+      style={{ background: 'var(--surface-hover)', borderRadius: 'var(--radius-sm)' }}
+      role="tablist"
+    >
       {SCOPES.map((it) => {
         const on = value === it.id;
         return (
@@ -40,7 +46,11 @@ function ScopeSwitcher({ value, onChange }: { value: MatrixScope; onChange: (s: 
               <motion.span
                 layoutId="matrix-scope-pill"
                 className="absolute inset-0 z-0"
-                style={{ borderRadius: 'var(--radius-xs)', background: 'var(--surface)', boxShadow: 'var(--shadow-card), 0 0 0 1px var(--border)' }}
+                style={{
+                  borderRadius: 'var(--radius-xs)',
+                  background: 'var(--surface)',
+                  boxShadow: 'var(--shadow-card), 0 0 0 1px var(--border)',
+                }}
                 transition={{ type: 'spring', stiffness: 520, damping: 38 }}
               />
             )}
@@ -71,38 +81,50 @@ export function EisenhowerMatrix() {
   const locale = useDateLocale();
 
   const [weekFrom, weekTo] = weekRange(today, weekStartsOn);
-  const subtitle = scope === 'today'
-    ? format(parseISO(today), 'EEEE, MMM d', { locale })
-    : scope === 'week'
-      ? `${format(parseISO(weekFrom), 'MMM d', { locale })} – ${format(parseISO(weekTo), 'MMM d', { locale })}`
-      : `${placed.length} ${t('open tasks')}`;
+  const subtitle =
+    scope === 'today'
+      ? format(parseISO(today), 'EEEE, MMM d', { locale })
+      : scope === 'week'
+        ? `${format(parseISO(weekFrom), 'MMM d', { locale })} – ${format(parseISO(weekTo), 'MMM d', { locale })}`
+        : `${placed.length} ${t('open tasks')}`;
   // Outside "Today", each card says which day it's on.
-  const dateHint = scope === 'today' ? undefined : (task: Task) =>
-    task.scheduled_date === null ? t('Brain Dump')
-      : task.scheduled_date === today ? t('Today')
-      : format(parseISO(task.scheduled_date), scope === 'week' ? 'EEEE' : 'd MMM', { locale });
+  const dateHint =
+    scope === 'today'
+      ? undefined
+      : (task: Task) =>
+          task.scheduled_date === null
+            ? t('Brain Dump')
+            : task.scheduled_date === today
+              ? t('Today')
+              : format(parseISO(task.scheduled_date), scope === 'week' ? 'EEEE' : 'd MMM', { locale });
 
   return (
     <div className="flex-1 min-w-0 overflow-hidden flex flex-col" style={{ background: 'var(--bg)' }}>
       <Toolbar paddingLeft={showBrainDump ? 12 : TRAFFIC_LIGHTS_W}>
         <PanelToggle side="left" />
         <div className="flex items-baseline gap-2 ml-1 min-w-0">
-          <span className="text-[16px] font-semibold tracking-[-0.01em]" style={{ color: 'var(--ink)' }}>Eisenhower</span>
-          <span className="text-[13px] truncate tabular-nums" style={{ color: 'var(--ink-secondary)' }}>{subtitle}</span>
+          <span className="text-[16px] font-semibold tracking-[-0.01em]" style={{ color: 'var(--ink)' }}>
+            Eisenhower
+          </span>
+          <span className="text-[13px] truncate tabular-nums" style={{ color: 'var(--ink-secondary)' }}>
+            {subtitle}
+          </span>
         </div>
         <div className="ml-2 flex-shrink-0">
           <ScopeSwitcher value={scope} onChange={setScope} />
         </div>
         {placed.length > 0 && (
-          <IconButton onClick={() => { void clearMatrix(); }} title={t('Clear matrix')}
-            hint={t('Takes the tasks shown here out of the four quadrants, including automatic placements. The tasks themselves are kept. ⌘Z brings them back.')}
+          <IconButton
+            onClick={() => {
+              void clearMatrix();
+            }}
+            title={t('Clear matrix')}
+            hint={t(
+              'Takes the tasks shown here out of the four quadrants, including automatic placements. The tasks themselves are kept. ⌘Z brings them back.',
+            )}
             size={26}
           >
-            {/* Eraser */}
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-              <path d="M9.2 2.8l4 4a1 1 0 010 1.4L8 13.4H4.6L2.8 11.6a1 1 0 010-1.4l5-5 1.4-2.4z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-              <path d="M6 6.6l4.4 4.4M8 13.4h5.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-            </svg>
+            <EraserIcon />
           </IconButton>
         )}
         <div className="ml-auto flex items-center gap-1.5">

@@ -105,10 +105,11 @@ fn unfold(ical: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for raw in ical.split('\n') {
         let line = raw.strip_suffix('\r').unwrap_or(raw);
-        if (line.starts_with(' ') || line.starts_with('\t')) && !out.is_empty() {
-            out.last_mut().unwrap().push_str(&line[1..]);
-        } else if !line.is_empty() {
-            out.push(line.to_string());
+        let continues = line.starts_with(' ') || line.starts_with('\t');
+        match out.last_mut() {
+            Some(last) if continues => last.push_str(&line[1..]),
+            _ if !line.is_empty() => out.push(line.to_string()),
+            _ => {}
         }
     }
     out
@@ -445,6 +446,14 @@ mod tests {
 
     fn cal(body: &str) -> String {
         format!("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n{body}END:VCALENDAR\r\n")
+    }
+
+    #[test]
+    fn unfolds_continuation_lines() {
+        let lines = unfold("SUMMARY:Long\r\n  title\r\n\tgoes on\r\n\r\nUID:x\n");
+        assert_eq!(lines, vec!["SUMMARY:Long titlegoes on", "UID:x"]);
+        // A continuation with nothing before it is kept as its own line.
+        assert_eq!(unfold(" orphan\r\nUID:y"), vec![" orphan", "UID:y"]);
     }
 
     #[test]

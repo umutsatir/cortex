@@ -1,12 +1,11 @@
 import type { DragEndEvent } from '@dnd-kit/core';
-import { format } from 'date-fns'; // used by todayStr()
 import { useTaskStore } from '../store/taskStore';
 import { minutesToTime, timeToMinutes } from '../lib/time';
 import type { EisenhowerQuadrant } from '../types';
 import { useGeneralStore } from '../store/generalStore';
 import { dateOnDrop } from '../lib/eisenhower';
-
-const todayStr = () => format(new Date(), 'yyyy-MM-dd');
+import { todayYmd } from '../lib/date';
+import { taskIdFromDragId } from '../lib/dragId';
 
 export function useDragDrop() {
   const updateTask = useTaskStore((s) => s.updateTask);
@@ -29,9 +28,7 @@ export function useDragDrop() {
       if (!overId.startsWith('eisenhower__')) return;
     }
 
-    const taskId = rawId.startsWith('tb::') ? rawId.slice(4)
-                 : rawId.startsWith('eis::') ? rawId.slice(5)
-                 : rawId;
+    const taskId = taskIdFromDragId(rawId);
 
     if (overId === 'braindump') {
       updateTask(taskId, {
@@ -79,7 +76,7 @@ export function useDragDrop() {
       if (!task) return;
       const { matrixScope, weekStartsOn } = useGeneralStore.getState();
       updateTask(taskId, {
-        scheduled_date: dateOnDrop(task, matrixScope, todayStr(), weekStartsOn),
+        scheduled_date: dateOnDrop(task, matrixScope, todayYmd(), weekStartsOn),
         eisenhower_quadrant: quadrant,
       });
       return;

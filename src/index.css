@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Class-based dark mode for Tailwind v4 */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -22,41 +22,45 @@
    --accent, --accent-soft/-line/-hover/-strong are overwritten at runtime
    by the accent preset (themeStore.applyTheme). */
 :root {
-  --bg:              #FAFAFA;
-  --surface:         #FFFFFF;
-  --surface-sunken:  #F9FAFB;
-  --surface-hover:   #F3F4F6;
-  --border:          #E5E7EB;
-  --border-strong:   #D1D5DB;
-  --control-border:  #8B919C;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-sunken: #f9fafb;
+  --surface-hover: #f3f4f6;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --control-border: #8b919c;
 
-  --ink:             #111827;
-  --ink-body:        #4B5563;
-  --ink-secondary:   #6B7280;
-  --ink-muted:       #9CA3AF;
+  --ink: #111827;
+  --ink-body: #4b5563;
+  --ink-secondary: #6b7280;
+  --ink-muted: #9ca3af;
 
-  --accent:          #6366F1;
-  --accent-strong:   #4F46E5;
-  --accent-hover:    #4338CA;
-  --accent-soft:     #EEF2FF;
-  --accent-line:     #C7D2FE;
-  --accent-tint:     color-mix(in srgb, var(--accent) 16%, var(--surface));
-  --on-accent:       #FFFFFF;
+  --accent: #6366f1;
+  --accent-strong: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --accent-line: #c7d2fe;
+  --accent-tint: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --on-accent: #ffffff;
 
-  --now:             #EF4444;
-  --now-strong:      #B91C1C;
-  --warn:            #B45309;
-  --danger:          #DC2626;
+  --now: #ef4444;
+  --now-strong: #b91c1c;
+  --warn: #b45309;
+  --danger: #dc2626;
 
-  --q-do-bg:         #FEF2F2;  --q-do:        #DC2626;
-  --q-schedule-bg:   #EFF6FF;  --q-schedule:  #2563EB;
-  --q-delegate-bg:   #FEFCE8;  --q-delegate:  #CA8A04;
-  --q-eliminate-bg:  #F9FAFB;  --q-eliminate: #6B7280;
+  --q-do-bg: #fef2f2;
+  --q-do: #dc2626;
+  --q-schedule-bg: #eff6ff;
+  --q-schedule: #2563eb;
+  --q-delegate-bg: #fefce8;
+  --q-delegate: #ca8a04;
+  --q-eliminate-bg: #f9fafb;
+  --q-eliminate: #6b7280;
 
-  --shadow-card:   0 1px 2px rgba(17,24,39,0.05);
-  --shadow-hover:  0 8px 24px -8px rgba(17,24,39,0.12);
-  --shadow-drag:   0 18px 32px -10px rgba(17,24,39,0.24), 0 4px 10px rgba(17,24,39,0.08);
-  --shadow-pop:    0 16px 40px -12px rgba(17,24,39,0.22), 0 4px 12px rgba(17,24,39,0.06);
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-hover: 0 8px 24px -8px rgba(17, 24, 39, 0.12);
+  --shadow-drag: 0 18px 32px -10px rgba(17, 24, 39, 0.24), 0 4px 10px rgba(17, 24, 39, 0.08);
+  --shadow-pop: 0 16px 40px -12px rgba(17, 24, 39, 0.22), 0 4px 12px rgba(17, 24, 39, 0.06);
 
   --radius-xs: 6px;
   --radius-sm: 8px;
@@ -65,53 +69,61 @@
   --radius-xl: 16px;
 
   /* Legacy names, kept so older components follow the new palette. */
-  --surface-2:     var(--surface-sunken);
-  --surface-3:     var(--surface-hover);
+  --surface-2: var(--surface-sunken);
+  --surface-3: var(--surface-hover);
   --border-subtle: var(--surface-hover);
-  --text-1:        var(--ink);
-  --text-2:        var(--ink-body);
-  --text-3:        var(--ink-secondary);
-  --text-4:        var(--ink-muted);
-  --text-5:        var(--border-strong);
-  --accent-bg:     var(--accent-soft);
+  --text-1: var(--ink);
+  --text-2: var(--ink-body);
+  --text-3: var(--ink-secondary);
+  --text-4: var(--ink-muted);
+  --text-5: var(--border-strong);
+  --accent-bg: var(--accent-soft);
   --accent-border: var(--accent-line);
-  --accent-text:   var(--accent-hover);
+  --accent-text: var(--accent-hover);
 }
 
 .dark {
-  --bg:              #111113;
-  --surface:         #1C1C1F;
-  --surface-sunken:  #17171A;
-  --surface-hover:   #2A2A2E;
-  --border:          #333338;
-  --border-strong:   #46464C;
-  --control-border:  #6E6E76;
+  --bg: #111113;
+  --surface: #1c1c1f;
+  --surface-sunken: #17171a;
+  --surface-hover: #2a2a2e;
+  --border: #333338;
+  --border-strong: #46464c;
+  --control-border: #6e6e76;
 
-  --ink:             #F3F4F6;
-  --ink-body:        #D1D5DB;
-  --ink-secondary:   #A1A1AA;
-  --ink-muted:       #6B6B73;
+  --ink: #f3f4f6;
+  --ink-body: #d1d5db;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #6b6b73;
 
-  --now:             #F87171;
-  --now-strong:      #DC2626;
-  --warn:            #FBBF24;
-  --danger:          #F87171;
+  --now: #f87171;
+  --now-strong: #dc2626;
+  --warn: #fbbf24;
+  --danger: #f87171;
 
-  --q-do-bg:         #2A1718;  --q-do:        #F87171;
-  --q-schedule-bg:   #141D2C;  --q-schedule:  #60A5FA;
-  --q-delegate-bg:   #29230F;  --q-delegate:  #FACC15;
-  --q-eliminate-bg:  #19191C;  --q-eliminate: #A1A1AA;
+  --q-do-bg: #2a1718;
+  --q-do: #f87171;
+  --q-schedule-bg: #141d2c;
+  --q-schedule: #60a5fa;
+  --q-delegate-bg: #29230f;
+  --q-delegate: #facc15;
+  --q-eliminate-bg: #19191c;
+  --q-eliminate: #a1a1aa;
 
-  --shadow-card:   0 1px 2px rgba(0,0,0,0.30);
-  --shadow-hover:  0 8px 24px -8px rgba(0,0,0,0.55);
-  --shadow-drag:   0 18px 32px -10px rgba(0,0,0,0.65), 0 4px 10px rgba(0,0,0,0.35);
-  --shadow-pop:    0 16px 40px -12px rgba(0,0,0,0.6), 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-hover: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-drag: 0 18px 32px -10px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 16px 40px -12px rgba(0, 0, 0, 0.6), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* ── Base ───────────────────────────────────────────────────── */
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -129,27 +141,44 @@ html, body, #root {
 /* A desktop app, not a web page: the window itself never scrolls or rubber-bands in any
    direction; only panels that have more content scroll, and they don't hand the
    overscroll on to the page. */
-html, body, #root {
+html,
+body,
+#root {
   overflow: hidden;
   overscroll-behavior: none;
 }
-* { overscroll-behavior: contain; }
+* {
+  overscroll-behavior: contain;
+}
 
 /* The global quick-add window (⌥Space) is transparent around its box. */
-html.cx-quick-window, html.cx-quick-window body, html.cx-quick-window #root { background: transparent; }
+html.cx-quick-window,
+html.cx-quick-window body,
+html.cx-quick-window #root {
+  background: transparent;
+}
 
 /* Text fields stay selectable. */
-input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
 
 /* While a card is being dragged: no selection anywhere, a grabbing hand everywhere. */
-body.cx-dragging, body.cx-dragging * {
+body.cx-dragging,
+body.cx-dragging * {
   -webkit-user-select: none !important;
   user-select: none !important;
   cursor: grabbing !important;
 }
 
 /* Times always use tabular numbers. */
-.tabular-nums, time { font-variant-numeric: tabular-nums; }
+.tabular-nums,
+time {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Panel section label (design system: app-section). */
 .cx-section {
@@ -172,49 +201,94 @@ body.cx-dragging, body.cx-dragging * {
   color: var(--ink-secondary);
 }
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 /* Draggable cards draw their focus ring inside, so scrolling lists never clip it. */
-[aria-roledescription="draggable"]:focus-visible { outline-offset: -2px; }
+[aria-roledescription='draggable']:focus-visible {
+  outline-offset: -2px;
+}
 /* Clicking a card to drag or open it isn't keyboard focus: no ring then. */
-[aria-roledescription="draggable"]:focus:not(:focus-visible) { outline: none; }
-input:focus-visible, textarea:focus-visible { outline: none; }
+[aria-roledescription='draggable']:focus:not(:focus-visible) {
+  outline: none;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
 
 /* ── Motion ──────────────────────────────────────────────────
    Design system: quiet and short. Hover lifts 1px (controls) / 2px (cards),
    160–200ms, ease cubic-bezier(.2,.7,.2,1). The independent `translate` and
    `scale` properties are used so they never fight dnd-kit's inline `transform`. */
 :root {
-  --ease-out: cubic-bezier(.2,.7,.2,1);
-  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Cards that lift on hover (tasks, timebox blocks). */
 .cx-lift {
-  transition: translate .18s var(--ease-out), box-shadow .18s var(--ease-out),
-              border-color .18s var(--ease-out), background-color .18s var(--ease-out);
+  transition:
+    translate 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    background-color 0.18s var(--ease-out);
 }
-.cx-lift:hover { translate: 0 -2px; }
-.cx-lift:active { translate: 0 0; transition-duration: .08s; }
+.cx-lift:hover {
+  translate: 0 -2px;
+}
+.cx-lift:active {
+  translate: 0 0;
+  transition-duration: 0.08s;
+}
 
 /* Pressable controls: a small, springy squeeze on click. */
 .cx-press {
-  transition: scale .16s var(--ease-spring), background-color .16s ease, color .16s ease,
-              border-color .16s ease, box-shadow .16s ease, translate .16s var(--ease-out);
+  transition:
+    scale 0.16s var(--ease-spring),
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    translate 0.16s var(--ease-out);
 }
-.cx-press:active { scale: .94; transition-duration: .06s; }
+.cx-press:active {
+  scale: 0.94;
+  transition-duration: 0.06s;
+}
 
 /* Popovers and toasts grow out of their anchor. */
 @keyframes cx-pop-in {
-  from { opacity: 0; scale: .96; translate: 0 -4px; }
-  to   { opacity: 1; scale: 1;   translate: 0 0; }
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
 }
-.cx-pop-in { animation: cx-pop-in .18s var(--ease-out) backwards; transform-origin: top left; }
+.cx-pop-in {
+  animation: cx-pop-in 0.18s var(--ease-out) backwards;
+  transform-origin: top left;
+}
 
 @keyframes cx-rise-in {
-  from { opacity: 0; translate: 0 8px; }
-  to   { opacity: 1; translate: 0 0; }
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
-.cx-rise-in { animation: cx-rise-in .24s var(--ease-out) backwards; }
+.cx-rise-in {
+  animation: cx-rise-in 0.24s var(--ease-out) backwards;
+}
 
 /* Animated strike-through for completed titles. */
 .cx-strike {
@@ -222,35 +296,74 @@ input:focus-visible, textarea:focus-visible { outline: none; }
   background-repeat: no-repeat;
   background-position: 0 55%;
   background-size: 0 1px;
-  transition: background-size .28s var(--ease-out), color .2s ease;
+  transition:
+    background-size 0.28s var(--ease-out),
+    color 0.2s ease;
 }
-.cx-strike[data-done="true"] { background-size: 100% 1px; }
+.cx-strike[data-done='true'] {
+  background-size: 100% 1px;
+}
 
 /* A word recognised as a date/time/label fades into its color (only a `from`, so it
    animates toward the span's own inline color). */
 @keyframes cx-token-in {
-  from { color: var(--ink); background-color: transparent; box-shadow: 0 0 0 2px transparent; }
+  from {
+    color: var(--ink);
+    background-color: transparent;
+    box-shadow: 0 0 0 2px transparent;
+  }
 }
-.cx-token { animation: cx-token-in .32s var(--ease-out); }
+.cx-token {
+  animation: cx-token-in 0.32s var(--ease-out);
+}
 
 /* Soft pulse on the "now" dot. */
 @keyframes cx-pulse {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--now) 45%, transparent); }
-  70%  { box-shadow: 0 0 0 6px color-mix(in srgb, var(--now) 0%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--now) 0%, transparent); }
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--now) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--now) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--now) 0%, transparent);
+  }
 }
-.cx-pulse { animation: cx-pulse 2s ease-out infinite; }
+.cx-pulse {
+  animation: cx-pulse 2s ease-out infinite;
+}
 
 /* Row hover inside menus. */
-.cx-menu-item { transition: background-color .12s ease, padding-left .16s var(--ease-out); }
-.cx-menu-item:hover { background: var(--surface-hover); }
+.cx-menu-item {
+  transition:
+    background-color 0.12s ease,
+    padding-left 0.16s var(--ease-out);
+}
+.cx-menu-item:hover {
+  background: var(--surface-hover);
+}
 
 /* ── Scrollbars ─────────────────────────────────────────────── */
-::-webkit-scrollbar       { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

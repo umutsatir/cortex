@@ -1,45 +1,42 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
+import { openStats } from '../../lib/appEvents';
+import { TOOLBAR_H, startWindowDrag } from '../../lib/layout';
 import { Tooltip } from './Tooltip';
 
-export const TOOLBAR_H = 52;
-/** Room for the macOS traffic lights when a toolbar starts at the window's left edge. */
-export const TRAFFIC_LIGHTS_W = 80;
-
-/** Lets empty toolbar space drag the window without dnd-kit grabbing the pointer. */
-export function startWindowDrag(e: React.PointerEvent) {
-  const target = e.target as HTMLElement;
-  if (!target.closest('button, input, a, [role="button"]')) {
-    e.stopPropagation();
-    getCurrentWindow().startDragging();
-  }
-}
-
-export function Toolbar({ children, paddingLeft = 16, paddingRight = 12 }: {
-  children: ReactNode; paddingLeft?: number; paddingRight?: number;
+export function Toolbar({
+  children,
+  paddingLeft = 16,
+  paddingRight = 12,
+}: {
+  children: ReactNode;
+  paddingLeft?: number;
+  paddingRight?: number;
 }) {
   return (
     <div
       data-tauri-drag-region
       onPointerDown={startWindowDrag}
-      className="flex items-center gap-2 flex-shrink-0 select-none"
-      style={{
-        height: TOOLBAR_H,
-        paddingLeft,
-        paddingRight,
-        borderBottom: '1px solid var(--border)',
-        background: 'var(--surface)',
-      }}
+      className="flex items-center gap-2 flex-shrink-0 select-none border-b border-[var(--border)] bg-[var(--surface)]"
+      style={{ height: TOOLBAR_H, paddingLeft, paddingRight }}
     >
       {children}
     </div>
   );
 }
 
-export function IconButton({ onClick, title, hint, shortcut, active = false, tone, size = 28, children }: {
+export function IconButton({
+  onClick,
+  title,
+  hint,
+  shortcut,
+  active = false,
+  tone,
+  size = 28,
+  children,
+}: {
   onClick: () => void;
   /** Name shown in the tooltip and read by screen readers. */
   title?: string;
@@ -56,11 +53,10 @@ export function IconButton({ onClick, title, hint, shortcut, active = false, ton
       onClick={onClick}
       aria-label={title}
       aria-pressed={active}
-      className="cx-press flex items-center justify-center flex-shrink-0 hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
+      className="cx-press flex items-center justify-center flex-shrink-0 hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] rounded-[var(--radius-sm)]"
       style={{
         width: size,
         height: size,
-        borderRadius: 'var(--radius-sm)',
         color: tone ?? (active ? 'var(--accent-hover)' : 'var(--ink-secondary)'),
         background: active ? 'var(--accent-soft)' : undefined,
       }}
@@ -68,19 +64,30 @@ export function IconButton({ onClick, title, hint, shortcut, active = false, ton
       {children}
     </button>
   );
-  return title ? <Tooltip label={title} hint={hint} shortcut={shortcut}>{button}</Tooltip> : button;
+  return title ? (
+    <Tooltip label={title} hint={hint} shortcut={shortcut}>
+      {button}
+    </Tooltip>
+  ) : (
+    button
+  );
 }
 
 /** Small bordered button: "Today" and other secondary actions in a toolbar. */
-export function PillButton({ onClick, active = false, children }: {
-  onClick: () => void; active?: boolean; children: ReactNode;
+export function PillButton({
+  onClick,
+  active = false,
+  children,
+}: {
+  onClick: () => void;
+  active?: boolean;
+  children: ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
-      className="cx-press flex-shrink-0 px-2.5 h-7 text-[12px] font-medium hover:border-[var(--border-strong)] hover:-translate-y-px"
+      className="cx-press flex-shrink-0 px-2.5 h-7 text-[12px] font-medium hover:border-[var(--border-strong)] hover:-translate-y-px rounded-[var(--radius-sm)]"
       style={{
-        borderRadius: 'var(--radius-sm)',
         border: `1px solid ${active ? 'var(--accent-line)' : 'var(--border)'}`,
         background: active ? 'var(--accent-soft)' : 'var(--surface)',
         color: active ? 'var(--accent-hover)' : 'var(--ink-body)',
@@ -99,7 +106,10 @@ export function PanelIcon({ side, open = true }: { side: 'left' | 'right'; open?
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <motion.rect
-        x={fillX} y="1.5" height="13" rx="0"
+        x={fillX}
+        y="1.5"
+        height="13"
+        rx="0"
         width={4}
         fill="currentColor"
         initial={false}
@@ -109,15 +119,6 @@ export function PanelIcon({ side, open = true }: { side: 'left' | 'right'; open?
       />
       <rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="currentColor" strokeWidth="1.4" />
       <line x1={x} y1="1.5" x2={x} y2="14.5" stroke="currentColor" strokeWidth="1.4" />
-    </svg>
-  );
-}
-
-export function Chevron({ dir }: { dir: 'left' | 'right' }) {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-      <path d={dir === 'left' ? 'M7.5 2.5L4 6l3.5 3.5' : 'M4.5 2.5L8 6l-3.5 3.5'}
-        stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -134,8 +135,7 @@ export function ViewSwitcher() {
   ];
   return (
     <div
-      className="flex items-center gap-0.5 p-[3px] flex-shrink-0"
-      style={{ background: 'var(--surface-hover)', borderRadius: 'var(--radius-sm)' }}
+      className="flex items-center gap-0.5 p-[3px] flex-shrink-0 bg-[var(--surface-hover)] rounded-[var(--radius-sm)]"
       role="tablist"
     >
       {items.map((it) => {
@@ -176,7 +176,10 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
   const toggle = useTaskStore((s) => (side === 'left' ? s.toggleBrainDump : s.toggleTimebox));
   const t = useT();
   return (
-    <IconButton onClick={toggle} active={shown} title={t(side === 'left' ? 'Toggle sidebar' : 'Toggle timebox')}
+    <IconButton
+      onClick={toggle}
+      active={shown}
+      title={t(side === 'left' ? 'Toggle sidebar' : 'Toggle timebox')}
       shortcut={side === 'left' ? 'B' : 'T'}
     >
       <PanelIcon side={side} open={shown} />
@@ -188,7 +191,9 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
 export function StatsButton() {
   const t = useT();
   return (
-    <IconButton onClick={() => window.dispatchEvent(new Event('cortex:open-stats'))} title={t('Stats')}
+    <IconButton
+      onClick={openStats}
+      title={t('Stats')}
       hint={t('Done vs. planned, time blocked, your streak and how accurate your estimates are.')}
     >
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none">

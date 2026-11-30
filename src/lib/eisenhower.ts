@@ -1,5 +1,6 @@
-import { addDays, format, parseISO, startOfWeek } from 'date-fns';
+import { addDays, parseISO, startOfWeek } from 'date-fns';
 import type { EisenhowerQuadrant, Task } from '../types';
+import { toYmd } from './date';
 
 /**
  * Where a task would sit in the Eisenhower matrix, from what we know about it:
@@ -7,7 +8,7 @@ import type { EisenhowerQuadrant, Task } from '../types';
  * Without a priority and without a due date we don't guess: missing data isn't "unimportant".
  */
 export function suggestQuadrant(task: Task, today: string): EisenhowerQuadrant | null {
-  const tomorrow = format(addDays(parseISO(today), 1), 'yyyy-MM-dd');
+  const tomorrow = toYmd(addDays(parseISO(today), 1));
   const urgent = task.due_date !== null && task.due_date <= tomorrow;
   if (task.priority === null) return urgent ? 'do_first' : null;
   const important = task.priority === 'high' || task.priority === 'medium';
@@ -20,7 +21,7 @@ export type MatrixScope = 'today' | 'week' | 'all';
 /** First and last day (`YYYY-MM-DD`) of the week containing `today`. */
 export function weekRange(today: string, weekStartsOn: 0 | 1): [string, string] {
   const start = startOfWeek(parseISO(today), { weekStartsOn });
-  return [format(start, 'yyyy-MM-dd'), format(addDays(start, 6), 'yyyy-MM-dd')];
+  return [toYmd(start), toYmd(addDays(start, 6))];
 }
 
 /** The tasks the matrix shows: today's, this week's, or every open task (brain dump included). */

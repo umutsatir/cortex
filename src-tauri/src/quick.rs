@@ -93,36 +93,62 @@ pub fn toggle(app: &AppHandle) {
     }
 }
 
+/// A monitor's frame in physical pixels and its scale factor: plain numbers, so the
+/// placement maths can be tested without a running app.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Screen {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    scale: f64,
+}
+
+impl From<&tauri::Monitor> for Screen {
+    fn from(m: &tauri::Monitor) -> Self {
+        let (pos, size) = (m.position(), m.size());
+        Screen {
+            x: pos.x as f64,
+            y: pos.y as f64,
+            width: size.width as f64,
+            height: size.height as f64,
+            scale: m.scale_factor(),
+        }
+    }
+}
+
+/// The screen under the cursor (physical pixels), else the primary one.
+fn pick_screen(screens: &[Screen], cursor: Option<(f64, f64)>, primary: impl FnOnce() -> Option<Screen>) -> Option<Screen> {
+    cursor
+        .and_then(|(cx, cy)| {
+            screens
+                .iter()
+                .find(|s| cx >= s.x && cx < s.x + s.width && cy >= s.y && cy < s.y + s.height)
+                .copied()
+        })
+        .or_else(primary)
+}
+
+/// Top-left of the panel in logical points: centred horizontally, 24% down the screen.
+fn quick_position(s: &Screen) -> (f64, f64) {
+    let (x, y) = (s.x / s.scale, s.y / s.scale);
+    let (width, height) = (s.width / s.scale, s.height / s.scale);
+    (x + (width - QUICK_W) / 2.0, y + height * 0.24)
+}
+
 pub fn show(app: &AppHandle) {
     let Some(win) = app.get_webview_window(QUICK) else { return };
 
     // Centre it on the screen the pointer is on, a bit above the middle. Positions are set in
     // points: physical pixels get converted with the window's own scale factor, which is wrong
     // as soon as the target screen has a different one.
-    let monitors = app.available_monitors().unwrap_or_default();
-    let monitor = app
-        .cursor_position()
-        .ok()
-        .and_then(|p| {
-            monitors.iter().find(|m| {
-                let (pos, size) = (m.position(), m.size());
-                p.x >= pos.x as f64
-                    && p.x < pos.x as f64 + size.width as f64
-                    && p.y >= pos.y as f64
-                    && p.y < pos.y as f64 + size.height as f64
-            })
-        })
-        .cloned()
-        .or_else(|| app.primary_monitor().ok().flatten());
-    if let Some(m) = monitor {
-        let scale = m.scale_factor();
-        let pos = m.position().to_logical::<f64>(scale);
-        let size = m.size().to_logical::<f64>(scale);
+    let screens: Vec<Screen> = app.available_monitors().unwrap_or_default().iter().map(Screen::from).collect();
+    let cursor = app.cursor_position().ok().map(|p| (p.x, p.y));
+    let screen = pick_screen(&screens, cursor, || app.primary_monitor().ok().flatten().map(|m| Screen::from(&m)));
+    if let Some(s) = screen {
+        let (x, y) = quick_position(&s);
         let _ = win.set_size(LogicalSize::new(QUICK_W, QUICK_H));
-        let _ = win.set_position(LogicalPosition::new(
-            pos.x + (size.width - QUICK_W) / 2.0,
-            pos.y + size.height * 0.24,
-        ));
+        let _ = win.set_position(LogicalPosition::new(x, y));
     }
 
     // Shown fully transparent first: the page still shows the box as it was left last time
@@ -200,4 +226,52 @@ pub fn hide(app: &AppHandle) {
 #[tauri::command]
 pub fn quick_close(app: AppHandle) {
     hide(&app);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A Retina laptop (2560×1600 px at 2×) with a 1× 1920×1080 display to its right.
+    const LAPTOP: Screen = Screen { x: 0.0, y: 0.0, width: 2560.0, height: 1600.0, scale: 2.0 };
+    const EXTERNAL: Screen = Screen { x: 2560.0, y: 0.0, width: 1920.0, height: 1080.0, scale: 1.0 };
+
+    #[test]
+    fn centres_on_a_retina_screen_in_points() {
+        // 1280×800 pt: (1280 − 680) / 2 = 300, 800 × 0.24 = 192.
+        assert_eq!(quick_position(&LAPTOP), (300.0, 192.0));
+    }
+
+    #[test]
+    fn uses_the_screens_own_scale_factor() {
+        // 2560 px at 1× is 2560 pt; (1920 − 680) / 2 = 620; 1080 × 0.24 = 259.2.
+        let (x, y) = quick_position(&EXTERNAL);
+        assert_eq!(x, 2560.0 + 620.0);
+        assert!((y - 259.2).abs() < 1e-9);
+    }
+
+    #[test]
+    fn picks_the_screen_under_the_cursor() {
+        let screens = [LAPTOP, EXTERNAL];
+        let no_primary = || None;
+        assert_eq!(pick_screen(&screens, Some((100.0, 100.0)), no_primary), Some(LAPTOP));
+        assert_eq!(pick_screen(&screens, Some((3000.0, 500.0)), no_primary), Some(EXTERNAL));
+        // Right/bottom edges belong to the next screen (or none).
+        assert_eq!(pick_screen(&screens, Some((2560.0, 0.0)), no_primary), Some(EXTERNAL));
+        assert_eq!(pick_screen(&screens, Some((3000.0, 1080.0)), no_primary), None);
+    }
+
+    #[test]
+    fn falls_back_to_the_primary_screen() {
+        let screens = [LAPTOP, EXTERNAL];
+        assert_eq!(pick_screen(&screens, None, || Some(LAPTOP)), Some(LAPTOP));
+        assert_eq!(pick_screen(&screens, Some((-50.0, -50.0)), || Some(EXTERNAL)), Some(EXTERNAL));
+        assert_eq!(pick_screen(&[], Some((10.0, 10.0)), || None), None);
+    }
+
+    #[test]
+    fn does_not_ask_for_the_primary_when_the_cursor_screen_is_found() {
+        let screen = pick_screen(&[LAPTOP], Some((1.0, 1.0)), || panic!("primary looked up"));
+        assert_eq!(screen, Some(LAPTOP));
+    }
 }

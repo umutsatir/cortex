@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AppView } from '../types';
 import type { MatrixScope } from '../lib/eisenhower';
+import { sameShapeSinceV0 } from './persistVersion';
 
 export type Lang = 'en' | 'tr';
 export type TimeFormat = '12h' | '24h';
@@ -75,24 +76,24 @@ export const useGeneralStore = create<GeneralStore>()(
       rolloverDismissed: null,
       hiddenSuggestions: [],
       matrixScope: 'week',
-      setLanguage:     (language)     => set({ language }),
+      setLanguage: (language) => set({ language }),
       setWeekStartsOn: (weekStartsOn) => set({ weekStartsOn }),
-      setDefaultView:  (defaultView)  => set({ defaultView }),
-      setTimeFormat:   (timeFormat)   => set({ timeFormat }),
-      setDateFormat:   (dateFormat)   => set({ dateFormat }),
-      setWorkHours:    (workStart, workEnd) => set({ workStart, workEnd }),
+      setDefaultView: (defaultView) => set({ defaultView }),
+      setTimeFormat: (timeFormat) => set({ timeFormat }),
+      setDateFormat: (dateFormat) => set({ dateFormat }),
+      setWorkHours: (workStart, workEnd) => set({ workStart, workEnd }),
       setBreakMinutes: (breakMinutes) => set({ breakMinutes }),
-      setWarmUp:       (warmUp)       => set({ warmUp }),
+      setWarmUp: (warmUp) => set({ warmUp }),
       setNotifyEnabled: (notifyEnabled) => set({ notifyEnabled }),
-      setNotifyLead:   (notifyLead)   => set({ notifyLead }),
-      setShowMenuBar:  (showMenuBar)  => set({ showMenuBar }),
+      setNotifyLead: (notifyLead) => set({ notifyLead }),
+      setShowMenuBar: (showMenuBar) => set({ showMenuBar }),
       setQuickShortcut: (quickShortcut) => set({ quickShortcut }),
       setQuickShortcutKeys: (quickShortcutKeys) => set({ quickShortcutKeys }),
       dismissRollover: (rolloverDismissed) => set({ rolloverDismissed }),
-      setMatrixScope:  (matrixScope)  => set({ matrixScope }),
+      setMatrixScope: (matrixScope) => set({ matrixScope }),
       setHiddenSuggestions: (hiddenSuggestions) => set({ hiddenSuggestions }),
-      hideSuggestion:  (id) => set((s) => ({ hiddenSuggestions: [...s.hiddenSuggestions.slice(-499), id] })),
+      hideSuggestion: (id) => set((s) => ({ hiddenSuggestions: [...s.hiddenSuggestions.slice(-499), id] })),
     }),
-    { name: 'cortex-general' }
-  )
+    { name: 'cortex-general', version: 1, migrate: sameShapeSinceV0<GeneralStore> },
+  ),
 );

@@ -4,9 +4,9 @@ import { useGeneralStore } from '../../store/generalStore';
 import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { SettingsButton } from '../layout/SettingsButton';
-import {
-  Chevron, IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, TRAFFIC_LIGHTS_W, ViewSwitcher,
-} from '../ui/Toolbar';
+import { TRAFFIC_LIGHTS_W } from '../../lib/layout';
+import { IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, ViewSwitcher } from '../ui/Toolbar';
+import { Chevron } from '../ui/icons';
 
 interface Props {
   onTodayClick?: () => void;
@@ -14,15 +14,15 @@ interface Props {
 
 export function WeekNav({ onTodayClick }: Props) {
   const currentWeekStart = useTaskStore((s) => s.currentWeekStart);
-  const navigateWeek     = useTaskStore((s) => s.navigateWeek);
-  const showBrainDump    = useTaskStore((s) => s.showBrainDump);
-  const weekStartsOn     = useGeneralStore((s) => s.weekStartsOn);
+  const navigateWeek = useTaskStore((s) => s.navigateWeek);
+  const showBrainDump = useTaskStore((s) => s.showBrainDump);
+  const weekStartsOn = useGeneralStore((s) => s.weekStartsOn);
 
   const t = useT();
   const locale = useDateLocale();
-  const weekEnd       = addDays(currentWeekStart, 6);
+  const weekEnd = addDays(currentWeekStart, 6);
   const isCurrentWeek = isSameWeek(new Date(), currentWeekStart, { weekStartsOn });
-  const sameMonth     = currentWeekStart.getMonth() === weekEnd.getMonth();
+  const sameMonth = currentWeekStart.getMonth() === weekEnd.getMonth();
   const range = sameMonth
     ? `${format(currentWeekStart, 'MMM d', { locale })} – ${format(weekEnd, 'd', { locale })}`
     : `${format(currentWeekStart, 'MMM d', { locale })} – ${format(weekEnd, 'MMM d', { locale })}`;
@@ -49,7 +49,9 @@ export function WeekNav({ onTodayClick }: Props) {
         </IconButton>
       </div>
 
-      <PillButton onClick={() => onTodayClick?.()} active={isCurrentWeek}>{t('Today')}</PillButton>
+      <PillButton onClick={() => onTodayClick?.()} active={isCurrentWeek}>
+        {t('Today')}
+      </PillButton>
 
       <div className="ml-auto flex items-center gap-1.5">
         <SearchButton />

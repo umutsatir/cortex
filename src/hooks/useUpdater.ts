@@ -5,8 +5,8 @@ import { relaunch } from '@tauri-apps/plugin-process';
 export type UpdateStatus = 'idle' | 'available' | 'downloading' | 'done';
 
 export function useUpdater() {
-  const [status, setStatus]     = useState<UpdateStatus>('idle');
-  const [update, setUpdate]     = useState<Update | null>(null);
+  const [status, setStatus] = useState<UpdateStatus>('idle');
+  const [update, setUpdate] = useState<Update | null>(null);
   const [progress, setProgress] = useState(0);
   const checking = useRef(false);
 
@@ -14,9 +14,19 @@ export function useUpdater() {
     if (checking.current || status === 'available' || status === 'downloading' || status === 'done') return;
     checking.current = true;
     check()
-      .then((u) => { if (u) { setUpdate(u); setStatus('available'); } })
-      .catch(() => {})
-      .finally(() => { checking.current = false; });
+      .then((u) => {
+        if (u) {
+          setUpdate(u);
+          setStatus('available');
+        }
+      })
+      // Retried on the next focus; logged so a broken update endpoint doesn't go unnoticed.
+      .catch((e: unknown) => {
+        console.error('Background update check failed:', e);
+      })
+      .finally(() => {
+        checking.current = false;
+      });
   }
 
   useEffect(() => {
@@ -39,9 +49,16 @@ export function useUpdater() {
     let downloaded = 0;
     let total = 0;
     await update.downloadAndInstall((event) => {
-      if (event.event === 'Started')    { total = event.data.contentLength ?? 0; }
-      if (event.event === 'Progress')   { downloaded += event.data.chunkLength; setProgress(total ? Math.round((downloaded / total) * 100) : 0); }
-      if (event.event === 'Finished')   { setStatus('done'); }
+      if (event.event === 'Started') {
+        total = event.data.contentLength ?? 0;
+      }
+      if (event.event === 'Progress') {
+        downloaded += event.data.chunkLength;
+        setProgress(total ? Math.round((downloaded / total) * 100) : 0);
+      }
+      if (event.event === 'Finished') {
+        setStatus('done');
+      }
     });
     await relaunch();
   }

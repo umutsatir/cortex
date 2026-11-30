@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { sameShapeSinceV0 } from './persistVersion';
 
 export interface Label {
   id: string;
@@ -7,10 +8,7 @@ export interface Label {
   color: string;
 }
 
-export const PRESET_COLORS = [
-  '#10B981', '#6366F1', '#F59E0B', '#EF4444',
-  '#8B5CF6', '#06B6D4', '#EC4899', '#F97316',
-];
+export const PRESET_COLORS = ['#10B981', '#6366F1', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4', '#EC4899', '#F97316'];
 
 interface LabelStore {
   labels: Label[];
@@ -29,11 +27,10 @@ export const useLabelStore = create<LabelStore>()(
         return label;
       },
 
-      deleteLabel: (id) =>
-        set((s) => ({ labels: s.labels.filter((l) => l.id !== id) })),
+      deleteLabel: (id) => set((s) => ({ labels: s.labels.filter((l) => l.id !== id) })),
     }),
-    { name: 'cortex-labels' }
-  )
+    { name: 'cortex-labels', version: 1, migrate: sameShapeSinceV0<LabelStore> },
+  ),
 );
 
 export function getLabelById(id: string | null): Label | null {

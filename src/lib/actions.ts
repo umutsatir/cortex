@@ -1,5 +1,4 @@
 // App-level actions shared by inputs, the command palette, shortcuts and the quick-add window.
-import { format } from 'date-fns';
 import { useTaskStore } from '../store/taskStore';
 import { useLabelStore, PRESET_COLORS, findLabelBySlug } from '../store/labelStore';
 import { useGeneralStore } from '../store/generalStore';
@@ -10,11 +9,11 @@ import { parseTask, type ParsedTask } from './parseTask';
 import { planDay } from './planDay';
 import { eventsForDay } from './calendarEvents';
 import { minutesToTime, timeToMinutes, SLOT_MIN } from './time';
+import { todayYmd } from './date';
 import type { Task } from '../types';
 import { inScope, suggestQuadrant } from './eisenhower';
 
 const t = (key: string) => translate(key, useGeneralStore.getState().language);
-const todayStr = () => format(new Date(), 'yyyy-MM-dd');
 
 /** Default length of a block created from a typed time ("14:00") without a duration. */
 const TYPED_TIME_MINUTES = 30;
@@ -45,10 +44,10 @@ export async function addTaskFromText(
   if (p.labelName) extras.label = labelIdFor(p.labelName);
   if (p.recurrence) {
     extras.recurrence = p.recurrence;
-    extras.scheduled_date ??= todayStr();
+    extras.scheduled_date ??= todayYmd();
   }
   if (p.time) {
-    extras.scheduled_date ??= todayStr();
+    extras.scheduled_date ??= todayYmd();
     extras.timebox_start = p.time;
     extras.timebox_end = minutesToTime(timeToMinutes(p.time) + (p.minutes ?? TYPED_TIME_MINUTES));
   }
@@ -62,7 +61,12 @@ export async function undoLast() {
 
 export async function deleteWithUndo(id: string) {
   await useTaskStore.getState().deleteTask(id);
-  toast(t('Task deleted'), { label: t('Undo'), run: () => { void undoLast(); } });
+  toast(t('Task deleted'), {
+    label: t('Undo'),
+    run: () => {
+      void undoLast();
+    },
+  });
 }
 
 /** Unfinished tasks scheduled before today. Repeating ones included: they're one task each. */
@@ -72,7 +76,7 @@ export function overdueTasks(tasks: Task[], today: string): Task[] {
 
 export async function moveOverdueToToday() {
   const s = useTaskStore.getState();
-  const today = todayStr();
+  const today = todayYmd();
   const list = overdueTasks(s.tasks, today);
   if (!list.length) return;
   await s.batch('Move to today', async () => {
@@ -81,7 +85,12 @@ export async function moveOverdueToToday() {
     }
   });
   useGeneralStore.getState().dismissRollover(today);
-  toast(`${list.length} ${t('tasks moved to today')}`, { label: t('Undo'), run: () => { void undoLast(); } });
+  toast(`${list.length} ${t('tasks moved to today')}`, {
+    label: t('Undo'),
+    run: () => {
+      void undoLast();
+    },
+  });
 }
 
 /**
@@ -115,7 +124,7 @@ export async function planMyDay(date = useTaskStore.getState().timeboxDate) {
   }
 
   let from = workStart;
-  if (date === todayStr()) {
+  if (date === todayYmd()) {
     const now = new Date();
     from = Math.max(from, Math.ceil((now.getHours() * 60 + now.getMinutes()) / SLOT_MIN) * SLOT_MIN);
   }
@@ -133,7 +142,12 @@ export async function planMyDay(date = useTaskStore.getState().timeboxDate) {
   const msg = unplaced.length
     ? `${placed.length} ${t('tasks planned')} · ${unplaced.length} ${t("didn't fit")}`
     : `${placed.length} ${t('tasks planned')}`;
-  toast(msg, { label: t('Undo'), run: () => { void undoLast(); } });
+  toast(msg, {
+    label: t('Undo'),
+    run: () => {
+      void undoLast();
+    },
+  });
 }
 
 /** Takes the day's open tasks out of the timebox (they stay on that day), e.g. to re-plan. */
@@ -147,7 +161,12 @@ export async function clearTimebox(date = useTaskStore.getState().timeboxDate) {
   await s.batch('Clear timebox', async () => {
     for (const x of list) await s.updateTask(x.id, { timebox_start: null, timebox_end: null });
   });
-  toast(`${list.length} ${t('blocks cleared')}`, { label: t('Undo'), run: () => { void undoLast(); } });
+  toast(`${list.length} ${t('blocks cleared')}`, {
+    label: t('Undo'),
+    run: () => {
+      void undoLast();
+    },
+  });
 }
 
 /**
@@ -159,16 +178,27 @@ export async function clearMatrix() {
   const g = useGeneralStore.getState();
   const scoped = s.tasks.filter((x) => inScope(x, g.matrixScope, s.today, g.weekStartsOn));
   const saved = scoped.filter((x) => x.eisenhower_quadrant);
-  const suggested = scoped.filter((x) => !x.eisenhower_quadrant && !g.hiddenSuggestions.includes(x.id) && suggestQuadrant(x, s.today));
+  const suggested = scoped.filter(
+    (x) => !x.eisenhower_quadrant && !g.hiddenSuggestions.includes(x.id) && suggestQuadrant(x, s.today),
+  );
   if (!saved.length && !suggested.length) {
     toast(t('Nothing to clear'));
     return;
   }
   const hiddenBefore = g.hiddenSuggestions;
-  await s.batch('Clear matrix', async () => {
-    for (const x of saved) await s.updateTask(x.id, { eisenhower_quadrant: null });
-    // Cleared tasks shouldn't pop straight back in as suggestions.
-    useGeneralStore.getState().setHiddenSuggestions([...hiddenBefore, ...scoped.map((x) => x.id)].slice(-500));
-  }, () => useGeneralStore.getState().setHiddenSuggestions(hiddenBefore));
-  toast(`${saved.length + suggested.length} ${t('tasks removed from the matrix')}`, { label: t('Undo'), run: () => { void undoLast(); } });
+  await s.batch(
+    'Clear matrix',
+    async () => {
+      for (const x of saved) await s.updateTask(x.id, { eisenhower_quadrant: null });
+      // Cleared tasks shouldn't pop straight back in as suggestions.
+      useGeneralStore.getState().setHiddenSuggestions([...hiddenBefore, ...scoped.map((x) => x.id)].slice(-500));
+    },
+    () => useGeneralStore.getState().setHiddenSuggestions(hiddenBefore),
+  );
+  toast(`${saved.length + suggested.length} ${t('tasks removed from the matrix')}`, {
+    label: t('Undo'),
+    run: () => {
+      void undoLast();
+    },
+  });
 }

@@ -8,12 +8,15 @@ export type ColoredDayEvent = DayEvent & { color: string };
 /** Calendar events (all connected accounts, enabled calendars) for one local day. */
 export function useDayEvents(date: string): ColoredDayEvent[] {
   const { accounts, months, ensureEvents } = useIntegrationStore(
-    useShallow((s) => ({ accounts: s.accounts, months: s.months, ensureEvents: s.ensureEvents }))
+    useShallow((s) => ({ accounts: s.accounts, months: s.months, ensureEvents: s.ensureEvents })),
   );
 
   // Accounts whose month isn't loaded: changes when an account is added, reconnected or
   // a calendar is toggled (those drop the cached months), which triggers a fetch.
-  const missing = accounts.filter((a) => !months[`${a.id}|${date.slice(0, 7)}`]).map((a) => a.id).join(',');
+  const missing = accounts
+    .filter((a) => !months[`${a.id}|${date.slice(0, 7)}`])
+    .map((a) => a.id)
+    .join(',');
 
   useEffect(() => {
     if (accounts.length > 0) ensureEvents(date);

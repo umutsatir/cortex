@@ -3,16 +3,15 @@ import { AnimatePresence } from 'framer-motion';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
-import { Toolbar, TRAFFIC_LIGHTS_W } from '../ui/Toolbar';
+import { SIDE_PANEL_W, TRAFFIC_LIGHTS_W } from '../../lib/layout';
+import { Toolbar } from '../ui/Toolbar';
 import { TaskItem } from '../brain-dump/TaskItem';
 import { RolloverBanner } from '../common/RolloverBanner';
 import { TaskInput } from '../brain-dump/TaskInput';
 
 export function TodayTaskList() {
   const today = useTaskStore((s) => s.today);
-  const tasks = useTaskStore(useShallow((s) =>
-    s.tasks.filter((t) => t.scheduled_date === s.today)
-  ));
+  const tasks = useTaskStore(useShallow((s) => s.tasks.filter((t) => t.scheduled_date === s.today)));
 
   const { setNodeRef, isOver } = useDroppable({ id: `day__${today}` });
   const t = useT();
@@ -20,8 +19,8 @@ export function TodayTaskList() {
 
   return (
     <div
-      className="w-[280px] flex-shrink-0 flex flex-col h-full"
-      style={{ borderRight: '1px solid var(--border)', background: 'var(--surface-sunken)' }}
+      className="flex-shrink-0 flex flex-col h-full border-r border-[var(--border)] bg-[var(--surface-sunken)]"
+      style={{ width: SIDE_PANEL_W }}
     >
       <Toolbar paddingLeft={TRAFFIC_LIGHTS_W + 8}>
         <span className="cx-section">{t('Today')}</span>
@@ -58,7 +57,9 @@ export function TodayTaskList() {
 
         {tasks.length === 0 && (
           <div className="cx-rise-in px-4 py-10 text-center">
-            <p className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>{t('No tasks for today yet')}</p>
+            <p className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>
+              {t('No tasks for today yet')}
+            </p>
           </div>
         )}
       </div>

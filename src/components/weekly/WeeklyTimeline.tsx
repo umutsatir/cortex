@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { addDays, differenceInCalendarDays } from 'date-fns';
 import { useTaskStore } from '../../store/taskStore';
+import { useChangeDirection } from '../../hooks/useChangeDirection';
 import { RolloverBanner } from '../common/RolloverBanner';
 import { WeekNav } from './WeekNav';
 import { DayColumn } from './DayColumn';
@@ -17,9 +18,7 @@ export function WeeklyTimeline() {
 
   // Slide the grid in from the side the user navigated toward.
   const weekKey = currentWeekStart.getTime();
-  const prevWeek = useRef(weekKey);
-  const dir = Math.sign(weekKey - prevWeek.current);
-  useEffect(() => { prevWeek.current = weekKey; }, [weekKey]);
+  const dir = useChangeDirection(weekKey);
 
   function handleScrollToToday() {
     navigateToToday();
@@ -35,7 +34,7 @@ export function WeeklyTimeline() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-w-0" style={{ background: 'var(--surface)' }}>
+    <div className="flex flex-col flex-1 min-w-0 bg-[var(--surface)]">
       <WeekNav onTodayClick={handleScrollToToday} />
       <RolloverBanner className="mx-4 mt-3 -mb-1" />
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-x-auto overflow-y-hidden p-4">
@@ -44,14 +43,8 @@ export function WeeklyTimeline() {
           initial={{ opacity: 0, x: dir * 28 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ type: 'spring', stiffness: 420, damping: 40 }}
-          className="grid h-full overflow-hidden"
-          style={{
-            gridTemplateColumns: `repeat(7, ${COL_W}px)`,
-            width: 'max-content',
-            border: '1px solid var(--border)',
-            borderRadius: 'var(--radius-lg)',
-            background: 'var(--surface)',
-          }}
+          className="grid h-full overflow-hidden w-max border border-[var(--border)] rounded-[var(--radius-lg)] bg-[var(--surface)]"
+          style={{ gridTemplateColumns: `repeat(7, ${COL_W}px)` }}
         >
           {days.map((day, i) => (
             <DayColumn key={day.toISOString()} date={day} last={i === 6} />

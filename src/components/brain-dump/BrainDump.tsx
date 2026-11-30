@@ -3,21 +3,20 @@ import { AnimatePresence } from 'framer-motion';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
-import { Toolbar, TRAFFIC_LIGHTS_W } from '../ui/Toolbar';
+import { SIDE_PANEL_W, TRAFFIC_LIGHTS_W } from '../../lib/layout';
+import { Toolbar } from '../ui/Toolbar';
 import { TaskInput } from './TaskInput';
 import { TaskItem } from './TaskItem';
 
 export function BrainDump() {
-  const tasks = useTaskStore(useShallow((s) =>
-    s.tasks.filter((t) => !t.scheduled_date)
-  ));
+  const tasks = useTaskStore(useShallow((s) => s.tasks.filter((t) => !t.scheduled_date)));
   const { setNodeRef, isOver } = useDroppable({ id: 'braindump' });
   const t = useT();
 
   return (
     <div
-      className="w-[280px] flex-shrink-0 flex flex-col h-full"
-      style={{ borderRight: '1px solid var(--border)', background: 'var(--surface-sunken)' }}
+      className="flex-shrink-0 flex flex-col h-full border-r border-[var(--border)] bg-[var(--surface-sunken)]"
+      style={{ width: SIDE_PANEL_W }}
     >
       <Toolbar paddingLeft={TRAFFIC_LIGHTS_W + 8}>
         <span className="cx-section">{t('Brain Dump')}</span>
@@ -43,7 +42,9 @@ export function BrainDump() {
 
         {tasks.length === 0 && (
           <div className="cx-rise-in px-4 py-10 text-center">
-            <p className="text-[12px] leading-[18px]" style={{ color: 'var(--ink-secondary)' }}>{t('Drop tasks here or type above')}</p>
+            <p className="text-[12px] leading-[18px]" style={{ color: 'var(--ink-secondary)' }}>
+              {t('Drop tasks here or type above')}
+            </p>
           </div>
         )}
       </div>

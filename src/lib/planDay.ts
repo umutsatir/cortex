@@ -34,10 +34,12 @@ const taskLength = (t: Task) => Math.max(SLOT_MIN, t.estimated_minutes ?? DEFAUL
  * gets done early. Then Eisenhower quadrant, then the order they were added.
  */
 export function planOrder(a: Task, b: Task): number {
-  return (PRIORITY_RANK[a.priority ?? ''] ?? 3) - (PRIORITY_RANK[b.priority ?? ''] ?? 3)
-    || taskLength(a) - taskLength(b)
-    || (QUADRANT_RANK[a.eisenhower_quadrant ?? ''] ?? 4) - (QUADRANT_RANK[b.eisenhower_quadrant ?? ''] ?? 4)
-    || a.created_at.localeCompare(b.created_at);
+  return (
+    (PRIORITY_RANK[a.priority ?? ''] ?? 3) - (PRIORITY_RANK[b.priority ?? ''] ?? 3) ||
+    taskLength(a) - taskLength(b) ||
+    (QUADRANT_RANK[a.eisenhower_quadrant ?? ''] ?? 4) - (QUADRANT_RANK[b.eisenhower_quadrant ?? ''] ?? 4) ||
+    a.created_at.localeCompare(b.created_at)
+  );
 }
 
 const ceilSlot = (m: number) => Math.ceil(m / SLOT_MIN) * SLOT_MIN;
@@ -71,7 +73,10 @@ export function planDay({ tasks, busy, from, to, gap = 0, warmUp = false }: Plan
     while (start + len <= to) {
       // A break is kept on both sides, so work never runs straight into the next thing.
       const clash = taken.find(([s, e]) => s < start + len + gap && e + gap > start);
-      if (!clash) { found = true; break; }
+      if (!clash) {
+        found = true;
+        break;
+      }
       start = ceilSlot(clash[1] + gap);
     }
     if (found) {
