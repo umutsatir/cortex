@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLabelStore, PRESET_COLORS } from '../../store/labelStore';
+import { useT } from '../../hooks/useT';
 import { CloseIcon } from '../ui/icons';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 
 export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) {
   const { labels, addLabel, deleteLabel } = useLabelStore();
+  const t = useT();
   const [query, setQuery] = useState('');
   const [newColor, setNewColor] = useState(PRESET_COLORS[0]);
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
             background: 'var(--surface-2)',
             color: 'var(--text-1)',
           }}
-          placeholder="Search or create…"
+          placeholder={t('Search or create…')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={(e) => { (e.target as HTMLInputElement).style.borderColor = 'var(--border)'; }}
@@ -97,13 +99,13 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
             onClick={() => { onSelect(null); onClose(); }}
           >
             <CloseIcon />
-            Remove label
+            {t('Remove label')}
           </button>
         )}
 
         {filtered.length === 0 && !showCreate && (
           <div className="px-3 py-3 text-[12px] text-center" style={{ color: 'var(--text-4)' }}>
-            {query ? 'No match' : 'No labels yet — type to create'}
+            {t(query ? 'No match' : 'No labels yet — type to create')}
           </div>
         )}
 
@@ -133,7 +135,7 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
                 onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--danger)'; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-5)'; }}
                 onClick={(e) => { e.stopPropagation(); deleteLabel(label.id); if (selectedId === label.id) onSelect(null); }}
-                title="Delete label"
+                title={t('Delete label')}
               >
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
                   <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
@@ -148,7 +150,7 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
       {showCreate && (
         <div className="border-t p-3" style={{ borderColor: 'var(--border-subtle)' }}>
           <div className="text-[10px] font-medium uppercase tracking-wider mb-2" style={{ color: 'var(--text-4)' }}>
-            Create "{query.trim()}"
+            {t('Create "{name}"').replace('{name}', query.trim())}
           </div>
           <div className="flex gap-1.5 flex-wrap mb-3">
             {PRESET_COLORS.map((c) => (
@@ -169,7 +171,7 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
             style={{ background: newColor }}
             onClick={handleCreate}
           >
-            Create label
+            {t('Create label')}
           </button>
         </div>
       )}

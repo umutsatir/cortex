@@ -12,6 +12,7 @@ const SWATCH_COLORS = [
 ];
 
 function CalendarColorPicker({ color, onChange }: { color: string; onChange: (c: string) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const swatchRef = useRef<HTMLButtonElement>(null);
@@ -49,7 +50,7 @@ function CalendarColorPicker({ color, onChange }: { color: string; onChange: (c:
         onClick={openPicker}
         className="w-4 h-4 rounded-full border flex-shrink-0"
         style={{ background: color, borderColor: 'rgba(0,0,0,0.15)' }}
-        title="Change color"
+        title={t('Change color')}
       />
       {open && createPortal(
         <div

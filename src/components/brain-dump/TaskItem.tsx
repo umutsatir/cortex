@@ -122,7 +122,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
       >
         {/* Checkbox */}
         <motion.button
-          aria-label={task.is_completed ? 'Mark as not done' : 'Mark as done'}
+          aria-label={t(task.is_completed ? 'Mark as not done' : 'Mark as done')}
           className="flex-shrink-0 mt-[2px] w-4 h-4 rounded-full flex items-center justify-center transition-[border-color,background-color] duration-150 hover:!border-[var(--accent)]"
           style={{
             visibility: isDragging ? 'hidden' : undefined,
@@ -186,7 +186,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
                   translate: '0 -50%',
                   pointerEvents: active ? undefined : 'none',
                 }}
-                title={onRemove ? 'Remove' : 'Delete'}
+                title={t(onRemove ? 'Remove' : 'Delete')}
                 onPointerDown={(e) => e.stopPropagation()}
                 onClick={(e) => { e.stopPropagation(); onRemove ? onRemove() : void deleteWithUndo(task.id); }}
               >
@@ -268,7 +268,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
                   ref={priorityBtnRef}
                   tabIndex={active ? 0 : -1}
                   className="cx-press flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-[var(--surface-hover)]"
-                  title="Priority"
+                  title={t('Priority')}
                   onClick={(e) => { e.stopPropagation(); setShowPriorityPicker(true); }}
                 >
                   <PriorityIcon

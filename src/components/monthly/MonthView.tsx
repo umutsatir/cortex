@@ -63,6 +63,7 @@ function TaskChip({ task }: { task: Task }) {
   const toggleComplete = useTaskStore((s) => s.toggleComplete);
   const selectTask = useTaskStore((s) => s.selectTask);
   const label = useLabelStore((s) => s.labels.find((l) => l.id === task.label) ?? null);
+  const t = useT();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: task.id, data: { taskId: task.id } });
 
   return (
@@ -76,7 +77,7 @@ function TaskChip({ task }: { task: Task }) {
       style={{ borderRadius: 'var(--radius-xs)', opacity: isDragging ? 0.35 : 1 }}
     >
       <button
-        aria-label={task.is_completed ? 'Mark as not done' : 'Mark as done'}
+        aria-label={t(task.is_completed ? 'Mark as not done' : 'Mark as done')}
         className="w-3 h-3 rounded-full flex-shrink-0 flex items-center justify-center transition-colors"
         style={{
           border: `1.5px solid ${task.is_completed ? 'var(--accent)' : label?.color ?? 'var(--border-strong)'}`,

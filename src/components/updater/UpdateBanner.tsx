@@ -1,7 +1,9 @@
 import { useUpdater } from '../../hooks/useUpdater';
+import { useT } from '../../hooks/useT';
 
 export function UpdateBanner() {
   const { status, update, progress, install } = useUpdater();
+  const t = useT();
 
   if (status === 'idle') return null;
 
@@ -13,7 +15,7 @@ export function UpdateBanner() {
       {status === 'available' && (
         <>
           <div className="flex-1 min-w-0">
-            <div className="font-medium" style={{ color: 'var(--text-1)' }}>Update available</div>
+            <div className="font-medium" style={{ color: 'var(--text-1)' }}>{t('Update available')}</div>
             <div style={{ color: 'var(--text-4)' }}>v{update?.version}</div>
           </div>
           <button
@@ -21,7 +23,7 @@ export function UpdateBanner() {
             className="flex-shrink-0 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors"
             style={{ background: 'var(--accent-strong)', color: 'var(--on-accent)' }}
           >
-            Install
+            {t('Install')}
           </button>
         </>
       )}
@@ -29,7 +31,7 @@ export function UpdateBanner() {
       {status === 'downloading' && (
         <>
           <div className="flex-1 min-w-0">
-            <div className="font-medium" style={{ color: 'var(--text-1)' }}>Downloading update…</div>
+            <div className="font-medium" style={{ color: 'var(--text-1)' }}>{t('Downloading update…')}</div>
             <div className="mt-1.5 h-1 rounded-full overflow-hidden" style={{ background: 'var(--surface-3)' }}>
               <div className="h-full rounded-full transition-all" style={{ width: `${progress}%`, background: 'var(--accent)' }} />
             </div>
@@ -39,7 +41,7 @@ export function UpdateBanner() {
       )}
 
       {status === 'done' && (
-        <span style={{ color: 'var(--text-1)' }}>Update installed — relaunching…</span>
+        <span style={{ color: 'var(--text-1)' }}>{t('Update installed — relaunching…')}</span>
       )}
     </div>
   );

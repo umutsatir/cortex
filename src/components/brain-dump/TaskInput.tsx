@@ -14,7 +14,7 @@ interface Props {
   quickSource?: boolean;
 }
 
-export function TaskInput({ onAdd, placeholder = 'Add task…', scheduledDate = null, captureNewTaskShortcut = false, quickSource = false }: Props) {
+export function TaskInput({ onAdd, placeholder, scheduledDate = null, captureNewTaskShortcut = false, quickSource = false }: Props) {
   const overlayOpen = useQuickStore((s) => s.open);
   const showOverlay = useQuickStore((s) => s.show);
   const t = useT();
@@ -67,7 +67,7 @@ export function TaskInput({ onAdd, placeholder = 'Add task…', scheduledDate = 
           onFocus={() => { if (quickSource) { inputRef.current?.blur(); showOverlay(scheduledDate); } else setFocused(true); }}
           onBlur={() => setFocused(false)}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); inputRef.current?.blur(); } }}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('Add task…')}
           className={`flex-1 bg-transparent text-[13px] outline-none min-w-0 placeholder:text-[var(--ink-secondary)] ${quickSource ? 'cursor-text' : ''}`}
           style={{ color: 'var(--ink)' }}
         />
