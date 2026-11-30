@@ -15,7 +15,10 @@ export function useUpdateCheck() {
       const u = await check();
       if (u) { setVersion(u.version); setStatus('available'); }
       else { setStatus('none'); }
-    } catch { setStatus('none'); }
+    } catch (e) {
+      console.error('Update check failed:', e);
+      setStatus('none');
+    }
   }, []);
 
   const installUpdate = useCallback(async () => {
@@ -23,7 +26,10 @@ export function useUpdateCheck() {
     try {
       const u = await check();
       if (u) { await u.downloadAndInstall(); await relaunch(); }
-    } catch { setStatus('available'); }
+    } catch (e) {
+      console.error('Update install failed:', e);
+      setStatus('available');
+    }
   }, []);
 
   return { status, version, checkForUpdate, installUpdate };

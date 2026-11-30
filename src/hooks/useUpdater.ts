@@ -15,7 +15,8 @@ export function useUpdater() {
     checking.current = true;
     check()
       .then((u) => { if (u) { setUpdate(u); setStatus('available'); } })
-      .catch(() => {})
+      // Retried on the next focus; logged so a broken update endpoint doesn't go unnoticed.
+      .catch((e: unknown) => { console.error('Background update check failed:', e); })
       .finally(() => { checking.current = false; });
   }
 

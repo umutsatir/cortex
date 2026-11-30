@@ -58,7 +58,9 @@ export function useBackground() {
       const state = JSON.stringify([showMenuBar, title, labels]);
       if (state !== lastTray.current) {
         lastTray.current = state;
-        invoke('tray_update', { visible: showMenuBar, title, labels }).catch(() => {});
+        invoke('tray_update', { visible: showMenuBar, title, labels }).catch((e: unknown) => {
+          console.error('Menu bar update failed:', e);
+        });
       }
     }
 
