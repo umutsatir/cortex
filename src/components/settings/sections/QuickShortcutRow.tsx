@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useGeneralStore } from '../../store/generalStore';
-import { useT } from '../../hooks/useT';
-import { DEFAULT_QUICK_SHORTCUT, formatShortcut, shortcutFromEvent, useShortcutStatus } from '../../lib/shortcut';
+import { useGeneralStore } from '../../../store/generalStore';
+import { useT } from '../../../hooks/useT';
+import { DEFAULT_QUICK_SHORTCUT, formatShortcut, shortcutFromEvent, useShortcutStatus } from '../../../lib/shortcut';
+import { SettingRow } from '../controls/SettingRow';
 
 /** Shows the global quick-add shortcut; click it, then press new keys to change it. */
 export function QuickShortcutRow() {
@@ -40,26 +41,20 @@ export function QuickShortcutRow() {
     : t('Click to change it.');
 
   return (
-    <div className="flex items-center justify-between gap-4 py-3 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
-      <div className="min-w-0">
-        <div className="text-[13px]" style={{ color: 'var(--text-2)' }}>{t('Shortcut')}</div>
-        <div className="text-[11px] mt-0.5" style={{ color: error && !recording ? 'var(--danger)' : 'var(--text-4)' }}>{hint}</div>
-      </div>
-      <div className="flex items-center gap-2 flex-shrink-0">
+    <SettingRow label={t('Shortcut')} hint={hint} hintDanger={!!error && !recording}>
+      <div className="flex items-center gap-2">
         {keys !== DEFAULT_QUICK_SHORTCUT && !recording && (
           <button
             onClick={() => setKeys(DEFAULT_QUICK_SHORTCUT)}
-            className="text-[11px] font-medium hover:underline"
-            style={{ color: 'var(--ink-secondary)' }}
+            className="text-[11px] font-medium hover:underline text-(--ink-secondary)"
           >
             {t('Reset')}
           </button>
         )}
         <button
           onClick={() => { setNeedsModifier(false); setRecording((r) => !r); }}
-          className="cx-press min-w-[84px] h-7 px-2.5 text-[12px] font-medium font-mono transition-[border-color,box-shadow]"
+          className="cx-press min-w-[84px] h-7 px-2.5 text-[12px] font-medium font-mono transition-[border-color,box-shadow] rounded-(--radius-sm)"
           style={{
-            borderRadius: 'var(--radius-sm)',
             background: recording ? 'var(--accent-soft)' : 'var(--surface-3)',
             color: recording ? 'var(--accent-hover)' : error ? 'var(--danger)' : 'var(--text-2)',
             border: `1px solid ${recording ? 'var(--accent)' : error ? 'var(--danger)' : 'var(--border)'}`,
@@ -69,6 +64,6 @@ export function QuickShortcutRow() {
           {recording ? t('Press keys…') : formatShortcut(keys)}
         </button>
       </div>
-    </div>
+    </SettingRow>
   );
 }
