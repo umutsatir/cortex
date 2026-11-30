@@ -25,12 +25,7 @@ export default defineConfig([
           destructuredArrayIgnorePattern: '^_',
         },
       ],
-      // Existing code doesn't satisfy these yet; warn until the cleanup backlog is cleared,
-      // then raise them back to 'error'.
-      'react-hooks/refs': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/purity': 'warn',
-      '@typescript-eslint/no-unused-expressions': 'warn',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
 ]);
