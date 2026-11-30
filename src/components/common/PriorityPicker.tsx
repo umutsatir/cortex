@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDismiss } from '../../hooks/useDismiss';
 import type { Priority } from '../../types';
 
 const OPTIONS: { value: Priority | null; label: string; color: string }[] = [
@@ -24,32 +25,15 @@ export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props)
     return { top: rect.bottom + 6, left: Math.min(rect.left, window.innerWidth - 160) };
   });
 
-  useEffect(() => {
-    function onDown(e: MouseEvent) {
-      if (!ref.current?.contains(e.target as Node) && !anchorEl.contains(e.target as Node)) {
-        onClose();
-      }
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
-    }
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [onClose]);
+  useDismiss(ref, anchorEl, onClose);
 
   return createPortal(
     <div
       ref={ref}
-      className="cx-pop-in fixed rounded-xl py-1 overflow-hidden"
+      className="cx-pop-in fixed rounded-xl py-1 overflow-hidden w-[152px] z-[9999]"
       style={{ boxShadow: 'var(--shadow-pop)',
         top: pos.top,
         left: pos.left,
-        width: 152,
-        zIndex: 9999,
         background: 'var(--surface)',
         border: '1px solid var(--border)',
       }}
@@ -72,7 +56,7 @@ export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props)
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-[13px]" style={{ color: 'var(--text-2)' }}>{opt.label}</span>
+          <span className="text-[13px] text-(--text-2)">{opt.label}</span>
           {selected === opt.value && (
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="ml-auto">
               <path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
