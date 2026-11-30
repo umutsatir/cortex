@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
+import { openStats } from '../../lib/appEvents';
 import { Tooltip } from './Tooltip';
 
 export const TOOLBAR_H = 52;
@@ -179,7 +180,7 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
 export function StatsButton() {
   const t = useT();
   return (
-    <IconButton onClick={() => window.dispatchEvent(new Event('cortex:open-stats'))} title={t('Stats')}
+    <IconButton onClick={openStats} title={t('Stats')}
       hint={t('Done vs. planned, time blocked, your streak and how accurate your estimates are.')}
     >
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none">

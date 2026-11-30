@@ -1,23 +1,23 @@
 import { startOfWeek, addWeeks, subWeeks, format, addDays, subDays, parseISO, addMonths, isSameDay } from 'date-fns';
+import { todayYmd } from '../../lib/date';
 import { useGeneralStore } from '../generalStore';
 import type { NavigationSlice, SetTasks } from './types';
 
 const ws = () => useGeneralStore.getState().weekStartsOn;
-export const todayStr = () => format(new Date(), 'yyyy-MM-dd');
 
 export const createNavigationSlice = (set: SetTasks): NavigationSlice => ({
   currentView: useGeneralStore.getState().defaultView,
   currentWeekStart: startOfWeek(new Date(), { weekStartsOn: ws() }),
-  monthCursor: todayStr().slice(0, 7),
-  today: todayStr(),
+  monthCursor: todayYmd().slice(0, 7),
+  today: todayYmd(),
   selectedTaskId: null,
-  timeboxDate: todayStr(),
+  timeboxDate: todayYmd(),
   showBrainDump: true,
   showTimebox: true,
 
   setView: (view) => set((s) => ({
     currentView: view,
-    timeboxDate: view === 'today' ? todayStr() : s.timeboxDate,
+    timeboxDate: view === 'today' ? todayYmd() : s.timeboxDate,
     // The month view opens on the month of the day in the timebox.
     monthCursor: view === 'month' ? s.timeboxDate.slice(0, 7) : s.monthCursor,
   })),
@@ -39,7 +39,7 @@ export const createNavigationSlice = (set: SetTasks): NavigationSlice => ({
   navigateMonth: (direction) =>
     set((s) => ({
       monthCursor: direction === 'today'
-        ? todayStr().slice(0, 7)
+        ? todayYmd().slice(0, 7)
         : format(addMonths(parseISO(`${s.monthCursor}-01`), direction === 'next' ? 1 : -1), 'yyyy-MM'),
     })),
 
@@ -59,7 +59,7 @@ export const createNavigationSlice = (set: SetTasks): NavigationSlice => ({
   toggleTimebox:   () => set((s) => ({ showTimebox:   !s.showTimebox   })),
 
   refreshDay: () => {
-    const newToday = todayStr();
+    const newToday = todayYmd();
     set((s) => ({
       today: newToday,
       // only snap timeboxDate to today if it was already on today before

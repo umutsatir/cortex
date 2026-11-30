@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useGeneralStore } from '../../../store/generalStore';
 import { useT } from '../../../hooks/useT';
-import { DEFAULT_QUICK_SHORTCUT, formatShortcut, shortcutFromEvent, useShortcutStatus } from '../../../lib/shortcut';
+import { DEFAULT_QUICK_SHORTCUT, formatShortcut, shortcutFromEvent } from '../../../lib/shortcut';
+import { useShortcutStatus } from '../../../store/shortcutStatusStore';
 import { SettingRow } from '../controls/SettingRow';
 
 /** Shows the global quick-add shortcut; click it, then press new keys to change it. */

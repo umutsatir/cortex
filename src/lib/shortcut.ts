@@ -1,6 +1,5 @@
 // The global quick-add shortcut: stored as an accelerator string ("Alt+Space",
 // "Super+Shift+KeyK") that Rust parses, shown with macOS symbols ("⌥Space", "⇧⌘K").
-import { create } from 'zustand';
 
 export const DEFAULT_QUICK_SHORTCUT = 'Alt+Space';
 
@@ -34,12 +33,4 @@ export function shortcutFromEvent(e: KeyboardEvent): { accel: string } | { error
     e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super',
   ].filter(Boolean) as string[];
   return { accel: [...mods, e.code].join('+') };
-}
-
-/** Whether the shortcut in settings is actually active (not persisted). */
-export const useShortcutStatus = create<{ error: 'taken' | 'invalid' | null }>(() => ({ error: null }));
-
-/** Opens Settings on a section, e.g. from a toast. */
-export function openSettings(section?: string) {
-  window.dispatchEvent(new CustomEvent('cortex:open-settings', { detail: { section } }));
 }

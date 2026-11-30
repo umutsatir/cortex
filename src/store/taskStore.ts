@@ -3,7 +3,8 @@
 import { create } from 'zustand';
 import type { Task } from '../types';
 import { nextOccurrence } from '../lib/recurrence';
-import { createNavigationSlice, todayStr } from './tasks/navigation';
+import { todayYmd } from '../lib/date';
+import { createNavigationSlice } from './tasks/navigation';
 import { createUndo } from './tasks/undo';
 import { createWrites, reportStorageError, taskRepo } from './tasks/writes';
 import type { TaskStore } from './tasks/types';
@@ -75,7 +76,7 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       // A repeating task hands its rule to the next occurrence when it's checked off.
       if (done && task.recurrence) {
         await get().batch('Complete task', async () => {
-          const today = todayStr();
+          const today = todayYmd();
           const next = nextOccurrence(task.recurrence!, task.scheduled_date ?? today, today);
           // Snapshot the original too, so undo reopens it with its rule (not just the new copy).
           record('Complete task', [id]);

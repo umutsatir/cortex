@@ -10,7 +10,9 @@ import { todayYmd } from '../lib/date';
 import { translate } from '../i18n';
 import { toast } from '../store/toastStore';
 import { isTauri } from '../lib/platform';
-import { formatShortcut, openSettings, useShortcutStatus } from '../lib/shortcut';
+import { formatShortcut } from '../lib/shortcut';
+import { openSettings } from '../lib/appEvents';
+import { useShortcutStatus } from '../store/shortcutStatusStore';
 
 const TICK_MS = 20_000;
 
