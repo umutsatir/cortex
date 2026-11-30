@@ -265,15 +265,12 @@ describe('taskStore: toggleComplete', () => {
     expect(byId('r')).toMatchObject({ is_completed: false, completed_at: null, recurrence: 'daily' });
   });
 
-  // Characterizes current behaviour: the batch only snapshots the new occurrence (patch() bypasses
-  // record()), so undo removes the next occurrence but leaves the original completed and without
-  // its recurrence rule.
-  it('undo of completing a repeating task removes the new occurrence but does not reopen the original', async () => {
+  it('undo of completing a repeating task removes the new occurrence and reopens the original with its rule', async () => {
     seed(makeTask({ id: 'r', recurrence: 'daily', scheduled_date: TODAY }));
     await store().toggleComplete('r');
     expect(await store().undo()).toBe('Complete task');
     expect(tasks().map((x) => x.id)).toEqual(['r']);
-    expect(byId('r')).toMatchObject({ is_completed: true, recurrence: null });
+    expect(byId('r')).toMatchObject({ is_completed: false, recurrence: 'daily', completed_at: null });
   });
 });
 
@@ -352,11 +349,16 @@ describe('taskStore: navigation', () => {
     expect(store()).toMatchObject({ today: '2026-11-28', timeboxDate: '2026-12-10' });
   });
 
-  // Characterizes current behaviour: despite the comment, the week always snaps to the current week.
-  it('refreshDay snaps the week to the current week even after navigating away', () => {
+  it('refreshDay keeps a week the user navigated to', () => {
     store().goToDate('2027-03-10');
     store().refreshDay();
-    expect(ymd(store().currentWeekStart)).toBe('2026-11-23');
+    expect(ymd(store().currentWeekStart)).toBe('2027-03-08');
+  });
+
+  it('refreshDay moves the week along when it was showing the current one', () => {
+    vi.setSystemTime(new Date(2026, 10, 30, 0, 5)); // Monday: a new week
+    store().refreshDay();
+    expect(ymd(store().currentWeekStart)).toBe('2026-11-30');
   });
 
   it('toggles panels and selection', () => {

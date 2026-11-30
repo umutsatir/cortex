@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { startOfWeek, addWeeks, subWeeks, format, addDays, subDays, parseISO, addMonths } from 'date-fns';
+import { startOfWeek, addWeeks, subWeeks, format, addDays, subDays, parseISO, addMonths, isSameDay } from 'date-fns';
 import type { Task, TaskUpdate, AppView } from '../types';
 import { dbGetAllTasks, dbCreateTask, dbUpdateTask, dbDeleteTask, dbReplaceTask } from '../lib/db';
 import { nextOccurrence } from '../lib/recurrence';
@@ -168,6 +168,8 @@ export const useTaskStore = create<TaskStore>((set, get) => {
         await get().batch('Complete task', async () => {
           const today = todayStr();
           const next = nextOccurrence(task.recurrence!, task.scheduled_date ?? today, today);
+          // Snapshot the original too, so undo reopens it with its rule (not just the new copy).
+          record('Complete task', [id]);
           await patch(id, { is_completed: true, completed_at: new Date().toISOString(), recurrence: null });
           const { id: _id, created_at: _c, updated_at: _u, ...rest } = task;
           await get().addTask(task.title, {
@@ -265,8 +267,10 @@ export const useTaskStore = create<TaskStore>((set, get) => {
         today: newToday,
         // only snap timeboxDate to today if it was already on today before
         timeboxDate: s.timeboxDate === s.today ? newToday : s.timeboxDate,
-        // snap week to current week only if user hasn't navigated away
-        currentWeekStart: startOfWeek(new Date(), { weekStartsOn: ws() }),
+        // Snap the week to the current one only if it was showing the old today's week.
+        currentWeekStart: isSameDay(s.currentWeekStart, startOfWeek(parseISO(s.today), { weekStartsOn: ws() }))
+          ? startOfWeek(new Date(), { weekStartsOn: ws() })
+          : s.currentWeekStart,
       }));
     },
   };
