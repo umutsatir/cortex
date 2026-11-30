@@ -4,6 +4,34 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.5.1 — 2026-11-30
+
+### Fixed
+- **Drag a task from anywhere on its card.** Only the title could be grabbed before; the empty space below it now picks the card up too.
+- **Undoing a completed repeating task** brings it back with its repeat rule. Before, the repeat was lost.
+- **The week view stays where you left it.** Coming back to Cortex no longer jumps from another week back to this one.
+- The timebox opens scrolled to the current time.
+- A task's remove button turns red on hover, and the settings window animates out when it closes.
+
+### Improved
+- **Changes that can't be saved are no longer lost silently.** If Cortex can't write to its database, it tells you.
+- The last English-only texts are translated: update banner, label picker, priority options, due dates.
+- A lot of tidying up under the hood, so new features come faster and break less.
+
+---
+
+### Düzeltmeler
+- **Görevi kartın her yerinden sürükle.** Önceden sadece başlıktan tutulabiliyordu; artık altındaki boş alandan da sürüklenebiliyor.
+- **Tamamlanan tekrarlayan bir görevi geri almak** onu tekrar kuralıyla birlikte geri getiriyor. Önceden tekrar kuralı kayboluyordu.
+- **Hafta görünümü bıraktığın yerde kalıyor.** Cortex'e geri dönünce başka bir haftadan bu haftaya atlamıyor.
+- Zaman çizelgesi şimdiki saate kaydırılmış olarak açılıyor.
+- Görevin sil düğmesi üzerine gelince kırmızı oluyor ve ayarlar penceresi kapanırken animasyonla kayboluyor.
+
+### İyileştirmeler
+- **Kaydedilemeyen değişiklikler artık sessizce kaybolmuyor.** Cortex veritabanına yazamazsa sana haber veriyor.
+- İngilizce kalan son metinler çevrildi: güncelleme bildirimi, etiket seçici, öncelik seçenekleri, bitiş tarihleri.
+- Arka planda kapsamlı bir temizlik yapıldı; yeni özellikler daha hızlı gelecek ve daha az şey bozulacak.
+
 ## v0.5.0 — 2026-11-30
 
 ### New
