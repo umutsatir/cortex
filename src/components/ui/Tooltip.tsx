@@ -7,6 +7,32 @@ const OPEN_DELAY = 450;
 const WARM_WINDOW = 400;
 let lastClosedAt = 0;
 
+/**
+ * Open/close timing for one tooltip, kept outside render: the pending timer and the
+ * hovered element live here, and `setShown` gets the element once the delay has passed.
+ */
+function createOpener(setShown: (update: (shown: HTMLElement | null) => HTMLElement | null) => void) {
+  let timer: number | undefined;
+  let anchor: HTMLElement | null = null;
+  return {
+    attach: (el: HTMLElement | null) => { anchor = el; },
+    show: () => {
+      window.clearTimeout(timer);
+      if (document.body.classList.contains('cx-dragging')) return;
+      const warm = Date.now() - lastClosedAt < WARM_WINDOW;
+      timer = window.setTimeout(() => setShown(() => anchor), warm ? 0 : OPEN_DELAY);
+    },
+    hide: () => {
+      window.clearTimeout(timer);
+      setShown((was) => {
+        if (was) lastClosedAt = Date.now();
+        return null;
+      });
+    },
+    dispose: () => window.clearTimeout(timer),
+  };
+}
+
 interface Props {
   /** What the control is. */
   label: string;
@@ -29,29 +55,15 @@ interface Props {
  * late or not at all, so controls that need explaining use this instead.
  */
 export function Tooltip({ label, hint, shortcut, children }: Props) {
-  const anchor = useRef<HTMLElement | null>(null);
-  const timer = useRef<number | undefined>(undefined);
-  const [open, setOpen] = useState(false);
+  // The element the bubble points at while open; null when closed.
+  const [shown, setShown] = useState<HTMLElement | null>(null);
+  const [{ attach, show, hide, dispose }] = useState(() => createOpener(setShown));
 
-  const show = () => {
-    window.clearTimeout(timer.current);
-    if (document.body.classList.contains('cx-dragging')) return;
-    const warm = Date.now() - lastClosedAt < WARM_WINDOW;
-    timer.current = window.setTimeout(() => setOpen(true), warm ? 0 : OPEN_DELAY);
-  };
-  const hide = () => {
-    window.clearTimeout(timer.current);
-    setOpen((was) => {
-      if (was) lastClosedAt = Date.now();
-      return false;
-    });
-  };
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => dispose, [dispose]);
 
   const p = children.props;
   const trigger = cloneElement(children, {
-    ref: (el: HTMLElement | null) => { anchor.current = el; },
+    ref: attach,
     onPointerEnter: (e: React.PointerEvent) => { p.onPointerEnter?.(e); show(); },
     onPointerLeave: (e: React.PointerEvent) => { p.onPointerLeave?.(e); hide(); },
     onPointerDown: (e: React.PointerEvent) => { p.onPointerDown?.(e); hide(); },
@@ -68,8 +80,8 @@ export function Tooltip({ label, hint, shortcut, children }: Props) {
       {trigger}
       {createPortal(
         <AnimatePresence>
-          {open && anchor.current && (
-            <Bubble anchor={anchor.current} label={label} hint={hint} shortcut={shortcut} />
+          {shown && (
+            <Bubble anchor={shown} label={label} hint={hint} shortcut={shortcut} />
           )}
         </AnimatePresence>,
         document.body,
@@ -103,24 +115,21 @@ function Bubble({ anchor, label, hint, shortcut }: { anchor: HTMLElement; label:
       animate={pos ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0 }}
       exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.08 } }}
       transition={{ duration: 0.14, ease: [0.2, 0.7, 0.2, 1] }}
-      className="fixed z-[1000] pointer-events-none select-none"
+      className="fixed z-[1000] pointer-events-none select-none rounded-[var(--radius-sm)] bg-[var(--surface)] border border-[var(--border)]"
       style={{
         left: pos?.left ?? -9999,
         top: pos?.top ?? -9999,
         maxWidth: hint ? 240 : 320,
         padding: hint ? '7px 10px 8px' : '5px 8px',
-        borderRadius: 'var(--radius-sm)',
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
         boxShadow: 'var(--shadow-pop)',
       }}
     >
       <div className="flex items-center gap-2">
-        <span className="text-[12px] font-semibold leading-[16px]" style={{ color: 'var(--ink)' }}>{label}</span>
+        <span className="text-[12px] font-semibold leading-[16px] text-[var(--ink)]">{label}</span>
         {shortcut && <kbd className="cx-kbd ml-auto">{shortcut}</kbd>}
       </div>
       {hint && (
-        <div className="mt-1 text-[11.5px] leading-[16px]" style={{ color: 'var(--ink-secondary)' }}>{hint}</div>
+        <div className="mt-1 text-[11.5px] leading-[16px] text-[var(--ink-secondary)]">{hint}</div>
       )}
     </motion.div>
   );

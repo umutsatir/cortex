@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { addDays, differenceInCalendarDays } from 'date-fns';
 import { useTaskStore } from '../../store/taskStore';
+import { useChangeDirection } from '../../hooks/useChangeDirection';
 import { RolloverBanner } from '../common/RolloverBanner';
 import { WeekNav } from './WeekNav';
 import { DayColumn } from './DayColumn';
@@ -17,9 +18,7 @@ export function WeeklyTimeline() {
 
   // Slide the grid in from the side the user navigated toward.
   const weekKey = currentWeekStart.getTime();
-  const prevWeek = useRef(weekKey);
-  const dir = Math.sign(weekKey - prevWeek.current);
-  useEffect(() => { prevWeek.current = weekKey; }, [weekKey]);
+  const dir = useChangeDirection(weekKey);
 
   function handleScrollToToday() {
     navigateToToday();
