@@ -1,9 +1,6 @@
 import { PriorityIcon } from '../../ui/icons';
+import { PRIORITY_COLOR } from '../../../lib/colors';
 import type { Priority } from '../../../types';
-
-const PRIORITY_COLOR: Record<Priority, string> = {
-  high: '#EF4444', medium: '#F59E0B', low: '#10B981',
-};
 
 interface Props {
   priority: Priority | null;

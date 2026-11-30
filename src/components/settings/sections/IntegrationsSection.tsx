@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { MAX_ACCOUNTS, useIntegrationStore, type Provider } from '../../../store/integrationStore';
 import { useT } from '../../../hooks/useT';
+import { ERROR_COLOR } from '../../../lib/colors';
 import { SectionLabel } from '../controls/SectionLabel';
 import { SmallButton } from '../controls/SmallButton';
 import { AccountCard } from './integrations/AccountCard';
@@ -64,7 +65,7 @@ export function IntegrationsSection() {
         {adding === 'apple' && !atLimit && <AppleForm onDone={() => setAdding(null)} />}
 
         {connectError && connectErrorFor === 'google' && (
-          <p className="text-[11px]" style={{ color: '#ef4444' }}>{t(connectError)}</p>
+          <p className="text-[11px]" style={{ color: ERROR_COLOR }}>{t(connectError)}</p>
         )}
       </div>
     </div>

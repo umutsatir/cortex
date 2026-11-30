@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useIntegrationStore } from '../../../../store/integrationStore';
 import { useT } from '../../../../hooks/useT';
+import { ERROR_COLOR } from '../../../../lib/colors';
 import { SmallButton } from '../../controls/SmallButton';
 
 const inputStyle = { background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text-1)' };
@@ -45,7 +46,7 @@ export function AppleForm({ fixedEmail, onDone }: { fixedEmail?: string; onDone?
       <p className="text-[11px] text-(--text-4)">
         {t('Generate an app-specific password at')} <span className="text-(--accent-hover)">appleid.apple.com</span> → {t('Sign-In and Security → App-Specific Passwords.')}
       </p>
-      {connectError && <p className="text-[11px]" style={{ color: '#ef4444' }}>{t(connectError)}</p>}
+      {connectError && <p className="text-[11px]" style={{ color: ERROR_COLOR }}>{t(connectError)}</p>}
       <SmallButton primary onClick={submit} disabled={busy || !email || !password}>
         {busy ? t('Connecting…') : t('Connect')}
       </SmallButton>

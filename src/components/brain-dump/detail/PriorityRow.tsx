@@ -1,13 +1,14 @@
 import { useTaskStore } from '../../../store/taskStore';
 import { useT } from '../../../hooks/useT';
 import { PriorityIcon } from '../../ui/icons';
+import { PRIORITY_COLOR, PRIORITY_WASH } from '../../../lib/colors';
 import type { Priority, Task } from '../../../types';
 import { DetailRow } from './DetailRow';
 
 const PRIORITY_CONFIG: Record<Priority, { labelKey: string; color: string; bg: string }> = {
-  low:    { labelKey: 'Low',    color: '#10B981', bg: '#D1FAE5' },
-  medium: { labelKey: 'Medium', color: '#F59E0B', bg: '#FEF3C7' },
-  high:   { labelKey: 'High',   color: 'var(--danger)', bg: '#FEE2E2' },
+  low:    { labelKey: 'Low',    color: PRIORITY_COLOR.low,    bg: PRIORITY_WASH.low },
+  medium: { labelKey: 'Medium', color: PRIORITY_COLOR.medium, bg: PRIORITY_WASH.medium },
+  high:   { labelKey: 'High',   color: 'var(--danger)',       bg: PRIORITY_WASH.high },
 };
 
 /** Low / Medium / High chips; pressing the active one clears it. */

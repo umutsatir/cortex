@@ -1,6 +1,7 @@
 import { useShallow } from 'zustand/react/shallow';
 import { useIntegrationStore, type CalendarAccount, type Provider } from '../../../../store/integrationStore';
 import { useT } from '../../../../hooks/useT';
+import { ATTENTION_COLOR } from '../../../../lib/colors';
 import { RefreshIcon } from '../../../ui/icons';
 import { SmallButton } from '../../controls/SmallButton';
 import { Toggle } from '../../controls/Toggle';
@@ -27,7 +28,7 @@ export function AccountCard({ account }: { account: CalendarAccount }) {
           <div className="text-[13px] font-medium truncate text-(--text-1)">
             <span className="text-(--text-4)">{PROVIDER_NAME[account.provider]} · </span>{account.label}
           </div>
-          <div className="text-[11px] mt-0.5" style={{ color: account.status === 'ok' ? 'var(--text-4)' : '#F59E0B' }}>
+          <div className="text-[11px] mt-0.5" style={{ color: account.status === 'ok' ? 'var(--text-4)' : ATTENTION_COLOR }}>
             {needsReauth ? t('Access expired — reconnect to keep seeing events')
               : account.status === 'error' ? account.error
               : t('Connected — events shown in Timebox')}

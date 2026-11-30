@@ -2,13 +2,14 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from '../../hooks/useDismiss';
 import { useT } from '../../hooks/useT';
+import { PRIORITY_COLOR } from '../../lib/colors';
 import type { Priority } from '../../types';
 
 const OPTIONS: { value: Priority | null; label: string; color: string }[] = [
   { value: null,     label: 'No priority', color: 'var(--text-4)' },
   { value: 'high',   label: 'High',        color: 'var(--danger)' },
-  { value: 'medium', label: 'Medium',      color: '#F59E0B' },
-  { value: 'low',    label: 'Low',         color: '#10B981' },
+  { value: 'medium', label: 'Medium',      color: PRIORITY_COLOR.medium },
+  { value: 'low',    label: 'Low',         color: PRIORITY_COLOR.low },
 ];
 
 interface Props {

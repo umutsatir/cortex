@@ -2,6 +2,7 @@ import { format, differenceInCalendarDays } from 'date-fns';
 import { useTaskStore } from '../../../store/taskStore';
 import { useGeneralStore } from '../../../store/generalStore';
 import { useT } from '../../../hooks/useT';
+import { ATTENTION_COLOR } from '../../../lib/colors';
 import type { Task } from '../../../types';
 import { DetailRow } from './DetailRow';
 
@@ -53,7 +54,7 @@ export function DueDateRow({ task }: { task: Task }) {
         {dueDiff !== null && (
           <span
             className="text-[11px]"
-            style={{ color: dueDiff < 0 ? 'var(--danger)' : dueDiff <= 2 ? '#F59E0B' : 'var(--text-4)' }}
+            style={{ color: dueDiff < 0 ? 'var(--danger)' : dueDiff <= 2 ? ATTENTION_COLOR : 'var(--text-4)' }}
           >
             {dueDiff < 0
               ? t('{n}d overdue').replace('{n}', String(Math.abs(dueDiff)))
