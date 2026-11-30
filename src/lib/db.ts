@@ -72,24 +72,47 @@ async function createTask(task: Task): Promise<void> {
       created_at, updated_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
     [
-      task.id, task.title, task.is_completed ? 1 : 0,
-      task.scheduled_date, task.timebox_start, task.timebox_end,
-      task.eisenhower_quadrant, task.due_date, task.estimated_minutes,
-      task.priority, task.label, task.notes, task.recurrence, task.completed_at,
-      task.created_at, task.updated_at,
-    ]
+      task.id,
+      task.title,
+      task.is_completed ? 1 : 0,
+      task.scheduled_date,
+      task.timebox_start,
+      task.timebox_end,
+      task.eisenhower_quadrant,
+      task.due_date,
+      task.estimated_minutes,
+      task.priority,
+      task.label,
+      task.notes,
+      task.recurrence,
+      task.completed_at,
+      task.created_at,
+      task.updated_at,
+    ],
   );
 }
 
 const ALLOWED_UPDATE_FIELDS = [
-  'title', 'is_completed', 'scheduled_date', 'timebox_start', 'timebox_end',
-  'eisenhower_quadrant', 'due_date', 'estimated_minutes', 'priority', 'label', 'notes', 'recurrence', 'completed_at', 'updated_at',
+  'title',
+  'is_completed',
+  'scheduled_date',
+  'timebox_start',
+  'timebox_end',
+  'eisenhower_quadrant',
+  'due_date',
+  'estimated_minutes',
+  'priority',
+  'label',
+  'notes',
+  'recurrence',
+  'completed_at',
+  'updated_at',
 ] as const;
 
 /** `UPDATE tasks SET …` for the allowed fields in `fields`; does nothing when there are none. */
 async function setFields(id: string, fields: Record<string, unknown>): Promise<void> {
   const entries = Object.entries(fields).filter(([k]) =>
-    ALLOWED_UPDATE_FIELDS.includes(k as (typeof ALLOWED_UPDATE_FIELDS)[number])
+    ALLOWED_UPDATE_FIELDS.includes(k as (typeof ALLOWED_UPDATE_FIELDS)[number]),
   );
   if (entries.length === 0) return;
   const db = await getDb();

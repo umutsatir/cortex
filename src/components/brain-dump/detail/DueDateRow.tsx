@@ -11,13 +11,16 @@ export function DueDateRow({ task }: { task: Task }) {
   const updateTask = useTaskStore((s) => s.updateTask);
   const dateFormat = useGeneralStore((s) => s.dateFormat);
 
-  const dueDiff = task.due_date
-    ? differenceInCalendarDays(new Date(task.due_date + 'T00:00:00'), new Date())
-    : null;
+  const dueDiff = task.due_date ? differenceInCalendarDays(new Date(task.due_date + 'T00:00:00'), new Date()) : null;
 
   return (
     <DetailRow
-      icon={<svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="2.5" width="11" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" /><path d="M1.5 5.5h11M5 1v3M9 1v3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>}
+      icon={
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+          <rect x="1.5" y="2.5" width="11" height="10" rx="1.5" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M1.5 5.5h11M5 1v3M9 1v3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+        </svg>
+      }
       label={t('Due date')}
     >
       <div className="flex items-center gap-2">
@@ -26,9 +29,7 @@ export function DueDateRow({ task }: { task: Task }) {
             className="text-[13px] cursor-pointer"
             style={{ color: task.due_date ? 'var(--text-2)' : 'var(--text-4)' }}
           >
-            {task.due_date
-              ? format(new Date(task.due_date + 'T00:00:00'), dateFormat)
-              : t('Set date')}
+            {task.due_date ? format(new Date(task.due_date + 'T00:00:00'), dateFormat) : t('Set date')}
           </span>
           <input
             type="date"
@@ -43,8 +44,12 @@ export function DueDateRow({ task }: { task: Task }) {
             onClick={() => updateTask(task.id, { due_date: null })}
             className="flex items-center justify-center w-4 h-4 rounded transition-colors"
             style={{ color: 'var(--text-5)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-3)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-5)'; }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.color = 'var(--text-3)';
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.color = 'var(--text-5)';
+            }}
           >
             <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
               <path d="M1 1l6 6M7 1L1 7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
@@ -58,7 +63,9 @@ export function DueDateRow({ task }: { task: Task }) {
           >
             {dueDiff < 0
               ? t('{n}d overdue').replace('{n}', String(Math.abs(dueDiff)))
-              : dueDiff === 0 ? t('Today') : t('in {n}d').replace('{n}', String(dueDiff))}
+              : dueDiff === 0
+                ? t('Today')
+                : t('in {n}d').replace('{n}', String(dueDiff))}
           </span>
         )}
       </div>

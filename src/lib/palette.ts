@@ -26,7 +26,11 @@ export function matchTasks(tasks: Task[], foldedQuery: string, limit = MAX_TASK_
   if (!foldedQuery) return [];
   return tasks
     .filter((x) => fold(x.title).includes(foldedQuery) || (x.notes && fold(x.notes).includes(foldedQuery)))
-    .sort((a, b) => Number(a.is_completed) - Number(b.is_completed) || (b.scheduled_date ?? '').localeCompare(a.scheduled_date ?? ''))
+    .sort(
+      (a, b) =>
+        Number(a.is_completed) - Number(b.is_completed) ||
+        (b.scheduled_date ?? '').localeCompare(a.scheduled_date ?? ''),
+    )
     .slice(0, limit);
 }
 

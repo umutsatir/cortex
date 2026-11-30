@@ -10,8 +10,13 @@ const store = () => useTaskStore.getState();
 const seed = (...list: ReturnType<typeof makeTask>[]) => useTaskStore.setState({ tasks: list });
 const ymd = (d: Date) => format(d, 'yyyy-MM-dd');
 
-beforeEach(() => { pinNow(); resetStores(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  pinNow();
+  resetStores();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('taskStore: CRUD', () => {
   it('addTask fills every field with a default and appends the task', async () => {
@@ -38,7 +43,12 @@ describe('taskStore: CRUD', () => {
   });
 
   it('addTask applies extras over the defaults and keeps insertion order', async () => {
-    const t = await store().addTask('X', { scheduled_date: TODAY, priority: 'high', estimated_minutes: 45, is_completed: true });
+    const t = await store().addTask('X', {
+      scheduled_date: TODAY,
+      priority: 'high',
+      estimated_minutes: 45,
+      is_completed: true,
+    });
     expect(t).toMatchObject({ scheduled_date: TODAY, priority: 'high', estimated_minutes: 45, is_completed: true });
     await store().addTask('Y');
     expect(tasks().map((x) => x.title)).toEqual(['X', 'Y']);
@@ -48,7 +58,11 @@ describe('taskStore: CRUD', () => {
     seed(makeTask({ id: 'a', title: 'Old' }));
     advance(60_000);
     await store().updateTask('a', { title: 'New', priority: 'low' });
-    expect(byId('a')).toMatchObject({ title: 'New', priority: 'low', updated_at: new Date(NOW.getTime() + 60_000).toISOString() });
+    expect(byId('a')).toMatchObject({
+      title: 'New',
+      priority: 'low',
+      updated_at: new Date(NOW.getTime() + 60_000).toISOString(),
+    });
   });
 
   it('deleteTask removes the task and clears the selection only if it was selected', async () => {
@@ -95,7 +109,9 @@ describe('taskStore: storage failures', () => {
     setTaskRepo(failing());
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
-  afterEach(() => { consoleError.mockRestore(); });
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
 
   it('init keeps in-memory tasks, marks the store initialized and tells the user', async () => {
     seed(makeTask({ id: 'a' }));
@@ -225,7 +241,10 @@ describe('taskStore: batch', () => {
     expect(store().undoStack).toHaveLength(1);
     expect(store().undoStack[0].label).toBe('Bulk');
     expect(await store().undo()).toBe('Bulk');
-    expect(tasks().map((x) => [x.id, x.title, x.notes])).toEqual([['a', 'A', null], ['b', 'B', null]]);
+    expect(tasks().map((x) => [x.id, x.title, x.notes])).toEqual([
+      ['a', 'A', null],
+      ['b', 'B', null],
+    ]);
   });
 
   it('calls onUndo when the batch is undone, even if no task changed', async () => {
@@ -245,7 +264,9 @@ describe('taskStore: batch', () => {
   it('nested batches join the outer one', async () => {
     seed(makeTask({ id: 'a', title: 'A' }));
     await store().batch('Outer', async () => {
-      await store().batch('Inner', async () => { await store().updateTask('a', { title: 'A2' }); });
+      await store().batch('Inner', async () => {
+        await store().updateTask('a', { title: 'A2' });
+      });
       await store().addTask('B');
     });
     expect(store().undoStack.map((e) => e.label)).toEqual(['Outer']);
@@ -253,10 +274,12 @@ describe('taskStore: batch', () => {
 
   it('still records the step when fn throws', async () => {
     seed(makeTask({ id: 'a', title: 'A' }));
-    await expect(store().batch('Boom', async () => {
-      await store().updateTask('a', { title: 'A2' });
-      throw new Error('boom');
-    })).rejects.toThrow('boom');
+    await expect(
+      store().batch('Boom', async () => {
+        await store().updateTask('a', { title: 'A2' });
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
     expect(store().undoStack.map((e) => e.label)).toEqual(['Boom']);
     await store().undo();
     expect(byId('a')?.title).toBe('A');
@@ -289,20 +312,46 @@ describe('taskStore: toggleComplete', () => {
     ['weekly', TODAY, '2026-12-03'],
     ['weekly', '2026-11-10', '2026-12-01'],
   ] as const)('repeating %s task on %s hands off to %s', async (rule, date, next) => {
-    seed(makeTask({
-      id: 'r', title: 'Gym', recurrence: rule, scheduled_date: date, due_date: '2026-12-31',
-      priority: 'high', label: 'lbl', notes: 'n', estimated_minutes: 45, timebox_start: '07:00', timebox_end: '07:45',
-      eisenhower_quadrant: 'schedule',
-    }));
+    seed(
+      makeTask({
+        id: 'r',
+        title: 'Gym',
+        recurrence: rule,
+        scheduled_date: date,
+        due_date: '2026-12-31',
+        priority: 'high',
+        label: 'lbl',
+        notes: 'n',
+        estimated_minutes: 45,
+        timebox_start: '07:00',
+        timebox_end: '07:45',
+        eisenhower_quadrant: 'schedule',
+      }),
+    );
     await store().toggleComplete('r');
 
-    expect(byId('r')).toMatchObject({ is_completed: true, completed_at: NOW.toISOString(), recurrence: null, scheduled_date: date });
+    expect(byId('r')).toMatchObject({
+      is_completed: true,
+      completed_at: NOW.toISOString(),
+      recurrence: null,
+      scheduled_date: date,
+    });
     const created = tasks().filter((x) => x.id !== 'r');
     expect(created).toHaveLength(1);
     expect(created[0]).toMatchObject({
-      title: 'Gym', recurrence: rule, scheduled_date: next, is_completed: false, completed_at: null,
-      due_date: null, priority: 'high', label: 'lbl', notes: 'n', estimated_minutes: 45,
-      timebox_start: '07:00', timebox_end: '07:45', eisenhower_quadrant: 'schedule',
+      title: 'Gym',
+      recurrence: rule,
+      scheduled_date: next,
+      is_completed: false,
+      completed_at: null,
+      due_date: null,
+      priority: 'high',
+      label: 'lbl',
+      notes: 'n',
+      estimated_minutes: 45,
+      timebox_start: '07:00',
+      timebox_end: '07:45',
+      eisenhower_quadrant: 'schedule',
       created_at: NOW.toISOString(),
     });
     expect(store().undoStack.map((e) => e.label)).toEqual(['Complete task']);

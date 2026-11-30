@@ -16,17 +16,19 @@ describe('integrations: v1 → v2 migration', () => {
   it('turns the flat Apple fields into one account and keeps the password aside', () => {
     expect(fromLegacy(legacy)).toEqual({
       state: {
-        accounts: [{
-          id: 'apple:me@icloud.com',
-          provider: 'apple',
-          label: 'Me@iCloud.com',
-          status: 'ok',
-          error: null,
-          calendars: [
-            { id: '/cal/home/', name: 'Home', color: '#ff0000', enabled: true },
-            { id: '/cal/work/', name: 'Work', color: '#00ff00', enabled: false },
-          ],
-        }],
+        accounts: [
+          {
+            id: 'apple:me@icloud.com',
+            provider: 'apple',
+            label: 'Me@iCloud.com',
+            status: 'ok',
+            error: null,
+            calendars: [
+              { id: '/cal/home/', name: 'Home', color: '#ff0000', enabled: true },
+              { id: '/cal/work/', name: 'Work', color: '#00ff00', enabled: false },
+            ],
+          },
+        ],
         months: {},
       },
       legacySecret: { email: 'Me@iCloud.com', password: 'abcd-efgh' },

@@ -2,8 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryTaskRepo } from './taskRepo';
 import { makeTask, NOW, pinNow } from '../test/stores';
 
-beforeEach(() => { pinNow(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  pinNow();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('createMemoryTaskRepo', () => {
   it('returns tasks oldest first', async () => {
@@ -18,7 +22,9 @@ describe('createMemoryTaskRepo', () => {
     const repo = createMemoryTaskRepo([makeTask({ id: 'a', title: 'Old' })]);
     await repo.update('a', { title: 'New' });
     await repo.update('missing', { title: 'X' });
-    expect(await repo.getAll()).toEqual([expect.objectContaining({ id: 'a', title: 'New', updated_at: NOW.toISOString() })]);
+    expect(await repo.getAll()).toEqual([
+      expect.objectContaining({ id: 'a', title: 'New', updated_at: NOW.toISOString() }),
+    ]);
   });
 
   it('replace writes everything but created_at; delete removes', async () => {

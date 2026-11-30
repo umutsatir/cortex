@@ -3,12 +3,16 @@ import type { Priority } from '../types';
 
 /** Priority flag colours: red, amber, green. */
 export const PRIORITY_COLOR: Record<Priority, string> = {
-  high: '#EF4444', medium: '#F59E0B', low: '#10B981',
+  high: '#EF4444',
+  medium: '#F59E0B',
+  low: '#10B981',
 };
 
 /** Pale backgrounds behind an active priority chip. */
 export const PRIORITY_WASH: Record<Priority, string> = {
-  high: '#FEE2E2', medium: '#FEF3C7', low: '#D1FAE5',
+  high: '#FEE2E2',
+  medium: '#FEF3C7',
+  low: '#D1FAE5',
 };
 
 /** Inline error messages (e.g. a failed calendar connection). */

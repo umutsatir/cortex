@@ -4,10 +4,23 @@ import type { Task } from '../types';
 
 let n = 0;
 const task = (over: Partial<Task>): Task => ({
-  id: over.id ?? `t${++n}`, title: 'x', is_completed: false, scheduled_date: '2026-11-26',
-  timebox_start: null, timebox_end: null, eisenhower_quadrant: null, due_date: null,
-  estimated_minutes: null, priority: null, label: null, notes: null, recurrence: null, completed_at: null,
-  created_at: `2026-11-26T00:00:0${n % 10}Z`, updated_at: '', ...over,
+  id: over.id ?? `t${++n}`,
+  title: 'x',
+  is_completed: false,
+  scheduled_date: '2026-11-26',
+  timebox_start: null,
+  timebox_end: null,
+  eisenhower_quadrant: null,
+  due_date: null,
+  estimated_minutes: null,
+  priority: null,
+  label: null,
+  notes: null,
+  recurrence: null,
+  completed_at: null,
+  created_at: `2026-11-26T00:00:0${n % 10}Z`,
+  updated_at: '',
+  ...over,
 });
 const h = (x: number) => x * 60;
 
@@ -16,7 +29,8 @@ describe('planDay', () => {
     const r = planDay({
       tasks: [task({ id: 'low', estimated_minutes: 60 }), task({ id: 'hi', estimated_minutes: 45, priority: 'high' })],
       busy: [[h(9), h(10)]],
-      from: h(9), to: h(18),
+      from: h(9),
+      to: h(18),
     });
     expect(r.placed).toEqual([
       { id: 'hi', start: h(10), end: h(10) + 45 },
@@ -28,8 +42,12 @@ describe('planDay', () => {
   it('uses a gap only when the task fits and snaps to 15 minutes', () => {
     const r = planDay({
       tasks: [task({ id: 'a', estimated_minutes: 60 })],
-      busy: [[h(9), h(9) + 10], [h(9) + 50, h(11)]],
-      from: h(9), to: h(18),
+      busy: [
+        [h(9), h(9) + 10],
+        [h(9) + 50, h(11)],
+      ],
+      from: h(9),
+      to: h(18),
     });
     expect(r.placed).toEqual([{ id: 'a', start: h(11), end: h(12) }]);
   });
@@ -38,7 +56,8 @@ describe('planDay', () => {
     const r = planDay({
       tasks: [task({ id: 'a' }), task({ id: 'b', estimated_minutes: 120 })],
       busy: [],
-      from: h(17), to: h(18),
+      from: h(17),
+      to: h(18),
     });
     expect(r.placed).toEqual([{ id: 'a', start: h(17), end: h(17) + 30 }]);
     expect(r.unplaced).toEqual(['b']);
@@ -48,7 +67,9 @@ describe('planDay', () => {
     const r = planDay({
       tasks: [task({ id: 'a', estimated_minutes: 60, priority: 'high' }), task({ id: 'b', estimated_minutes: 30 })],
       busy: [[h(11), h(12)]],
-      from: h(9), to: h(18), gap: 30,
+      from: h(9),
+      to: h(18),
+      gap: 30,
     });
     // a 9–10, break, b would be 10:30–11:00 but needs 30 min before the 11:00 event → after it.
     expect(r.placed).toEqual([
@@ -65,7 +86,10 @@ describe('planDay', () => {
         task({ id: 'call', estimated_minutes: 30, priority: 'low' }),
       ],
       busy: [],
-      from: h(9), to: h(18), gap: 30, warmUp: true,
+      from: h(9),
+      to: h(18),
+      gap: 30,
+      warmUp: true,
     });
     expect(r.placed).toEqual([
       { id: 'email', start: h(9), end: h(9) + 30 },
@@ -82,7 +106,8 @@ describe('planDay', () => {
         task({ id: 'low', estimated_minutes: 15, priority: 'low' }),
       ],
       busy: [],
-      from: h(9), to: h(18),
+      from: h(9),
+      to: h(18),
     });
     expect(r.placed.map((p) => p.id)).toEqual(['short', 'long', 'low']);
   });

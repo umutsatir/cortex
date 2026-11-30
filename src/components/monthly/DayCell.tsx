@@ -17,7 +17,9 @@ export function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
   const today = useTaskStore((s) => s.today);
   const selected = useTaskStore((s) => s.timeboxDate === dateStr);
   const tasks = useTaskStore(useShallow((s) => s.tasks.filter((x) => x.scheduled_date === dateStr)));
-  const due = useTaskStore(useShallow((s) => s.tasks.filter((x) => x.due_date === dateStr && x.scheduled_date !== dateStr)));
+  const due = useTaskStore(
+    useShallow((s) => s.tasks.filter((x) => x.due_date === dateStr && x.scheduled_date !== dateStr)),
+  );
   const events = useDayEvents(dateStr);
   const { setNodeRef, isOver } = useDroppable({ id: `day__${dateStr}` });
   const t = useT();
@@ -50,9 +52,16 @@ export function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
       style={{
         background: isOver
           ? 'var(--accent-soft)'
-          : isToday ? 'color-mix(in srgb, var(--accent-soft) 55%, var(--surface))'
-          : inMonth ? 'var(--surface)' : 'var(--surface-sunken)',
-        boxShadow: isOver ? 'inset 0 0 0 1.5px var(--accent)' : selected ? 'inset 0 0 0 1.5px var(--accent-line)' : undefined,
+          : isToday
+            ? 'color-mix(in srgb, var(--accent-soft) 55%, var(--surface))'
+            : inMonth
+              ? 'var(--surface)'
+              : 'var(--surface-sunken)',
+        boxShadow: isOver
+          ? 'inset 0 0 0 1.5px var(--accent)'
+          : selected
+            ? 'inset 0 0 0 1.5px var(--accent-line)'
+            : undefined,
       }}
     >
       <div className="flex items-center gap-1 mb-1 px-0.5 flex-shrink-0">
@@ -66,7 +75,10 @@ export function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
           {format(date, 'd')}
         </span>
         {tasks.length > 0 && (
-          <span className="ml-auto text-[10px] font-medium tabular-nums" style={{ color: done === tasks.length ? 'var(--accent-hover)' : 'var(--ink-secondary)' }}>
+          <span
+            className="ml-auto text-[10px] font-medium tabular-nums"
+            style={{ color: done === tasks.length ? 'var(--accent-hover)' : 'var(--ink-secondary)' }}
+          >
             {done}/{tasks.length}
           </span>
         )}
@@ -78,7 +90,10 @@ export function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
             className="cx-press self-start h-5 px-1.5 text-[11px] font-medium hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] rounded-[var(--radius-xs)]"
             // Inline on purpose: it wins over the hover colour class, as it always has.
             style={{ color: 'var(--ink-secondary)' }}
-            onClick={(e) => { e.stopPropagation(); openWeek(); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              openWeek();
+            }}
           >
             +{hidden} {t('more')}
           </button>

@@ -1,7 +1,5 @@
 import { motion } from 'framer-motion';
-import {
-  addDays, differenceInCalendarDays, endOfMonth, format, parseISO, startOfMonth, startOfWeek,
-} from 'date-fns';
+import { addDays, differenceInCalendarDays, endOfMonth, format, parseISO, startOfMonth, startOfWeek } from 'date-fns';
 import { useTaskStore } from '../../store/taskStore';
 import { useGeneralStore } from '../../store/generalStore';
 import { useDateLocale } from '../../hooks/useDateLocale';

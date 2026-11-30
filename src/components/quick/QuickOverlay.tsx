@@ -15,16 +15,30 @@ const BACK = { duration: 0.26, ease: [0.4, 0, 0.2, 1] } as const;
 /** Box geometry: in the sidebar (the small input) or centered (the big one). */
 function smallAt(r: Rect) {
   return {
-    left: r.left, top: r.top, width: r.width,
-    paddingTop: 1, paddingBottom: 1, paddingLeft: 12, paddingRight: 12,
-    borderRadius: 10, '--qfs': '13px', '--qicon': 0.78,
+    left: r.left,
+    top: r.top,
+    width: r.width,
+    paddingTop: 1,
+    paddingBottom: 1,
+    paddingLeft: 12,
+    paddingRight: 12,
+    borderRadius: 10,
+    '--qfs': '13px',
+    '--qicon': 0.78,
   };
 }
 function bigCentered() {
   return {
-    left: Math.round((window.innerWidth - WIDTH) / 2), top: Math.round(window.innerHeight * 0.18), width: WIDTH,
-    paddingTop: 12, paddingBottom: 12, paddingLeft: 16, paddingRight: 16,
-    borderRadius: 16, '--qfs': '17px', '--qicon': 1,
+    left: Math.round((window.innerWidth - WIDTH) / 2),
+    top: Math.round(window.innerHeight * 0.18),
+    width: WIDTH,
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingLeft: 16,
+    paddingRight: 16,
+    borderRadius: 16,
+    '--qfs': '17px',
+    '--qicon': 1,
   };
 }
 
@@ -49,7 +63,9 @@ function QuickBox() {
   const t = useT();
   const parsed = value.trim() ? parseInput(value) : null;
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
 
   function close() {
     if (leaving) return;
@@ -66,9 +82,12 @@ function QuickBox() {
 
   const big = bigCentered();
   const initial = from ? { ...smallAt(from), opacity: 1 } : { ...big, opacity: 0, y: -8 };
-  const target = leaving === null ? { ...big, opacity: 1, y: 0 }
-    : leaving === 'fade' ? { ...big, opacity: 0, y: -8 }
-    : { ...smallAt(leaving), opacity: 0.85, y: 0 };
+  const target =
+    leaving === null
+      ? { ...big, opacity: 1, y: 0 }
+      : leaving === 'fade'
+        ? { ...big, opacity: 0, y: -8 }
+        : { ...smallAt(leaving), opacity: 0.85, y: 0 };
 
   return (
     <>
@@ -91,19 +110,32 @@ function QuickBox() {
         initial={initial}
         animate={target}
         transition={leaving ? BACK : SPRING}
-        onAnimationComplete={() => { if (leaving) hide(); }}
+        onAnimationComplete={() => {
+          if (leaving) hide();
+        }}
       >
         <div className="flex items-center gap-3 h-9">
-          <PlusIcon size={18} strokeWidth={1.6} className="flex-shrink-0"
-            style={{ color: 'var(--accent)', scale: 'var(--qicon)' as unknown as number }} />
+          <PlusIcon
+            size={18}
+            strokeWidth={1.6}
+            className="flex-shrink-0"
+            style={{ color: 'var(--accent)', scale: 'var(--qicon)' as unknown as number }}
+          />
           <SmartInput
             ref={inputRef}
             value={value}
             parsed={parsed}
             onChange={setValue}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') { e.preventDefault(); void submit(); }
-              if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void submit();
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+              }
             }}
             placeholder={t('e.g. “Call Ali tomorrow 14:00 45m #work p1”')}
             className="text-[length:var(--qfs)]"

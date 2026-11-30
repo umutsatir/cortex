@@ -7,9 +7,7 @@ import { END_HOUR, HOUR_PX, LABEL_W, START_HOUR, layoutColumns, timeToMinutes, t
 
 const BLOCK_GAP = 4;
 
-export type TimeboxItem<E extends DayEvent = DayEvent> =
-  | { kind: 'task'; task: Task }
-  | { kind: 'event'; event: E };
+export type TimeboxItem<E extends DayEvent = DayEvent> = { kind: 'task'; task: Task } | { kind: 'event'; event: E };
 
 /**
  * Timeboxed tasks and timed events of one day, placed in columns. Tasks and events share
@@ -26,7 +24,11 @@ export function layoutTimebox<E extends DayEvent>(tasks: Task[], events: E[]): P
     })),
     ...events
       .filter((e) => !e.allDay && e.endMin > gridStart)
-      .map((event) => ({ item: { kind: 'event' as const, event }, start: Math.max(event.startMin, gridStart), end: event.endMin })),
+      .map((event) => ({
+        item: { kind: 'event' as const, event },
+        start: Math.max(event.startMin, gridStart),
+        end: event.endMin,
+      })),
   ]);
 }
 

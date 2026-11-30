@@ -31,7 +31,8 @@ function DayEvents({ events }: { events: ColoredDayEvent[] }) {
   return (
     <div className="flex flex-col gap-1">
       {shown.map((ev) => {
-        const time = ev.allDay || ev.continuesBefore ? null : formatTimeStr(minutesToTime(ev.startMin), timeFormat, language);
+        const time =
+          ev.allDay || ev.continuesBefore ? null : formatTimeStr(minutesToTime(ev.startMin), timeFormat, language);
         return (
           <div
             key={ev.key}
@@ -40,11 +41,16 @@ function DayEvents({ events }: { events: ColoredDayEvent[] }) {
             style={{ borderRadius: 'var(--radius-xs)', ...eventHatch(ev.color) }}
           >
             {time && (
-              <span className="flex-shrink-0 font-medium tabular-nums" style={{ color: `color-mix(in srgb, ${ev.color} 70%, var(--ink))` }}>
+              <span
+                className="flex-shrink-0 font-medium tabular-nums"
+                style={{ color: `color-mix(in srgb, ${ev.color} 70%, var(--ink))` }}
+              >
                 {time}
               </span>
             )}
-            <span className="truncate font-medium" style={{ color: 'var(--ink-body)' }}>{ev.title || t('(No title)')}</span>
+            <span className="truncate font-medium" style={{ color: 'var(--ink-body)' }}>
+              {ev.title || t('(No title)')}
+            </span>
           </div>
         );
       })}
@@ -86,7 +92,12 @@ function InlineAdd({ dateStr }: { dateStr: string }) {
   return (
     <div
       className="cx-pop-in flex flex-col justify-center min-h-9 px-2.5 py-1.5"
-      style={{ background: 'var(--surface)', border: '1px solid var(--accent)', borderRadius: 'var(--radius-sm)', boxShadow: '0 0 0 3px var(--accent-soft)' }}
+      style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--accent)',
+        borderRadius: 'var(--radius-sm)',
+        boxShadow: '0 0 0 3px var(--accent-soft)',
+      }}
     >
       <SmartInput
         ref={inputRef}
@@ -128,9 +139,7 @@ export function DayColumn({ date, last = false }: Props) {
   const isCurrentDay = isToday(date);
   const locale = useDateLocale();
 
-  const tasks = useTaskStore(useShallow((s) =>
-    s.tasks.filter((task) => task.scheduled_date === dateStr)
-  ));
+  const tasks = useTaskStore(useShallow((s) => s.tasks.filter((task) => task.scheduled_date === dateStr)));
 
   const events = useDayEvents(dateStr);
   const { setNodeRef, isOver } = useDroppable({ id: `day__${dateStr}` });
@@ -149,10 +158,16 @@ export function DayColumn({ date, last = false }: Props) {
           borderBottom: '1px solid var(--border)',
         }}
       >
-        <span className="text-[13px] font-medium leading-4" style={{ color: isCurrentDay ? 'var(--accent-hover)' : 'var(--ink-secondary)' }}>
+        <span
+          className="text-[13px] font-medium leading-4"
+          style={{ color: isCurrentDay ? 'var(--accent-hover)' : 'var(--ink-secondary)' }}
+        >
           {format(date, 'EEE', { locale })}
         </span>
-        <span className="mt-1 text-[22px] font-semibold leading-7 tracking-[-0.02em] tabular-nums" style={{ color: isCurrentDay ? 'var(--accent-hover)' : 'var(--ink)' }}>
+        <span
+          className="mt-1 text-[22px] font-semibold leading-7 tracking-[-0.02em] tabular-nums"
+          style={{ color: isCurrentDay ? 'var(--accent-hover)' : 'var(--ink)' }}
+        >
           {format(date, 'd')}
         </span>
         {tasks.length > 0 && (
@@ -180,7 +195,9 @@ export function DayColumn({ date, last = false }: Props) {
         style={{
           background: isOver
             ? 'var(--accent-soft)'
-            : isCurrentDay ? 'color-mix(in srgb, var(--accent-soft) 45%, var(--surface))' : 'var(--surface)',
+            : isCurrentDay
+              ? 'color-mix(in srgb, var(--accent-soft) 45%, var(--surface))'
+              : 'var(--surface)',
           boxShadow: isOver ? 'inset 0 0 0 1.5px var(--accent)' : undefined,
         }}
       >
@@ -190,7 +207,9 @@ export function DayColumn({ date, last = false }: Props) {
             <TaskItem key={task.id} task={task} />
           ))}
         </AnimatePresence>
-        <div className={`transition-opacity duration-200 ${tasks.length || events.length ? 'opacity-0 group-hover/day:opacity-100 focus-within:opacity-100' : 'opacity-60 group-hover/day:opacity-100'}`}>
+        <div
+          className={`transition-opacity duration-200 ${tasks.length || events.length ? 'opacity-0 group-hover/day:opacity-100 focus-within:opacity-100' : 'opacity-60 group-hover/day:opacity-100'}`}
+        >
           <InlineAdd dateStr={dateStr} />
         </div>
       </div>

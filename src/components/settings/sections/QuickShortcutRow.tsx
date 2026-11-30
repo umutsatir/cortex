@@ -20,10 +20,16 @@ export function QuickShortcutRow() {
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.key === 'Escape') { setRecording(false); return; }
+      if (e.key === 'Escape') {
+        setRecording(false);
+        return;
+      }
       const r = shortcutFromEvent(e);
       if (!r) return;
-      if ('error' in r) { setNeedsModifier(true); return; }
+      if ('error' in r) {
+        setNeedsModifier(true);
+        return;
+      }
       setKeys(r.accel);
       setRecording(false);
     };
@@ -37,9 +43,14 @@ export function QuickShortcutRow() {
   }, [recording, setKeys]);
 
   const hint = recording
-    ? needsModifier ? t('Include ⌘, ⌥ or ⌃ so it doesn’t get in the way of typing.') : t('Press the new shortcut. Esc cancels.')
-    : error === 'taken' ? t('Another app on this Mac already uses this shortcut (often Raycast, Alfred or ChatGPT). Click to pick a different one.')
-    : t('Click to change it.');
+    ? needsModifier
+      ? t('Include ⌘, ⌥ or ⌃ so it doesn’t get in the way of typing.')
+      : t('Press the new shortcut. Esc cancels.')
+    : error === 'taken'
+      ? t(
+          'Another app on this Mac already uses this shortcut (often Raycast, Alfred or ChatGPT). Click to pick a different one.',
+        )
+      : t('Click to change it.');
 
   return (
     <SettingRow label={t('Shortcut')} hint={hint} hintDanger={!!error && !recording}>
@@ -53,7 +64,10 @@ export function QuickShortcutRow() {
           </button>
         )}
         <button
-          onClick={() => { setNeedsModifier(false); setRecording((r) => !r); }}
+          onClick={() => {
+            setNeedsModifier(false);
+            setRecording((r) => !r);
+          }}
           className="cx-press min-w-[84px] h-7 px-2.5 text-[12px] font-medium font-mono transition-[border-color,box-shadow] rounded-(--radius-sm)"
           style={{
             background: recording ? 'var(--accent-soft)' : 'var(--surface-3)',

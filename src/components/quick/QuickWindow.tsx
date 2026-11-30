@@ -12,7 +12,9 @@ import { SmartInput } from '../common/SmartInput';
 import { PlusIcon } from '../ui/icons';
 
 /** Payload of `quick-add-text`, handled by the main window (it owns the tasks and undo). */
-export interface QuickAddPayload { text: string }
+export interface QuickAddPayload {
+  text: string;
+}
 
 /**
  * The global quick-add box (⌥Space), in its own transparent window above other apps.
@@ -44,11 +46,15 @@ export function QuickWindow() {
       await invoke('quick_reveal');
       void controls.start({ opacity: 1, scale: 1, transition: { duration: 0.12, ease: [0.2, 0.7, 0.2, 1] } });
     });
-    return () => { void unlisten.then((fn) => fn()); };
+    return () => {
+      void unlisten.then((fn) => fn());
+    };
   }, [controls]);
 
   // Clicking elsewhere hides it natively (the panel resigns key); this is for Esc / Enter.
-  const close = () => { void invoke('quick_close'); };
+  const close = () => {
+    void invoke('quick_close');
+  };
 
   async function submit() {
     const text = value.trim();
@@ -62,7 +68,12 @@ export function QuickWindow() {
     // The window is transparent; a click on the empty part closes it like a click outside.
     // The padding leaves room for the shadow: the window is transparent but still clips what
     // falls outside it, which showed as a hard-edged rectangle.
-    <div className="h-screen w-screen px-6 pt-6" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div
+      className="h-screen w-screen px-6 pt-6"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
       <motion.div
         initial={{ opacity: 0 }}
         animate={controls}
@@ -84,8 +95,14 @@ export function QuickWindow() {
             parsed={parsed}
             onChange={setValue}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') { e.preventDefault(); void submit(); }
-              if (e.key === 'Escape') { e.preventDefault(); close(); }
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void submit();
+              }
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                close();
+              }
             }}
             placeholder={t('e.g. “Call Ali tomorrow 14:00 45m #work p1”')}
             className="text-[17px]"

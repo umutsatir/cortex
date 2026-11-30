@@ -6,12 +6,34 @@ const plan = (userVersion: number, columns: string[]) =>
   pendingMigrations(userVersion).flatMap((m) => m.statements(new Set(columns)));
 
 const V050_COLUMNS = [
-  'id', 'title', 'is_completed', 'scheduled_date', 'timebox_start', 'timebox_end', 'eisenhower_quadrant',
-  'due_date', 'estimated_minutes', 'priority', 'label', 'notes', 'created_at', 'updated_at', 'recurrence', 'completed_at',
+  'id',
+  'title',
+  'is_completed',
+  'scheduled_date',
+  'timebox_start',
+  'timebox_end',
+  'eisenhower_quadrant',
+  'due_date',
+  'estimated_minutes',
+  'priority',
+  'label',
+  'notes',
+  'created_at',
+  'updated_at',
+  'recurrence',
+  'completed_at',
 ];
 // The first table: before due dates, estimates, priorities, labels, notes, recurrence.
 const OLDEST_COLUMNS = [
-  'id', 'title', 'is_completed', 'scheduled_date', 'timebox_start', 'timebox_end', 'eisenhower_quadrant', 'created_at', 'updated_at',
+  'id',
+  'title',
+  'is_completed',
+  'scheduled_date',
+  'timebox_start',
+  'timebox_end',
+  'eisenhower_quadrant',
+  'created_at',
+  'updated_at',
 ];
 
 describe('migrations', () => {

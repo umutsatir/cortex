@@ -4,10 +4,19 @@ import { minutesToTime, timeToMinutes } from './time';
 import { translate } from '../i18n';
 import type { Task } from '../types';
 
-export interface Block { key: string; title: string; start: number; end: number; kind: 'task' | 'event' }
+export interface Block {
+  key: string;
+  title: string;
+  start: number;
+  end: number;
+  kind: 'task' | 'event';
+}
 
 /** The parts of a calendar account the blocks need (matches the integration store's accounts). */
-interface CalendarSource { id: string; calendars: { id: string; enabled: boolean }[] }
+interface CalendarSource {
+  id: string;
+  calendars: { id: string; enabled: boolean }[];
+}
 
 /** Today's timed blocks: open timeboxed tasks and enabled calendar events, by start time. */
 export function todaysBlocks(
@@ -18,7 +27,13 @@ export function todaysBlocks(
 ): Block[] {
   const taskBlocks: Block[] = tasks
     .filter((x) => x.scheduled_date === today && x.timebox_start && x.timebox_end && !x.is_completed)
-    .map((x) => ({ key: `t|${x.id}|${x.timebox_start}`, title: x.title, start: timeToMinutes(x.timebox_start!), end: timeToMinutes(x.timebox_end!), kind: 'task' }));
+    .map((x) => ({
+      key: `t|${x.id}|${x.timebox_start}`,
+      title: x.title,
+      start: timeToMinutes(x.timebox_start!),
+      end: timeToMinutes(x.timebox_end!),
+      kind: 'task',
+    }));
 
   const enabled = new Set(accounts.flatMap((a) => a.calendars.filter((c) => c.enabled).map((c) => `${a.id}|${c.id}`)));
   const events: Block[] = eventsForDay(

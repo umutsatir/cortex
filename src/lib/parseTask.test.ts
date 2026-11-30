@@ -14,14 +14,24 @@ describe('parseTask', () => {
   it('reads the full example', () => {
     const r = p('Call Ali tomorrow 14:00 45m #work !high');
     expect(r).toMatchObject({
-      title: 'Call Ali', date: '2026-11-27', time: '14:00', minutes: 45, labelName: 'work', priority: 'high',
+      title: 'Call Ali',
+      date: '2026-11-27',
+      time: '14:00',
+      minutes: 45,
+      labelName: 'work',
+      priority: 'high',
     });
     expect(r.tokens.map((t) => t.kind).sort()).toEqual(['date', 'duration', 'label', 'priority', 'time']);
   });
 
   it('understands Turkish', () => {
-    expect(p('Ali\'yi ara yarın saat 3 1 saat #iş !yüksek')).toMatchObject({
-      title: 'Ali\'yi ara', date: '2026-11-27', time: '15:00', minutes: 60, labelName: 'iş', priority: 'high',
+    expect(p("Ali'yi ara yarın saat 3 1 saat #iş !yüksek")).toMatchObject({
+      title: "Ali'yi ara",
+      date: '2026-11-27',
+      time: '15:00',
+      minutes: 60,
+      labelName: 'iş',
+      priority: 'high',
     });
     expect(p('Spor her gün 07:30')).toMatchObject({ title: 'Spor', recurrence: 'daily', time: '07:30' });
     expect(p('Rapor cumartesi')).toMatchObject({ title: 'Rapor', date: '2026-11-28' });
@@ -129,7 +139,12 @@ describe('parseTask', () => {
 
   it('reads day and time in any order and with fillers', () => {
     // now: Thursday 2026-11-26
-    for (const text of ['14:00 tomorrow meeting', 'meeting at 14:00 tomorrow', 'tomorrow meeting 2pm', 'meeting on tomorrow at 2pm']) {
+    for (const text of [
+      '14:00 tomorrow meeting',
+      'meeting at 14:00 tomorrow',
+      'tomorrow meeting 2pm',
+      'meeting on tomorrow at 2pm',
+    ]) {
       expect(p(text)).toMatchObject({ title: 'meeting', date: '2026-11-27', time: '14:00' });
     }
     expect(p('Gym on friday at 9')).toMatchObject({ title: 'Gym', date: '2026-11-27', time: '09:00' });

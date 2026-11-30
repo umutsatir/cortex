@@ -26,7 +26,11 @@ const SCOPES: { id: MatrixScope; label: string }[] = [
 function ScopeSwitcher({ value, onChange }: { value: MatrixScope; onChange: (s: MatrixScope) => void }) {
   const t = useT();
   return (
-    <div className="flex items-center gap-0.5 p-[3px]" style={{ background: 'var(--surface-hover)', borderRadius: 'var(--radius-sm)' }} role="tablist">
+    <div
+      className="flex items-center gap-0.5 p-[3px]"
+      style={{ background: 'var(--surface-hover)', borderRadius: 'var(--radius-sm)' }}
+      role="tablist"
+    >
       {SCOPES.map((it) => {
         const on = value === it.id;
         return (
@@ -42,7 +46,11 @@ function ScopeSwitcher({ value, onChange }: { value: MatrixScope; onChange: (s: 
               <motion.span
                 layoutId="matrix-scope-pill"
                 className="absolute inset-0 z-0"
-                style={{ borderRadius: 'var(--radius-xs)', background: 'var(--surface)', boxShadow: 'var(--shadow-card), 0 0 0 1px var(--border)' }}
+                style={{
+                  borderRadius: 'var(--radius-xs)',
+                  background: 'var(--surface)',
+                  boxShadow: 'var(--shadow-card), 0 0 0 1px var(--border)',
+                }}
                 transition={{ type: 'spring', stiffness: 520, damping: 38 }}
               />
             )}
@@ -73,31 +81,47 @@ export function EisenhowerMatrix() {
   const locale = useDateLocale();
 
   const [weekFrom, weekTo] = weekRange(today, weekStartsOn);
-  const subtitle = scope === 'today'
-    ? format(parseISO(today), 'EEEE, MMM d', { locale })
-    : scope === 'week'
-      ? `${format(parseISO(weekFrom), 'MMM d', { locale })} – ${format(parseISO(weekTo), 'MMM d', { locale })}`
-      : `${placed.length} ${t('open tasks')}`;
+  const subtitle =
+    scope === 'today'
+      ? format(parseISO(today), 'EEEE, MMM d', { locale })
+      : scope === 'week'
+        ? `${format(parseISO(weekFrom), 'MMM d', { locale })} – ${format(parseISO(weekTo), 'MMM d', { locale })}`
+        : `${placed.length} ${t('open tasks')}`;
   // Outside "Today", each card says which day it's on.
-  const dateHint = scope === 'today' ? undefined : (task: Task) =>
-    task.scheduled_date === null ? t('Brain Dump')
-      : task.scheduled_date === today ? t('Today')
-      : format(parseISO(task.scheduled_date), scope === 'week' ? 'EEEE' : 'd MMM', { locale });
+  const dateHint =
+    scope === 'today'
+      ? undefined
+      : (task: Task) =>
+          task.scheduled_date === null
+            ? t('Brain Dump')
+            : task.scheduled_date === today
+              ? t('Today')
+              : format(parseISO(task.scheduled_date), scope === 'week' ? 'EEEE' : 'd MMM', { locale });
 
   return (
     <div className="flex-1 min-w-0 overflow-hidden flex flex-col" style={{ background: 'var(--bg)' }}>
       <Toolbar paddingLeft={showBrainDump ? 12 : TRAFFIC_LIGHTS_W}>
         <PanelToggle side="left" />
         <div className="flex items-baseline gap-2 ml-1 min-w-0">
-          <span className="text-[16px] font-semibold tracking-[-0.01em]" style={{ color: 'var(--ink)' }}>Eisenhower</span>
-          <span className="text-[13px] truncate tabular-nums" style={{ color: 'var(--ink-secondary)' }}>{subtitle}</span>
+          <span className="text-[16px] font-semibold tracking-[-0.01em]" style={{ color: 'var(--ink)' }}>
+            Eisenhower
+          </span>
+          <span className="text-[13px] truncate tabular-nums" style={{ color: 'var(--ink-secondary)' }}>
+            {subtitle}
+          </span>
         </div>
         <div className="ml-2 flex-shrink-0">
           <ScopeSwitcher value={scope} onChange={setScope} />
         </div>
         {placed.length > 0 && (
-          <IconButton onClick={() => { void clearMatrix(); }} title={t('Clear matrix')}
-            hint={t('Takes the tasks shown here out of the four quadrants, including automatic placements. The tasks themselves are kept. ⌘Z brings them back.')}
+          <IconButton
+            onClick={() => {
+              void clearMatrix();
+            }}
+            title={t('Clear matrix')}
+            hint={t(
+              'Takes the tasks shown here out of the four quadrants, including automatic placements. The tasks themselves are kept. ⌘Z brings them back.',
+            )}
             size={26}
           >
             <EraserIcon />

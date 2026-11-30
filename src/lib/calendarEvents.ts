@@ -23,7 +23,7 @@ export interface DayEvent {
   title: string;
   allDay: boolean;
   startMin: number; // minutes since local midnight
-  endMin: number;   // 1440 when it runs past midnight
+  endMin: number; // 1440 when it runs past midnight
   continuesBefore: boolean;
   continuesAfter: boolean;
 }
@@ -41,7 +41,14 @@ export function sliceForDay(ev: CalEvent, accountId: string, date: string): DayE
     const s = ev.startDate ?? '';
     const e = ev.endDate && ev.endDate > s ? ev.endDate : toYmd(addDays(parseISO(s), 1));
     if (!(s <= date && date < e)) return null;
-    return { ...base, allDay: true, startMin: 0, endMin: 1440, continuesBefore: s < date, continuesAfter: toYmd(addDays(parseISO(date), 1)) < e };
+    return {
+      ...base,
+      allDay: true,
+      startMin: 0,
+      endMin: 1440,
+      continuesBefore: s < date,
+      continuesAfter: toYmd(addDays(parseISO(date), 1)) < e,
+    };
   }
 
   const start = parseISO(ev.start);

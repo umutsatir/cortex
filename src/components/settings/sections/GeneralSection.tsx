@@ -1,5 +1,11 @@
 import { startOfWeek } from 'date-fns';
-import { useGeneralStore, type Lang, type TimeFormat, type WeekStart, type DateFormat } from '../../../store/generalStore';
+import {
+  useGeneralStore,
+  type Lang,
+  type TimeFormat,
+  type WeekStart,
+  type DateFormat,
+} from '../../../store/generalStore';
 import { useTaskStore } from '../../../store/taskStore';
 import { useT } from '../../../hooks/useT';
 import type { AppView } from '../../../types';
@@ -7,8 +13,17 @@ import { SettingRow } from '../controls/SettingRow';
 import { SegmentedControl } from '../controls/SegmentedControl';
 
 export function GeneralSection() {
-  const { language, weekStartsOn, defaultView, timeFormat, dateFormat,
-          setLanguage, setDefaultView, setTimeFormat, setDateFormat } = useGeneralStore();
+  const {
+    language,
+    weekStartsOn,
+    defaultView,
+    timeFormat,
+    dateFormat,
+    setLanguage,
+    setDefaultView,
+    setTimeFormat,
+    setDateFormat,
+  } = useGeneralStore();
   const setWeekStartsOn = useGeneralStore((s) => s.setWeekStartsOn);
   const t = useT();
 
@@ -27,7 +42,10 @@ export function GeneralSection() {
         <SegmentedControl<Lang>
           value={language}
           onChange={setLanguage}
-          options={[{ value: 'en', label: 'English' }, { value: 'tr', label: 'Türkçe' }]}
+          options={[
+            { value: 'en', label: 'English' },
+            { value: 'tr', label: 'Türkçe' },
+          ]}
         />
       </SettingRow>
 
@@ -35,7 +53,10 @@ export function GeneralSection() {
         <SegmentedControl<number>
           value={weekStartsOn}
           onChange={(v) => handleWeekStart(v as WeekStart)}
-          options={[{ value: 1, label: t('Monday') }, { value: 0, label: t('Sunday') }]}
+          options={[
+            { value: 1, label: t('Monday') },
+            { value: 0, label: t('Sunday') },
+          ]}
         />
       </SettingRow>
 
@@ -43,7 +64,11 @@ export function GeneralSection() {
         <SegmentedControl<AppView>
           value={defaultView}
           onChange={handleDefaultView}
-          options={[{ value: 'main', label: t('Week') }, { value: 'month', label: t('Month') }, { value: 'today', label: t('Focus') }]}
+          options={[
+            { value: 'main', label: t('Week') },
+            { value: 'month', label: t('Month') },
+            { value: 'today', label: t('Focus') },
+          ]}
         />
       </SettingRow>
 
@@ -51,7 +76,10 @@ export function GeneralSection() {
         <SegmentedControl<TimeFormat>
           value={timeFormat}
           onChange={setTimeFormat}
-          options={[{ value: '24h', label: '24h' }, { value: '12h', label: '12h' }]}
+          options={[
+            { value: '24h', label: '24h' },
+            { value: '12h', label: '12h' },
+          ]}
         />
       </SettingRow>
 

@@ -9,9 +9,7 @@ import { TaskInput } from './TaskInput';
 import { TaskItem } from './TaskItem';
 
 export function BrainDump() {
-  const tasks = useTaskStore(useShallow((s) =>
-    s.tasks.filter((t) => !t.scheduled_date)
-  ));
+  const tasks = useTaskStore(useShallow((s) => s.tasks.filter((t) => !t.scheduled_date)));
   const { setNodeRef, isOver } = useDroppable({ id: 'braindump' });
   const t = useT();
 
@@ -44,7 +42,9 @@ export function BrainDump() {
 
         {tasks.length === 0 && (
           <div className="cx-rise-in px-4 py-10 text-center">
-            <p className="text-[12px] leading-[18px]" style={{ color: 'var(--ink-secondary)' }}>{t('Drop tasks here or type above')}</p>
+            <p className="text-[12px] leading-[18px]" style={{ color: 'var(--ink-secondary)' }}>
+              {t('Drop tasks here or type above')}
+            </p>
           </div>
         )}
       </div>

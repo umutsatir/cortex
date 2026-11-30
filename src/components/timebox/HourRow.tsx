@@ -10,9 +10,7 @@ function QuarterSlot({ timeStr, isHour }: { timeStr: string; isHour: boolean }) 
       ref={setNodeRef}
       style={{
         height: `${HOUR_PX / 4}px`,
-        borderBottom: isHour
-          ? '1px solid var(--border)'
-          : '1px solid transparent',
+        borderBottom: isHour ? '1px solid var(--border)' : '1px solid transparent',
       }}
     />
   );
@@ -23,7 +21,9 @@ export function HourRow({ hour, timeFormat, lang }: { hour: number; timeFormat: 
   return (
     <div className="flex" style={{ height: `${HOUR_PX}px` }}>
       <div className="flex-shrink-0 relative" style={{ width: `${LABEL_W}px` }}>
-        <span className={`text-[11px] font-medium tabular-nums pl-2.5 absolute leading-[14px] text-[var(--ink-secondary)] ${hour === START_HOUR ? 'top-0.5' : '-top-[7px]'}`}>
+        <span
+          className={`text-[11px] font-medium tabular-nums pl-2.5 absolute leading-[14px] text-[var(--ink-secondary)] ${hour === START_HOUR ? 'top-0.5' : '-top-[7px]'}`}
+        >
           {formatHour(hour, timeFormat, lang)}
         </span>
       </div>
@@ -31,7 +31,7 @@ export function HourRow({ hour, timeFormat, lang }: { hour: number; timeFormat: 
         <QuarterSlot timeStr={`${pad2(hour)}:00`} isHour={false} />
         <QuarterSlot timeStr={`${pad2(hour)}:15`} isHour={false} />
         <QuarterSlot timeStr={`${pad2(hour)}:30`} isHour={false} />
-        <QuarterSlot timeStr={`${pad2(hour)}:45`} isHour={true}  />
+        <QuarterSlot timeStr={`${pad2(hour)}:45`} isHour={true} />
       </div>
     </div>
   );

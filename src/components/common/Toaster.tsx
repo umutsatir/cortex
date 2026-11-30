@@ -29,11 +29,16 @@ export function Toaster() {
               <button
                 className="cx-press flex-shrink-0 whitespace-nowrap h-7 px-2.5 text-[12px] font-semibold hover:bg-[color-mix(in_srgb,var(--surface)_14%,transparent)]"
                 style={{ color: 'var(--accent-line)', borderRadius: 'var(--radius-sm)' }}
-                onClick={() => { toast.action!.run(); dismiss(toast.id); }}
+                onClick={() => {
+                  toast.action!.run();
+                  dismiss(toast.id);
+                }}
               >
                 {toast.action.label}
               </button>
-            ) : <span className="w-1" />}
+            ) : (
+              <span className="w-1" />
+            )}
           </motion.div>
         ))}
       </AnimatePresence>

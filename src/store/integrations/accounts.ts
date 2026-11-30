@@ -6,7 +6,11 @@ const PALETTE = ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6
 const AUTH_PREFIX = 'AUTH:';
 
 /** A command error as text for the UI, without "Error:" or the auth marker. */
-export const errText = (e: unknown) => String(e).replace(/^Error:\s*/, '').replace(AUTH_PREFIX, '').trim();
+export const errText = (e: unknown) =>
+  String(e)
+    .replace(/^Error:\s*/, '')
+    .replace(AUTH_PREFIX, '')
+    .trim();
 
 /** The account status a failed command leads to. */
 export function failureStatus(e: unknown): Pick<CalendarAccount, 'status' | 'error'> {

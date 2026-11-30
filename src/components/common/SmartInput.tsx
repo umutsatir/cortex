@@ -33,7 +33,11 @@ function matchLabels(labels: Label[], query: string): Label[] {
   const q = labelSlug(query);
   return labels
     .filter((l) => labelSlug(l.name).includes(q))
-    .sort((a, b) => Number(!labelSlug(a.name).startsWith(q)) - Number(!labelSlug(b.name).startsWith(q)) || a.name.localeCompare(b.name))
+    .sort(
+      (a, b) =>
+        Number(!labelSlug(a.name).startsWith(q)) - Number(!labelSlug(b.name).startsWith(q)) ||
+        a.name.localeCompare(b.name),
+    )
     .slice(0, MAX_SUGGESTIONS);
 }
 
@@ -67,7 +71,9 @@ export const SmartInput = forwardRef<HTMLInputElement, Props>(function SmartInpu
   const suggestions = hq && hq.start !== dismissed ? matchLabels(labels, hq.query) : [];
   const open = suggestions.length > 0;
 
-  useEffect(() => { setIndex(0); }, [hq?.query, hq?.start]);
+  useEffect(() => {
+    setIndex(0);
+  }, [hq?.query, hq?.start]);
 
   const syncCaret = () => {
     const el = inputRef.current;
@@ -91,10 +97,27 @@ export const SmartInput = forwardRef<HTMLInputElement, Props>(function SmartInpu
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (open) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); setIndex((i) => (i + 1) % suggestions.length); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); setIndex((i) => (i - 1 + suggestions.length) % suggestions.length); return; }
-      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); pick(suggestions[index]); return; }
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDismissed(hq!.start); return; }
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setIndex((i) => (i + 1) % suggestions.length);
+        return;
+      }
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
+        return;
+      }
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        pick(suggestions[index]);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        setDismissed(hq!.start);
+        return;
+      }
     }
     onKeyDown?.(e);
     requestAnimationFrame(syncCaret);
@@ -143,7 +166,11 @@ export const SmartInput = forwardRef<HTMLInputElement, Props>(function SmartInpu
         ref={inputRef}
         autoFocus={autoFocus}
         value={value}
-        onChange={(e) => { onChange(e.target.value); setDismissed(null); requestAnimationFrame(syncCaret); }}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setDismissed(null);
+          requestAnimationFrame(syncCaret);
+        }}
         onKeyDown={handleKeyDown}
         onKeyUp={syncCaret}
         onClick={syncCaret}
@@ -159,44 +186,46 @@ export const SmartInput = forwardRef<HTMLInputElement, Props>(function SmartInpu
         style={{ color: 'transparent', caretColor: 'var(--ink)' }}
       />
 
-      {open && pos && createPortal(
-        <div
-          role="listbox"
-          className="cx-pop-in fixed z-[90] w-[220px] py-1"
-          style={{
-            left: pos.left,
-            top: pos.top,
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: 'var(--radius-md)',
-            boxShadow: 'var(--shadow-pop)',
-          }}
-          // Keep focus in the input while clicking a row.
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          <div className="cx-section px-3 pt-1.5 pb-1">{t('Labels')}</div>
-          {suggestions.map((l, i) => (
-            <div
-              key={l.id}
-              role="option"
-              aria-selected={i === index}
-              onMouseMove={() => setIndex(i)}
-              onClick={() => pick(l)}
-              className="mx-1 flex items-center gap-2 h-8 px-2 text-[13px] cursor-pointer transition-colors duration-100"
-              style={{
-                borderRadius: 'var(--radius-sm)',
-                background: i === index ? 'var(--accent-soft)' : undefined,
-                color: 'var(--ink)',
-              }}
-            >
-              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: l.color }} />
-              <span className="flex-1 truncate">{l.name}</span>
-              {i === index && <kbd className="cx-kbd">↵</kbd>}
-            </div>
-          ))}
-        </div>,
-        document.body,
-      )}
+      {open &&
+        pos &&
+        createPortal(
+          <div
+            role="listbox"
+            className="cx-pop-in fixed z-[90] w-[220px] py-1"
+            style={{
+              left: pos.left,
+              top: pos.top,
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-md)',
+              boxShadow: 'var(--shadow-pop)',
+            }}
+            // Keep focus in the input while clicking a row.
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <div className="cx-section px-3 pt-1.5 pb-1">{t('Labels')}</div>
+            {suggestions.map((l, i) => (
+              <div
+                key={l.id}
+                role="option"
+                aria-selected={i === index}
+                onMouseMove={() => setIndex(i)}
+                onClick={() => pick(l)}
+                className="mx-1 flex items-center gap-2 h-8 px-2 text-[13px] cursor-pointer transition-colors duration-100"
+                style={{
+                  borderRadius: 'var(--radius-sm)',
+                  background: i === index ? 'var(--accent-soft)' : undefined,
+                  color: 'var(--ink)',
+                }}
+              >
+                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: l.color }} />
+                <span className="flex-1 truncate">{l.name}</span>
+                {i === index && <kbd className="cx-kbd">↵</kbd>}
+              </div>
+            ))}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 });

@@ -11,9 +11,7 @@ import { TaskInput } from '../brain-dump/TaskInput';
 
 export function TodayTaskList() {
   const today = useTaskStore((s) => s.today);
-  const tasks = useTaskStore(useShallow((s) =>
-    s.tasks.filter((t) => t.scheduled_date === s.today)
-  ));
+  const tasks = useTaskStore(useShallow((s) => s.tasks.filter((t) => t.scheduled_date === s.today)));
 
   const { setNodeRef, isOver } = useDroppable({ id: `day__${today}` });
   const t = useT();
@@ -59,7 +57,9 @@ export function TodayTaskList() {
 
         {tasks.length === 0 && (
           <div className="cx-rise-in px-4 py-10 text-center">
-            <p className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>{t('No tasks for today yet')}</p>
+            <p className="text-[12px]" style={{ color: 'var(--ink-secondary)' }}>
+              {t('No tasks for today yet')}
+            </p>
           </div>
         )}
       </div>

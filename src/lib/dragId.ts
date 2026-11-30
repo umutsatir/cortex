@@ -3,7 +3,5 @@
 
 /** The task id behind a draggable id. */
 export function taskIdFromDragId(dragId: string): string {
-  return dragId.startsWith('tb::') ? dragId.slice(4)
-       : dragId.startsWith('eis::') ? dragId.slice(5)
-       : dragId;
+  return dragId.startsWith('tb::') ? dragId.slice(4) : dragId.startsWith('eis::') ? dragId.slice(5) : dragId;
 }

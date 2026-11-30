@@ -10,7 +10,9 @@ describe('toYmd', () => {
 });
 
 describe('todayYmd', () => {
-  afterEach(() => { vi.useRealTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   it("is today's local date (late UTC evening is already tomorrow in Berlin)", () => {
     pinNow(new Date('2026-11-26T23:30:00.000Z'));

@@ -24,16 +24,25 @@ export function ShortcutsSection() {
 
   return (
     <div className="flex flex-col gap-1">
-      <SettingRow label={t('Quick add from anywhere')} hint={t('Opens a small add box over any app, even when Cortex is in the background.')}>
+      <SettingRow
+        label={t('Quick add from anywhere')}
+        hint={t('Opens a small add box over any app, even when Cortex is in the background.')}
+      >
         <SegmentedControl<boolean>
           value={quickShortcut}
           onChange={setQuickShortcut}
-          options={[{ value: true, label: t('On') }, { value: false, label: t('Off') }]}
+          options={[
+            { value: true, label: t('On') },
+            { value: false, label: t('Off') },
+          ]}
         />
       </SettingRow>
       {quickShortcut && <QuickShortcutRow />}
       {shortcuts.map(({ key, description }) => (
-        <div key={key} className="flex items-center justify-between py-2.5 border-b last:border-b-0 border-(--border-subtle)">
+        <div
+          key={key}
+          className="flex items-center justify-between py-2.5 border-b last:border-b-0 border-(--border-subtle)"
+        >
           <span className="text-[13px] text-(--text-2)">{description}</span>
           <kbd
             className="px-2 py-0.5 rounded-md text-[12px] font-medium font-mono bg-(--surface-3) text-(--text-2)"
@@ -43,9 +52,7 @@ export function ShortcutsSection() {
           </kbd>
         </div>
       ))}
-      <p className="text-[11px] mt-3 text-(--text-4)">
-        {t('Shortcuts work when no input is focused.')}
-      </p>
+      <p className="text-[11px] mt-3 text-(--text-4)">{t('Shortcuts work when no input is focused.')}</p>
     </div>
   );
 }

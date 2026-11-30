@@ -9,8 +9,7 @@ const COALESCE_MS = 1500;
 let openBatch: UndoEntry | null = null;
 
 export function createUndo(set: SetTasks, get: GetTasks, writes: TaskWrites) {
-  const push = (entry: UndoEntry) =>
-    set((s) => ({ undoStack: [...s.undoStack.slice(-(UNDO_LIMIT - 1)), entry] }));
+  const push = (entry: UndoEntry) => set((s) => ({ undoStack: [...s.undoStack.slice(-(UNDO_LIMIT - 1)), entry] }));
 
   /** Records the state of `ids` before a change, unless this change merges into the last step. */
   const record = (label: string, ids: string[], coalesceKey?: string) => {
@@ -31,7 +30,10 @@ export function createUndo(set: SetTasks, get: GetTasks, writes: TaskWrites) {
     undoStack: [],
 
     batch: async (label, fn, onUndo) => {
-      if (openBatch) { await fn(); return; } // nested: join the outer batch
+      if (openBatch) {
+        await fn();
+        return;
+      } // nested: join the outer batch
       const entry: UndoEntry = { label, before: new Map(), at: Date.now(), onUndo };
       openBatch = entry;
       try {

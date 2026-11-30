@@ -6,15 +6,28 @@ import { formatTimeStr } from '../../lib/format';
 import { eventHatch } from '../ui/eventStyle';
 
 /** A timed calendar event in the grid; `start`/`end` are its clipped span in minutes. */
-export function TimeboxEventBlock({ event: ev, start, end, left, width }: {
-  event: ColoredDayEvent; start: number; end: number; left: number; width: number;
+export function TimeboxEventBlock({
+  event: ev,
+  start,
+  end,
+  left,
+  width,
+}: {
+  event: ColoredDayEvent;
+  start: number;
+  end: number;
+  left: number;
+  width: number;
 }) {
   const timeFormat = useGeneralStore((s) => s.timeFormat);
   const language = useGeneralStore((s) => s.language);
   const t = useT();
   const height = Math.max(((end - start) / 60) * HOUR_PX, 15);
   const range = `${formatTimeStr(minutesToTime(ev.startMin), timeFormat, language)} – ${
-    ev.endMin >= 1440 ? formatTimeStr('00:00', timeFormat, language) : formatTimeStr(minutesToTime(ev.endMin), timeFormat, language)}`;
+    ev.endMin >= 1440
+      ? formatTimeStr('00:00', timeFormat, language)
+      : formatTimeStr(minutesToTime(ev.endMin), timeFormat, language)
+  }`;
 
   return (
     <div
@@ -32,7 +45,10 @@ export function TimeboxEventBlock({ event: ev, start, end, left, width }: {
         {ev.title || t('(No title)')}
       </div>
       {height > 36 && (
-        <div className="text-[12px] font-medium leading-4 tabular-nums truncate" style={{ color: `color-mix(in srgb, ${ev.color} 70%, var(--ink))` }}>
+        <div
+          className="text-[12px] font-medium leading-4 tabular-nums truncate"
+          style={{ color: `color-mix(in srgb, ${ev.color} 70%, var(--ink))` }}
+        >
           {range}
         </div>
       )}

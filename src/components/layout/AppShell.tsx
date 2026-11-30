@@ -37,7 +37,7 @@ export function AppShell() {
       init: s.init,
       showBrainDump: s.showBrainDump,
       showTimebox: s.showTimebox,
-    }))
+    })),
   );
 
   const { activeTask, contextProps } = useAppDnd();
@@ -46,7 +46,9 @@ export function AppShell() {
   const togglePalette = useCallback(() => setPaletteOpen((v) => !v), []);
   const showStats = useCallback(() => setStatsOpen(true), []);
 
-  useEffect(() => { init(); }, [init]);
+  useEffect(() => {
+    init();
+  }, [init]);
   useBackground();
   useAppEvents(showStats);
   useGlobalShortcuts(togglePalette);
@@ -59,63 +61,63 @@ export function AppShell() {
     >
       <div className="absolute inset-0 flex overflow-hidden bg-[var(--bg)]">
         {currentView !== 'today' ? (
+          <motion.div
+            key="main"
+            className="flex flex-1 overflow-hidden"
+            initial={VIEW_FROM}
+            animate={VIEW_TO}
+            transition={VIEW_ENTER}
+          >
+            <AnimatePresence initial={false}>
+              {showBrainDump && (
+                <motion.div
+                  key="braindump"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: SIDE_PANEL_W, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeInOut' }}
+                  className="overflow-hidden flex-shrink-0 h-full"
+                >
+                  <BrainDump />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {/* Week and month swap in place; the side panels stay put. */}
             <motion.div
-              key="main"
-              className="flex flex-1 overflow-hidden"
+              key={currentView}
+              className="flex flex-1 min-w-0"
               initial={VIEW_FROM}
               animate={VIEW_TO}
               transition={VIEW_ENTER}
             >
-              <AnimatePresence initial={false}>
-                {showBrainDump && (
-                  <motion.div
-                    key="braindump"
-                    initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: SIDE_PANEL_W, opacity: 1 }}
-                    exit={{ width: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: 'easeInOut' }}
-                    className="overflow-hidden flex-shrink-0 h-full"
-                  >
-                    <BrainDump />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              {/* Week and month swap in place; the side panels stay put. */}
-              <motion.div
-                key={currentView}
-                className="flex flex-1 min-w-0"
-                initial={VIEW_FROM}
-                animate={VIEW_TO}
-                transition={VIEW_ENTER}
-              >
-                {currentView === 'month' ? <MonthView /> : <WeeklyTimeline />}
-              </motion.div>
-              <AnimatePresence initial={false}>
-                {showTimebox && (
-                  <motion.div
-                    key="timebox"
-                    initial={{ width: 0, opacity: 0 }}
-                    animate={{ width: TIMEBOX_W, opacity: 1 }}
-                    exit={{ width: 0, opacity: 0 }}
-                    transition={{ duration: 0.2, ease: 'easeInOut' }}
-                    className="overflow-hidden flex-shrink-0 h-full"
-                  >
-                    <Timebox />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {currentView === 'month' ? <MonthView /> : <WeeklyTimeline />}
             </motion.div>
-          ) : (
-            <motion.div
-              key="today"
-              className="flex flex-1 overflow-hidden"
-              initial={VIEW_FROM}
-              animate={VIEW_TO}
-              transition={VIEW_ENTER}
-            >
-              <TodayFocus />
-            </motion.div>
-          )}
+            <AnimatePresence initial={false}>
+              {showTimebox && (
+                <motion.div
+                  key="timebox"
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: TIMEBOX_W, opacity: 1 }}
+                  exit={{ width: 0, opacity: 0 }}
+                  transition={{ duration: 0.2, ease: 'easeInOut' }}
+                  className="overflow-hidden flex-shrink-0 h-full"
+                >
+                  <Timebox />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="today"
+            className="flex flex-1 overflow-hidden"
+            initial={VIEW_FROM}
+            animate={VIEW_TO}
+            transition={VIEW_ENTER}
+          >
+            <TodayFocus />
+          </motion.div>
+        )}
       </div>
 
       <TaskDetailPanel />
@@ -124,11 +126,7 @@ export function AppShell() {
       <Toaster />
       <AnimatePresence>
         {paletteOpen && (
-          <CommandPalette
-            key="palette"
-            onClose={() => setPaletteOpen(false)}
-            onOpenStats={() => setStatsOpen(true)}
-          />
+          <CommandPalette key="palette" onClose={() => setPaletteOpen(false)} onOpenStats={() => setStatsOpen(true)} />
         )}
         {statsOpen && <StatsDialog key="stats" onClose={() => setStatsOpen(false)} />}
       </AnimatePresence>

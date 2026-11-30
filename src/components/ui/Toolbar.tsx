@@ -6,8 +6,14 @@ import { openStats } from '../../lib/appEvents';
 import { TOOLBAR_H, startWindowDrag } from '../../lib/layout';
 import { Tooltip } from './Tooltip';
 
-export function Toolbar({ children, paddingLeft = 16, paddingRight = 12 }: {
-  children: ReactNode; paddingLeft?: number; paddingRight?: number;
+export function Toolbar({
+  children,
+  paddingLeft = 16,
+  paddingRight = 12,
+}: {
+  children: ReactNode;
+  paddingLeft?: number;
+  paddingRight?: number;
 }) {
   return (
     <div
@@ -21,7 +27,16 @@ export function Toolbar({ children, paddingLeft = 16, paddingRight = 12 }: {
   );
 }
 
-export function IconButton({ onClick, title, hint, shortcut, active = false, tone, size = 28, children }: {
+export function IconButton({
+  onClick,
+  title,
+  hint,
+  shortcut,
+  active = false,
+  tone,
+  size = 28,
+  children,
+}: {
   onClick: () => void;
   /** Name shown in the tooltip and read by screen readers. */
   title?: string;
@@ -49,12 +64,24 @@ export function IconButton({ onClick, title, hint, shortcut, active = false, ton
       {children}
     </button>
   );
-  return title ? <Tooltip label={title} hint={hint} shortcut={shortcut}>{button}</Tooltip> : button;
+  return title ? (
+    <Tooltip label={title} hint={hint} shortcut={shortcut}>
+      {button}
+    </Tooltip>
+  ) : (
+    button
+  );
 }
 
 /** Small bordered button: "Today" and other secondary actions in a toolbar. */
-export function PillButton({ onClick, active = false, children }: {
-  onClick: () => void; active?: boolean; children: ReactNode;
+export function PillButton({
+  onClick,
+  active = false,
+  children,
+}: {
+  onClick: () => void;
+  active?: boolean;
+  children: ReactNode;
 }) {
   return (
     <button
@@ -79,7 +106,10 @@ export function PanelIcon({ side, open = true }: { side: 'left' | 'right'; open?
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
       <motion.rect
-        x={fillX} y="1.5" height="13" rx="0"
+        x={fillX}
+        y="1.5"
+        height="13"
+        rx="0"
         width={4}
         fill="currentColor"
         initial={false}
@@ -146,7 +176,10 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
   const toggle = useTaskStore((s) => (side === 'left' ? s.toggleBrainDump : s.toggleTimebox));
   const t = useT();
   return (
-    <IconButton onClick={toggle} active={shown} title={t(side === 'left' ? 'Toggle sidebar' : 'Toggle timebox')}
+    <IconButton
+      onClick={toggle}
+      active={shown}
+      title={t(side === 'left' ? 'Toggle sidebar' : 'Toggle timebox')}
       shortcut={side === 'left' ? 'B' : 'T'}
     >
       <PanelIcon side={side} open={shown} />
@@ -158,7 +191,9 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
 export function StatsButton() {
   const t = useT();
   return (
-    <IconButton onClick={openStats} title={t('Stats')}
+    <IconButton
+      onClick={openStats}
+      title={t('Stats')}
       hint={t('Done vs. planned, time blocked, your streak and how accurate your estimates are.')}
     >
       <svg width="15" height="15" viewBox="0 0 16 16" fill="none">

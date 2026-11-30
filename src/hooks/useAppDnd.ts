@@ -30,7 +30,7 @@ export function useAppDnd() {
 
   const sensors = useSensors(
     // Small enough to feel immediate, large enough that a click still opens the task.
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
   );
 
   function onDragStart(event: DragStartEvent) {

@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatDurationCompact, formatEstimate, formatHour, formatTimeStr, parseDuration } from './format';
+import {
+  formatDuration,
+  formatDurationCompact,
+  formatEstimate,
+  formatHour,
+  formatTimeStr,
+  parseDuration,
+} from './format';
 
 describe('formatDuration', () => {
-  it.each([[0, '0m'], [5, '5m'], [59, '59m'], [60, '1h'], [90, '1h 30m'], [125, '2h 5m'], [120, '2h']])('%i -> %s', (m, out) => {
+  it.each([
+    [0, '0m'],
+    [5, '5m'],
+    [59, '59m'],
+    [60, '1h'],
+    [90, '1h 30m'],
+    [125, '2h 5m'],
+    [120, '2h'],
+  ])('%i -> %s', (m, out) => {
     expect(formatDuration(m)).toBe(out);
   });
 });
@@ -38,7 +53,17 @@ describe('formatHour', () => {
 });
 
 describe('parseDuration', () => {
-  it.each([['90', 90], ['45m', 45], ['2h', 120], ['1h 30m', 90], ['1h30', 90], [' 2H ', 120], ['', null], ['soon', null], ['1.5h', null]])('%s -> %s', (val, out) => {
+  it.each([
+    ['90', 90],
+    ['45m', 45],
+    ['2h', 120],
+    ['1h 30m', 90],
+    ['1h30', 90],
+    [' 2H ', 120],
+    ['', null],
+    ['soon', null],
+    ['1.5h', null],
+  ])('%s -> %s', (val, out) => {
     expect(parseDuration(val)).toBe(out);
   });
 
@@ -48,13 +73,26 @@ describe('parseDuration', () => {
 });
 
 describe('formatEstimate', () => {
-  it.each([[5, '5m'], [45, '45m'], [59, '59m'], [60, '1:00'], [90, '1:30'], [125, '2:05']])('%i -> %s', (m, out) => {
+  it.each([
+    [5, '5m'],
+    [45, '45m'],
+    [59, '59m'],
+    [60, '1:00'],
+    [90, '1:30'],
+    [125, '2:05'],
+  ])('%i -> %s', (m, out) => {
     expect(formatEstimate(m)).toBe(out);
   });
 });
 
 describe('formatDurationCompact', () => {
-  it.each([[5, '5m'], [59, '59m'], [60, '1h'], [90, '1h30m'], [125, '2h5m']])('%i -> %s', (m, out) => {
+  it.each([
+    [5, '5m'],
+    [59, '59m'],
+    [60, '1h'],
+    [90, '1h30m'],
+    [125, '2h5m'],
+  ])('%i -> %s', (m, out) => {
     expect(formatDurationCompact(m)).toBe(out);
   });
 });

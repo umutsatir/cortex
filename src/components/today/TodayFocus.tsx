@@ -7,7 +7,7 @@ import { Timebox } from '../timebox/Timebox';
 
 export function TodayFocus() {
   const showBrainDump = useTaskStore((s) => s.showBrainDump);
-  const showTimebox   = useTaskStore((s) => s.showTimebox);
+  const showTimebox = useTaskStore((s) => s.showTimebox);
 
   return (
     <>

@@ -45,9 +45,10 @@ export function useBackground() {
           if (!permission) continue;
           sendNotification({
             title: b.title || translate('(No title)', language),
-            body: until === 0
-              ? translate('Starting now', language)
-              : `${translate('Starts in', language)} ${until} ${translate('min', language)}`,
+            body:
+              until === 0
+                ? translate('Starting now', language)
+                : `${translate('Starts in', language)} ${until} ${translate('min', language)}`,
           });
         }
       }
@@ -65,11 +66,21 @@ export function useBackground() {
     }
 
     void tick();
-    const id = setInterval(() => { void tick(); }, TICK_MS);
+    const id = setInterval(() => {
+      void tick();
+    }, TICK_MS);
     // React to edits and setting changes right away instead of on the next tick.
-    const unsubTasks = useTaskStore.subscribe((s, prev) => { if (s.tasks !== prev.tasks) void tick(); });
-    const unsubGeneral = useGeneralStore.subscribe(() => { void tick(); });
-    return () => { clearInterval(id); unsubTasks(); unsubGeneral(); };
+    const unsubTasks = useTaskStore.subscribe((s, prev) => {
+      if (s.tasks !== prev.tasks) void tick();
+    });
+    const unsubGeneral = useGeneralStore.subscribe(() => {
+      void tick();
+    });
+    return () => {
+      clearInterval(id);
+      unsubTasks();
+      unsubGeneral();
+    };
   }, []);
 
   // Global quick add: register the shortcut from settings (or release it when turned off).
@@ -84,9 +95,11 @@ export function useBackground() {
           useShortcutStatus.setState({ error });
           // Say which keys, why, and where to change them; the setting itself stays as chosen.
           const tr = (k: string) => translate(k, language);
-          const message = tr(error === 'taken'
-            ? 'Quick add can’t use {keys}: another app on this Mac already uses it (often Raycast, Alfred or ChatGPT).'
-            : 'Quick add can’t use {keys}: it isn’t a valid shortcut.');
+          const message = tr(
+            error === 'taken'
+              ? 'Quick add can’t use {keys}: another app on this Mac already uses it (often Raycast, Alfred or ChatGPT).'
+              : 'Quick add can’t use {keys}: it isn’t a valid shortcut.',
+          );
           toast(message.replace('{keys}', formatShortcut(quickShortcutKeys)), {
             label: tr('Change shortcut'),
             run: () => openSettings('shortcuts'),

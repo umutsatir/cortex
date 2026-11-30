@@ -14,7 +14,7 @@ export function TimeboxHeader({ date, isToday }: { date: string; isToday: boolea
       calLoading: s.loading > 0,
       calIssue: s.accounts.find((a) => a.status !== 'ok') ?? null,
       ensureEvents: s.ensureEvents,
-    }))
+    })),
   );
   const t = useT();
 
@@ -27,7 +27,9 @@ export function TimeboxHeader({ date, isToday }: { date: string; isToday: boolea
           <IconButton
             onClick={() => ensureEvents(date, { force: true })}
             title={calIssue ? calIssue.label : t('Refresh calendars')}
-            hint={calIssue ? calIssue.error ?? undefined : t('Fetch the latest events from your connected calendars.')}
+            hint={
+              calIssue ? (calIssue.error ?? undefined) : t('Fetch the latest events from your connected calendars.')
+            }
             tone={calIssue ? 'var(--warn)' : undefined}
             size={26}
           >
@@ -37,7 +39,9 @@ export function TimeboxHeader({ date, isToday }: { date: string; isToday: boolea
         <IconButton onClick={() => navigateTimeboxDate('prev')} size={26} title={t('Previous day')}>
           <Chevron dir="left" />
         </IconButton>
-        <PillButton onClick={() => navigateTimeboxDate('today')} active={isToday}>{t('Today')}</PillButton>
+        <PillButton onClick={() => navigateTimeboxDate('today')} active={isToday}>
+          {t('Today')}
+        </PillButton>
         <IconButton onClick={() => navigateTimeboxDate('next')} size={26} title={t('Next day')}>
           <Chevron dir="right" />
         </IconButton>

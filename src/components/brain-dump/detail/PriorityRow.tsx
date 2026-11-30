@@ -6,9 +6,9 @@ import type { Priority, Task } from '../../../types';
 import { DetailRow } from './DetailRow';
 
 const PRIORITY_CONFIG: Record<Priority, { labelKey: string; color: string; bg: string }> = {
-  low:    { labelKey: 'Low',    color: PRIORITY_COLOR.low,    bg: PRIORITY_WASH.low },
+  low: { labelKey: 'Low', color: PRIORITY_COLOR.low, bg: PRIORITY_WASH.low },
   medium: { labelKey: 'Medium', color: PRIORITY_COLOR.medium, bg: PRIORITY_WASH.medium },
-  high:   { labelKey: 'High',   color: 'var(--danger)',       bg: PRIORITY_WASH.high },
+  high: { labelKey: 'High', color: 'var(--danger)', bg: PRIORITY_WASH.high },
 };
 
 /** Low / Medium / High chips; pressing the active one clears it. */

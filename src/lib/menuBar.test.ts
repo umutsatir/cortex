@@ -3,14 +3,42 @@ import { menuBarTitle, todaysBlocks, type Block } from './menuBar';
 import type { CalEvent } from './calendarEvents';
 import { makeTask } from '../test/stores';
 
-const block = (start: number, end: number, title = 'Write'): Block => ({ key: `${start}`, title, start, end, kind: 'task' });
+const block = (start: number, end: number, title = 'Write'): Block => ({
+  key: `${start}`,
+  title,
+  start,
+  end,
+  kind: 'task',
+});
 
 describe('todaysBlocks', () => {
   const TODAY = '2026-11-26';
-  const event = (id: string, calendarId: string, start: string, end: string, over: Partial<CalEvent> = {}): CalEvent => ({
-    id, calendarId, title: id, start, end, allDay: false, startDate: null, endDate: null, ...over,
+  const event = (
+    id: string,
+    calendarId: string,
+    start: string,
+    end: string,
+    over: Partial<CalEvent> = {},
+  ): CalEvent => ({
+    id,
+    calendarId,
+    title: id,
+    start,
+    end,
+    allDay: false,
+    startDate: null,
+    endDate: null,
+    ...over,
   });
-  const accounts = [{ id: 'apple:a', calendars: [{ id: 'work', enabled: true }, { id: 'off', enabled: false }] }];
+  const accounts = [
+    {
+      id: 'apple:a',
+      calendars: [
+        { id: 'work', enabled: true },
+        { id: 'off', enabled: false },
+      ],
+    },
+  ];
   const months = {
     'apple:a|2026-11': {
       events: [

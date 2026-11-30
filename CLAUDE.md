@@ -24,14 +24,14 @@ A change that alters behaviour comes with a test when the logic is testable: any
 
 ## Where code goes
 
-| Folder | Holds | Must not |
-|---|---|---|
-| `src/lib/` | Pure logic, each module with a `*.test.ts`: parsing, dates (`date.ts`), times (`time.ts`), formatting (`format.ts`), planning, timebox layout, stats, colours (`colors.ts`), layout constants (`layout.ts`), platform (`platform.ts`), DB migrations, the task repo. | Import React, components or stores. Exception: `actions.ts`, the bridge from UI entry points to stores. |
-| `src/store/` | Zustand stores: state + the operations that change it. Big stores are split into slices/modules (`store/tasks/`, `store/integrations/`) behind one unchanged public hook. | Render, format for display, or touch the DOM. |
-| `src/hooks/` | Hooks that wire stores/Tauri/DOM to components (shortcuts, app events, drag & drop, background jobs, local editing state). | Hold business rules — put them in `lib/`. |
-| `src/components/<area>/` | UI, grouped by area; sub-parts in a sub-folder (`brain-dump/item/`, `settings/sections/`). Shared primitives in `components/ui/` (Toolbar, IconButton, Tooltip, `icons.tsx`). | Export non-component helpers or constants — those belong in `lib/`. |
-| `src/test/` | Test helpers: pinned clock, store reset with a fresh in-memory task repo. | Ship in the app. |
-| `src-tauri/src/` | One module per concern (`caldav`, `google`, `ical`, `secrets`, `desktop`, `quick`, `events`). Commands are thin; logic lives in plain functions with unit tests. | `unwrap()`/`expect()` outside tests and startup. |
+| Folder                   | Holds                                                                                                                                                                                                                                                                | Must not                                                                                                |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/lib/`               | Pure logic, each module with a `*.test.ts`: parsing, dates (`date.ts`), times (`time.ts`), formatting (`format.ts`), planning, timebox layout, stats, colours (`colors.ts`), layout constants (`layout.ts`), platform (`platform.ts`), DB migrations, the task repo. | Import React, components or stores. Exception: `actions.ts`, the bridge from UI entry points to stores. |
+| `src/store/`             | Zustand stores: state + the operations that change it. Big stores are split into slices/modules (`store/tasks/`, `store/integrations/`) behind one unchanged public hook.                                                                                            | Render, format for display, or touch the DOM.                                                           |
+| `src/hooks/`             | Hooks that wire stores/Tauri/DOM to components (shortcuts, app events, drag & drop, background jobs, local editing state).                                                                                                                                           | Hold business rules — put them in `lib/`.                                                               |
+| `src/components/<area>/` | UI, grouped by area; sub-parts in a sub-folder (`brain-dump/item/`, `settings/sections/`). Shared primitives in `components/ui/` (Toolbar, IconButton, Tooltip, `icons.tsx`).                                                                                        | Export non-component helpers or constants — those belong in `lib/`.                                     |
+| `src/test/`              | Test helpers: pinned clock, store reset with a fresh in-memory task repo.                                                                                                                                                                                            | Ship in the app.                                                                                        |
+| `src-tauri/src/`         | One module per concern (`caldav`, `google`, `ical`, `secrets`, `desktop`, `quick`, `events`). Commands are thin; logic lives in plain functions with unit tests.                                                                                                     | `unwrap()`/`expect()` outside tests and startup.                                                        |
 
 ## Size and shape
 
@@ -41,7 +41,7 @@ A change that alters behaviour comes with a test when the logic is testable: any
   creator, `useBackground`, `useDragDrop`, and the Rust files `ical.rs`, `google.rs`, `caldav.rs`.
 - No copy-paste: the second time a helper, icon, colour or constant appears, extract it
   (`lib/` for logic and values, `components/ui/` for UI, `components/ui/icons.tsx` for SVGs).
-- Names say what something is or does. Comments explain *why*, not what, in the existing
+- Names say what something is or does. Comments explain _why_, not what, in the existing
   short style.
 
 ## Behaviour and data
@@ -52,7 +52,7 @@ A change that alters behaviour comes with a test when the logic is testable: any
   the browser and tests). Write failures are logged and shown once as a toast; the in-memory
   change still happens.
 - **SQLite schema:** append a numbered migration to `lib/migrations.ts`; never edit or
-  reorder a shipped one. Migrations must work on a fresh install *and* on every existing
+  reorder a shipped one. Migrations must work on a fresh install _and_ on every existing
   user database (`PRAGMA user_version`).
 - **Persisted Zustand stores** have a `version`; when the saved shape changes, bump it and
   add a `migrate` with a test that old saved data loads correctly (see `store/persist.test.ts`).

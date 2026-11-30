@@ -3,9 +3,22 @@ import { dateOnDrop, inScope, suggestQuadrant } from './eisenhower';
 import type { Task } from '../types';
 
 const base: Task = {
-  id: 'x', title: 'x', is_completed: false, scheduled_date: '2026-11-26', timebox_start: null, timebox_end: null,
-  eisenhower_quadrant: null, due_date: null, estimated_minutes: null, priority: null, label: null, notes: null,
-  recurrence: null, completed_at: null, created_at: '', updated_at: '',
+  id: 'x',
+  title: 'x',
+  is_completed: false,
+  scheduled_date: '2026-11-26',
+  timebox_start: null,
+  timebox_end: null,
+  eisenhower_quadrant: null,
+  due_date: null,
+  estimated_minutes: null,
+  priority: null,
+  label: null,
+  notes: null,
+  recurrence: null,
+  completed_at: null,
+  created_at: '',
+  updated_at: '',
 };
 const q = (over: Partial<Task>) => suggestQuadrant({ ...base, ...over }, '2026-11-26');
 

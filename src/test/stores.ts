@@ -53,10 +53,22 @@ let n = 0;
 export function makeTask(over: Partial<Task> = {}): Task {
   n++;
   return {
-    id: over.id ?? `t${n}`, title: `Task ${n}`, is_completed: false, scheduled_date: null,
-    timebox_start: null, timebox_end: null, eisenhower_quadrant: null, due_date: null,
-    estimated_minutes: null, priority: null, label: null, notes: null, recurrence: null, completed_at: null,
-    created_at: `2026-11-20T08:00:${String(n % 60).padStart(2, '0')}.000Z`, updated_at: '2026-11-20T08:00:00.000Z',
+    id: over.id ?? `t${n}`,
+    title: `Task ${n}`,
+    is_completed: false,
+    scheduled_date: null,
+    timebox_start: null,
+    timebox_end: null,
+    eisenhower_quadrant: null,
+    due_date: null,
+    estimated_minutes: null,
+    priority: null,
+    label: null,
+    notes: null,
+    recurrence: null,
+    completed_at: null,
+    created_at: `2026-11-20T08:00:${String(n % 60).padStart(2, '0')}.000Z`,
+    updated_at: '2026-11-20T08:00:00.000Z',
     ...over,
   };
 }

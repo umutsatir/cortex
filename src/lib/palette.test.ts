@@ -29,7 +29,12 @@ describe('matchTasks', () => {
     const old = makeTask({ title: 'task old', scheduled_date: '2026-11-01' });
     const recent = makeTask({ title: 'task recent', scheduled_date: '2026-11-20' });
     const dump = makeTask({ title: 'task dump', scheduled_date: null });
-    expect(matchTasks([done, dump, old, recent], 'task').map((x) => x.id)).toEqual([recent.id, old.id, dump.id, done.id]);
+    expect(matchTasks([done, dump, old, recent], 'task').map((x) => x.id)).toEqual([
+      recent.id,
+      old.id,
+      dump.id,
+      done.id,
+    ]);
   });
 
   it('caps the number of results', () => {

@@ -21,7 +21,11 @@ export function computeStats(tasks: Task[], today: string) {
   }));
 
   const todays = tasks.filter((x) => x.scheduled_date === today);
-  const timeboxed = todays.reduce((m, x) => (x.timebox_start && x.timebox_end ? m + timeToMinutes(x.timebox_end) - timeToMinutes(x.timebox_start) : m), 0);
+  const timeboxed = todays.reduce(
+    (m, x) =>
+      x.timebox_start && x.timebox_end ? m + timeToMinutes(x.timebox_end) - timeToMinutes(x.timebox_start) : m,
+    0,
+  );
   const estimated = todays.reduce((m, x) => m + (x.estimated_minutes ?? 0), 0);
 
   // Consecutive days with at least one completed task, ending today (or yesterday if today is still empty).
@@ -29,7 +33,10 @@ export function computeStats(tasks: Task[], today: string) {
   let streak = 0;
   let cursor = parseISO(today);
   if (!doneDays.has(today)) cursor = addDays(cursor, -1);
-  while (doneDays.has(toYmd(cursor))) { streak++; cursor = addDays(cursor, -1); }
+  while (doneDays.has(toYmd(cursor))) {
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
 
   // Estimate accuracy: for timeboxed tasks finished on their day, time from block start to
   // completion against the estimate (or the block length).
@@ -45,7 +52,10 @@ export function computeStats(tasks: Task[], today: string) {
   ratios.sort((a, b) => a - b);
   const accuracy = ratios.length >= 3 ? ratios[Math.floor(ratios.length / 2)] : null;
 
-  const week = perDay.reduce((a, d) => ({ planned: a.planned + d.planned, done: a.done + d.done }), { planned: 0, done: 0 });
+  const week = perDay.reduce((a, d) => ({ planned: a.planned + d.planned, done: a.done + d.done }), {
+    planned: 0,
+    done: 0,
+  });
   return {
     perDay,
     today: { planned: todays.length, done: todays.filter((x) => x.is_completed).length, timeboxed, estimated },

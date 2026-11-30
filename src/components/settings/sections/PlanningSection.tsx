@@ -5,17 +5,42 @@ import { SegmentedControl } from '../controls/SegmentedControl';
 import { HourSelect } from '../controls/HourSelect';
 
 export function PlanningSection() {
-  const { workStart, workEnd, breakMinutes, setBreakMinutes, warmUp, setWarmUp, notifyEnabled, notifyLead, showMenuBar, setWorkHours, setNotifyEnabled, setNotifyLead, setShowMenuBar } = useGeneralStore();
+  const {
+    workStart,
+    workEnd,
+    breakMinutes,
+    setBreakMinutes,
+    warmUp,
+    setWarmUp,
+    notifyEnabled,
+    notifyLead,
+    showMenuBar,
+    setWorkHours,
+    setNotifyEnabled,
+    setNotifyLead,
+    setShowMenuBar,
+  } = useGeneralStore();
   const t = useT();
-  const onOff = [{ value: true, label: t('On') }, { value: false, label: t('Off') }];
+  const onOff = [
+    { value: true, label: t('On') },
+    { value: false, label: t('Off') },
+  ];
 
   return (
     <div>
       <SettingRow label={t('Work hours')} hint={t('“Plan my day” fills free time inside these hours.')}>
         <div className="flex items-center gap-1.5">
-          <HourSelect value={workStart / 60} max={22} onChange={(h) => setWorkHours(h * 60, Math.max(workEnd, (h + 1) * 60))} />
+          <HourSelect
+            value={workStart / 60}
+            max={22}
+            onChange={(h) => setWorkHours(h * 60, Math.max(workEnd, (h + 1) * 60))}
+          />
           <span className="text-[12px] text-(--text-4)">–</span>
-          <HourSelect value={Math.min(23, workEnd / 60)} min={workStart / 60 + 1} onChange={(h) => setWorkHours(workStart, h * 60)} />
+          <HourSelect
+            value={Math.min(23, workEnd / 60)}
+            min={workStart / 60 + 1}
+            onChange={(h) => setWorkHours(workStart, h * 60)}
+          />
         </div>
       </SettingRow>
 
@@ -32,7 +57,10 @@ export function PlanningSection() {
         />
       </SettingRow>
 
-      <SettingRow label={t('Start with a warm-up')} hint={t('A short task (up to 30 min) first, then the most important one.')}>
+      <SettingRow
+        label={t('Start with a warm-up')}
+        hint={t('A short task (up to 30 min) first, then the most important one.')}
+      >
         <SegmentedControl<boolean> value={warmUp} onChange={setWarmUp} options={onOff} />
       </SettingRow>
 

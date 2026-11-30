@@ -7,8 +7,12 @@ const { items, invoke } = vi.hoisted(() => {
   const items = new Map<string, string>();
   const localStorage = {
     getItem: (k: string) => items.get(k) ?? null,
-    setItem: (k: string, v: string) => { items.set(k, v); },
-    removeItem: (k: string) => { items.delete(k); },
+    setItem: (k: string, v: string) => {
+      items.set(k, v);
+    },
+    removeItem: (k: string) => {
+      items.delete(k);
+    },
   };
   // persist's default storage is `window.localStorage`; tests run in Node, without a window.
   Object.defineProperty(globalThis, 'window', { value: { localStorage }, configurable: true });
@@ -41,14 +45,32 @@ async function load(store: unknown, key: string, raw: object) {
 const saved = (key: string) => JSON.parse(items.get(key) ?? 'null');
 const data = (s: object) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== 'function'));
 
-beforeEach(() => { items.clear(); invoke.mockReset(); });
-afterEach(() => { vi.useRealTimers(); });
+beforeEach(() => {
+  items.clear();
+  invoke.mockReset();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const fullGeneral = {
-  language: 'tr', weekStartsOn: 0, defaultView: 'today', timeFormat: '12h', dateFormat: 'yyyy-MM-dd',
-  workStart: 480, workEnd: 1020, breakMinutes: 15, warmUp: false, notifyEnabled: false, notifyLead: 10,
-  showMenuBar: false, quickShortcut: false, quickShortcutKeys: 'Cmd+Shift+K', rolloverDismissed: '2026-11-25',
-  hiddenSuggestions: ['t1', 't2'], matrixScope: 'all',
+  language: 'tr',
+  weekStartsOn: 0,
+  defaultView: 'today',
+  timeFormat: '12h',
+  dateFormat: 'yyyy-MM-dd',
+  workStart: 480,
+  workEnd: 1020,
+  breakMinutes: 15,
+  warmUp: false,
+  notifyEnabled: false,
+  notifyLead: 10,
+  showMenuBar: false,
+  quickShortcut: false,
+  quickShortcutKeys: 'Cmd+Shift+K',
+  rolloverDismissed: '2026-11-25',
+  hiddenSuggestions: ['t1', 't2'],
+  matrixScope: 'all',
 };
 
 describe('cortex-general', () => {
@@ -66,7 +88,11 @@ describe('cortex-general', () => {
     const { quickShortcut: _a, quickShortcutKeys: _b, hiddenSuggestions: _c, matrixScope: _d, ...old } = fullGeneral;
     await load(useGeneralStore, 'cortex-general', { state: old, version: 0 });
     expect(data(useGeneralStore.getState())).toEqual({
-      ...old, quickShortcut: true, quickShortcutKeys: 'Alt+Space', hiddenSuggestions: [], matrixScope: 'week',
+      ...old,
+      quickShortcut: true,
+      quickShortcutKeys: 'Alt+Space',
+      hiddenSuggestions: [],
+      matrixScope: 'week',
     });
   });
 
@@ -79,7 +105,10 @@ describe('cortex-general', () => {
 });
 
 describe('cortex-labels', () => {
-  const labels = [{ id: 'l1', name: 'Deep work', color: '#10B981' }, { id: 'l2', name: 'Home', color: '#EF4444' }];
+  const labels = [
+    { id: 'l1', name: 'Deep work', color: '#10B981' },
+    { id: 'l2', name: 'Home', color: '#EF4444' },
+  ];
 
   it('loads an unversioned save unchanged and saves it back as version 1', async () => {
     await load(useLabelStore, 'cortex-labels', { state: { labels }, version: 0 });
@@ -108,7 +137,11 @@ describe('cortex-theme', () => {
 
 describe('cortex-integrations', () => {
   const account = {
-    id: 'google:me@gmail.com', provider: 'google', label: 'me@gmail.com', status: 'ok', error: null,
+    id: 'google:me@gmail.com',
+    provider: 'google',
+    label: 'me@gmail.com',
+    status: 'ok',
+    error: null,
     calendars: [{ id: 'primary', name: 'Me', color: '#3b82f6', enabled: true }],
   };
 
@@ -124,10 +157,12 @@ describe('cortex-integrations', () => {
     expect(useIntegrationStore.getState().months).toEqual(months);
 
     useIntegrationStore.getState().clearConnectError(); // any change saves
-    expect(items.get('cortex-integrations')).toBe(JSON.stringify({
-      state: { accounts: [account], months: { 'google:me@gmail.com|2026-11': { at: 2, events: [] } } },
-      version: 2,
-    }));
+    expect(items.get('cortex-integrations')).toBe(
+      JSON.stringify({
+        state: { accounts: [account], months: { 'google:me@gmail.com|2026-11': { at: 2, events: [] } } },
+        version: 2,
+      }),
+    );
     expect(invoke).not.toHaveBeenCalled();
   });
 
@@ -135,15 +170,24 @@ describe('cortex-integrations', () => {
     invoke.mockResolvedValue('apple:me@icloud.com');
     await load(useIntegrationStore, 'cortex-integrations', {
       state: {
-        connected: true, email: 'Me@iCloud.com', password: 'secret',
-        calendars: [{ id: 'c1', name: 'Home', href: '/home/', color: '#ff0000' }], disabledIds: [],
+        connected: true,
+        email: 'Me@iCloud.com',
+        password: 'secret',
+        calendars: [{ id: 'c1', name: 'Home', href: '/home/', color: '#ff0000' }],
+        disabledIds: [],
       },
       version: 1,
     });
-    expect(useIntegrationStore.getState().accounts).toEqual([{
-      id: 'apple:me@icloud.com', provider: 'apple', label: 'Me@iCloud.com', status: 'ok', error: null,
-      calendars: [{ id: '/home/', name: 'Home', color: '#ff0000', enabled: true }],
-    }]);
+    expect(useIntegrationStore.getState().accounts).toEqual([
+      {
+        id: 'apple:me@icloud.com',
+        provider: 'apple',
+        label: 'Me@iCloud.com',
+        status: 'ok',
+        error: null,
+        calendars: [{ id: '/home/', name: 'Home', color: '#ff0000', enabled: true }],
+      },
+    ]);
     expect(invoke).toHaveBeenCalledWith('caldav_migrate_secret', { email: 'Me@iCloud.com', password: 'secret' });
     expect(items.get('cortex-integrations')).not.toContain('secret');
   });

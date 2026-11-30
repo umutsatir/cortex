@@ -11,15 +11,18 @@ import { TimeboxHeader } from './TimeboxHeader';
 /** The right-hand panel: one day's time blocks and calendar events. */
 export function Timebox() {
   const timeboxDate = useTaskStore((s) => s.timeboxDate);
-  const tasks = useTaskStore(useShallow((s) =>
-    s.tasks.filter((t) => t.timebox_start && t.scheduled_date === timeboxDate)
-  ));
+  const tasks = useTaskStore(
+    useShallow((s) => s.tasks.filter((t) => t.timebox_start && t.scheduled_date === timeboxDate)),
+  );
   const dayEvents = useDayEvents(timeboxDate);
   const day = parseISO(timeboxDate);
   const isCurToday = isToday(day);
 
   return (
-    <div style={{ width: TIMEBOX_W }} className="flex-shrink-0 flex flex-col h-full border-l border-[var(--border)] bg-[var(--surface)]">
+    <div
+      style={{ width: TIMEBOX_W }}
+      className="flex-shrink-0 flex flex-col h-full border-l border-[var(--border)] bg-[var(--surface)]"
+    >
       <TimeboxHeader date={timeboxDate} isToday={isCurToday} />
       <TimeboxDateRow
         date={timeboxDate}

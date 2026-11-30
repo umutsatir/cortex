@@ -21,10 +21,7 @@ export function TaskTitleRow({ task, active, onRemove }: Props) {
         style={{ color: task.is_completed ? 'var(--ink-secondary)' : 'var(--ink)' }}
         onClick={() => selectTask(task.id)}
       >
-        <span
-          className="cx-strike box-decoration-clone"
-          data-done={task.is_completed}
-        >
+        <span className="cx-strike box-decoration-clone" data-done={task.is_completed}>
           {task.title}
         </span>
       </span>

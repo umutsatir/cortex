@@ -11,8 +11,7 @@ export const cancelGoogleConnect = () => invoke('google_cancel_connect');
 /** Revokes the token and removes it from the secret store. */
 export const disconnectGoogle = (accountId: string) => invoke('google_disconnect', { accountId });
 
-export const listGoogleCalendars = (accountId: string) =>
-  invoke<RawCalendar[]>('google_list_calendars', { accountId });
+export const listGoogleCalendars = (accountId: string) => invoke<RawCalendar[]>('google_list_calendars', { accountId });
 
 export const getGoogleEvents = (accountId: string, calendarIds: string[], range: TimeRange) =>
   invoke<EventsResult>('google_get_events', { accountId, calendarIds, ...range });

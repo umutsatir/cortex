@@ -3,10 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { eventsForDay, monthBounds, shiftMonth, sliceForDay, type CalEvent } from './calendarEvents';
 
 const timed = (id: string, start: string, end: string): CalEvent => ({
-  id, calendarId: 'c', title: id, start, end, allDay: false, startDate: null, endDate: null,
+  id,
+  calendarId: 'c',
+  title: id,
+  start,
+  end,
+  allDay: false,
+  startDate: null,
+  endDate: null,
 });
 const allDay = (id: string, startDate: string, endDate: string): CalEvent => ({
-  id, calendarId: 'c', title: id, start: '', end: '', allDay: true, startDate, endDate,
+  id,
+  calendarId: 'c',
+  title: id,
+  start: '',
+  end: '',
+  allDay: true,
+  startDate,
+  endDate,
 });
 
 describe('sliceForDay', () => {
@@ -27,7 +41,9 @@ describe('sliceForDay', () => {
   });
 
   it('keeps floating times as local wall-clock time', () => {
-    expect(sliceForDay(timed('f', '2026-03-10T09:00:00', '2026-03-10T09:30:00'), 'a', '2026-03-10')?.startMin).toBe(9 * 60);
+    expect(sliceForDay(timed('f', '2026-03-10T09:00:00', '2026-03-10T09:30:00'), 'a', '2026-03-10')?.startMin).toBe(
+      9 * 60,
+    );
   });
 
   it('treats all-day end dates as exclusive', () => {
@@ -49,14 +65,23 @@ describe('eventsForDay', () => {
   it('merges accounts, dedupes and sorts', () => {
     const a = timed('x', '2026-01-10T10:00:00Z', '2026-01-10T11:00:00Z');
     const b = timed('y', '2026-01-10T08:00:00Z', '2026-01-10T09:00:00Z');
-    const out = eventsForDay([{ accountId: 'g', events: [a, a] }, { accountId: 'p', events: [b] }], '2026-01-10');
+    const out = eventsForDay(
+      [
+        { accountId: 'g', events: [a, a] },
+        { accountId: 'p', events: [b] },
+      ],
+      '2026-01-10',
+    );
     expect(out.map((e) => e.title)).toEqual(['y', 'x']);
   });
 });
 
 describe('month helpers', () => {
   it('uses local month boundaries', () => {
-    expect(monthBounds('2026-01')).toEqual({ timeMin: '2025-12-31T23:00:00.000Z', timeMax: '2026-01-31T23:00:00.000Z' });
+    expect(monthBounds('2026-01')).toEqual({
+      timeMin: '2025-12-31T23:00:00.000Z',
+      timeMax: '2026-01-31T23:00:00.000Z',
+    });
   });
   it('shifts across years', () => {
     expect(shiftMonth('2026-01', -1)).toBe('2025-12');

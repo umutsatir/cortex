@@ -1,7 +1,12 @@
 import { create } from 'zustand';
 import type { AppView } from '../types';
 
-export interface Rect { left: number; top: number; width: number; height: number }
+export interface Rect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 /** The in-app quick-add overlay (N): the panel's input grows into a centered box. */
 interface QuickStore {
@@ -25,7 +30,9 @@ export const useQuickStore = create<QuickStore>((set, get) => ({
   open: false,
   scheduledDate: null,
   from: null,
-  show: (scheduledDate) => { if (!get().open) set({ open: true, scheduledDate, from: sourceRect() }); },
+  show: (scheduledDate) => {
+    if (!get().open) set({ open: true, scheduledDate, from: sourceRect() });
+  },
   hide: () => set({ open: false }),
 }));
 

@@ -16,12 +16,16 @@ export function createMemoryTaskRepo(initial: Task[] = []): TaskRepo {
   const rows = new Map(initial.map((t) => [t.id, t]));
   return {
     getAll: async () => [...rows.values()].sort((a, b) => a.created_at.localeCompare(b.created_at)),
-    create: async (task) => { rows.set(task.id, task); },
+    create: async (task) => {
+      rows.set(task.id, task);
+    },
     update: async (id, updates) => {
       const row = rows.get(id);
       if (row) rows.set(id, { ...row, ...updates, updated_at: new Date().toISOString() });
     },
-    delete: async (id) => { rows.delete(id); },
+    delete: async (id) => {
+      rows.delete(id);
+    },
     replace: async (task) => {
       const row = rows.get(task.id);
       if (row) rows.set(task.id, { ...task, created_at: row.created_at });

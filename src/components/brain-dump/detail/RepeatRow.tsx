@@ -9,21 +9,20 @@ export function RepeatRow({ task }: { task: Task }) {
   const t = useT();
   const updateTask = useTaskStore((s) => s.updateTask);
   return (
-    <DetailRow
-      icon={<RepeatIcon size={13} strokeWidth={0.9} />}
-      label={t('Repeat')}
-    >
+    <DetailRow icon={<RepeatIcon size={13} strokeWidth={0.9} />} label={t('Repeat')}>
       <div className="flex gap-1.5 flex-wrap">
         {([null, 'daily', 'weekdays', 'weekly'] as (Recurrence | null)[]).map((r) => {
           const active = task.recurrence === r;
           return (
             <button
               key={r ?? 'none'}
-              onClick={() => updateTask(task.id, {
-                recurrence: r,
-                // A repeating task needs a day to start from.
-                ...(r && !task.scheduled_date ? { scheduled_date: todayYmd() } : {}),
-              })}
+              onClick={() =>
+                updateTask(task.id, {
+                  recurrence: r,
+                  // A repeating task needs a day to start from.
+                  ...(r && !task.scheduled_date ? { scheduled_date: todayYmd() } : {}),
+                })
+              }
               className="cx-press px-2 py-0.5 rounded-full text-[11px] font-medium"
               style={{
                 background: active ? 'var(--accent-soft)' : 'var(--surface-2)',

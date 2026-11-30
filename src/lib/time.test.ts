@@ -21,7 +21,10 @@ describe('layoutColumns', () => {
 
   it('keeps non-overlapping spans full width', () => {
     const out = layoutColumns([span('a', 60, 120), span('b', 120, 180)]);
-    expect(out.map((p) => [p.item, p.col, p.totalCols])).toEqual([['a', 0, 1], ['b', 0, 1]]);
+    expect(out.map((p) => [p.item, p.col, p.totalCols])).toEqual([
+      ['a', 0, 1],
+      ['b', 0, 1],
+    ]);
   });
 
   it('puts overlapping spans side by side', () => {

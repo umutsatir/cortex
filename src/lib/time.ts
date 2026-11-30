@@ -37,7 +37,7 @@ export function timeToOffset(time: string): number {
 export interface Span<T> {
   item: T;
   start: number; // minutes
-  end: number;   // minutes
+  end: number; // minutes
 }
 
 export interface Placed<T> extends Span<T> {

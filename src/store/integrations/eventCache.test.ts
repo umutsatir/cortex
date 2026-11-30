@@ -17,8 +17,10 @@ describe('event cache', () => {
 
   it('drops every month of one account, and only that account', () => {
     const months = {
-      'apple:a|2026-10': entry(), 'apple:a|2026-11': entry(),
-      'apple:ab|2026-11': entry(), 'google:a|2026-11': entry(),
+      'apple:a|2026-10': entry(),
+      'apple:a|2026-11': entry(),
+      'apple:ab|2026-11': entry(),
+      'google:a|2026-11': entry(),
     };
     expect(Object.keys(withoutAccount(months, 'apple:a'))).toEqual(['apple:ab|2026-11', 'google:a|2026-11']);
   });

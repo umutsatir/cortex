@@ -23,10 +23,20 @@ export function CommandPalette({ onClose, onOpenStats }: { onClose: () => void; 
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setIndex((i) => Math.min(items.length - 1, i + 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setIndex((i) => Math.max(0, i - 1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); items[index]?.run(); }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setIndex((i) => Math.min(items.length - 1, i + 1));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setIndex((i) => Math.max(0, i - 1));
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      items[index]?.run();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onClose();
+    }
   }
 
   return createPortal(
@@ -41,7 +51,13 @@ export function CommandPalette({ onClose, onOpenStats }: { onClose: () => void; 
     >
       <motion.div
         className="w-[560px] self-start flex flex-col overflow-hidden"
-        style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-pop)', maxHeight: '60vh' }}
+        style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius-xl)',
+          boxShadow: 'var(--shadow-pop)',
+          maxHeight: '60vh',
+        }}
         initial={{ opacity: 0, scale: 0.97, y: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: -8 }}
@@ -50,7 +66,10 @@ export function CommandPalette({ onClose, onOpenStats }: { onClose: () => void; 
         role="dialog"
         aria-label={t('Command palette')}
       >
-        <div className="flex items-center gap-2.5 px-4 h-12 flex-shrink-0" style={{ borderBottom: '1px solid var(--border)' }}>
+        <div
+          className="flex items-center gap-2.5 px-4 h-12 flex-shrink-0"
+          style={{ borderBottom: '1px solid var(--border)' }}
+        >
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" className="text-(--ink-secondary)">
             <circle cx="7" cy="7" r="4.75" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -124,13 +143,14 @@ function PaletteRow({ item, index, header, active, onHover }: RowProps) {
         {item.group === 'Tasks' && (
           <span
             className="relative z-10 w-3.5 h-3.5 rounded-full flex-shrink-0"
-            style={{ border: `1.5px solid ${item.done ? 'var(--accent)' : 'var(--border-strong)'}`, background: item.done ? 'var(--accent)' : undefined }}
+            style={{
+              border: `1.5px solid ${item.done ? 'var(--accent)' : 'var(--border-strong)'}`,
+              background: item.done ? 'var(--accent)' : undefined,
+            }}
           />
         )}
         <span className={`relative z-10 flex-1 truncate ${item.done ? 'line-through' : ''}`}>{item.title}</span>
-        {item.hint && (
-          <span className="relative z-10 text-[11px] font-medium text-(--ink-secondary)">{item.hint}</span>
-        )}
+        {item.hint && <span className="relative z-10 text-[11px] font-medium text-(--ink-secondary)">{item.hint}</span>}
       </div>
     </div>
   );

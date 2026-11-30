@@ -31,7 +31,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
     useShallow((s) => ({
       toggleComplete: s.toggleComplete,
       updateTask: s.updateTask,
-    }))
+    })),
   );
   const labels = useLabelStore((s) => s.labels);
   const label = labels.find((l) => l.id === task.label) ?? null;
@@ -57,8 +57,14 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
         ref={setNodeRef}
         layout="position"
         style={{
-          background: isDragging ? 'var(--accent-soft)' : task.is_completed && !active ? 'var(--surface-sunken)' : 'var(--surface)',
-          border: isDragging ? '1.5px dashed var(--accent)' : `1px solid ${active ? 'var(--border-strong)' : 'var(--border)'}`,
+          background: isDragging
+            ? 'var(--accent-soft)'
+            : task.is_completed && !active
+              ? 'var(--surface-sunken)'
+              : 'var(--surface)',
+          border: isDragging
+            ? '1.5px dashed var(--accent)'
+            : `1px solid ${active ? 'var(--border-strong)' : 'var(--border)'}`,
           borderRadius: 'var(--radius-md)',
           boxShadow: isDragging ? 'none' : active ? 'var(--shadow-hover)' : 'var(--shadow-card)',
         }}
@@ -68,7 +74,9 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
         transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.7 }}
         className={`group relative flex items-start gap-2.5 px-3 py-2.5 cursor-grab active:cursor-grabbing select-none touch-none ${isDragging ? '' : 'cx-lift'}`}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => { if (!labelAnchor && !priorityAnchor) setHovered(false); }}
+        onMouseLeave={() => {
+          if (!labelAnchor && !priorityAnchor) setHovered(false);
+        }}
         {...attributes}
         {...listeners}
       >
@@ -107,7 +115,10 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
           anchorEl={labelAnchor}
           selectedId={task.label}
           onSelect={(id) => updateTask(task.id, { label: id })}
-          onClose={() => { setLabelAnchor(null); setHovered(false); }}
+          onClose={() => {
+            setLabelAnchor(null);
+            setHovered(false);
+          }}
         />
       )}
       {priorityAnchor && (
@@ -115,7 +126,10 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
           anchorEl={priorityAnchor}
           selected={task.priority}
           onSelect={(p) => updateTask(task.id, { priority: p })}
-          onClose={() => { setPriorityAnchor(null); setHovered(false); }}
+          onClose={() => {
+            setPriorityAnchor(null);
+            setHovered(false);
+          }}
         />
       )}
     </>

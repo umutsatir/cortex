@@ -6,10 +6,10 @@ import { PRIORITY_COLOR } from '../../lib/colors';
 import type { Priority } from '../../types';
 
 const OPTIONS: { value: Priority | null; label: string; color: string }[] = [
-  { value: null,     label: 'No priority', color: 'var(--text-4)' },
-  { value: 'high',   label: 'High',        color: 'var(--danger)' },
-  { value: 'medium', label: 'Medium',      color: PRIORITY_COLOR.medium },
-  { value: 'low',    label: 'Low',         color: PRIORITY_COLOR.low },
+  { value: null, label: 'No priority', color: 'var(--text-4)' },
+  { value: 'high', label: 'High', color: 'var(--danger)' },
+  { value: 'medium', label: 'Medium', color: PRIORITY_COLOR.medium },
+  { value: 'low', label: 'Low', color: PRIORITY_COLOR.low },
 ];
 
 interface Props {
@@ -34,7 +34,8 @@ export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props)
     <div
       ref={ref}
       className="cx-pop-in fixed rounded-xl py-1 overflow-hidden w-[152px] z-[9999]"
-      style={{ boxShadow: 'var(--shadow-pop)',
+      style={{
+        boxShadow: 'var(--shadow-pop)',
         top: pos.top,
         left: pos.left,
         background: 'var(--surface)',
@@ -46,9 +47,16 @@ export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props)
         <button
           key={String(opt.value)}
           className="w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors"
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-2)'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-          onClick={() => { onSelect(opt.value); onClose(); }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.background = 'var(--surface-2)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.background = 'transparent';
+          }}
+          onClick={() => {
+            onSelect(opt.value);
+            onClose();
+          }}
         >
           <svg width="11" height="13" viewBox="0 0 11 13" fill="none">
             <path
@@ -62,12 +70,18 @@ export function PriorityPicker({ anchorEl, selected, onSelect, onClose }: Props)
           <span className="text-[13px] text-(--text-2)">{t(opt.label)}</span>
           {selected === opt.value && (
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" className="ml-auto">
-              <path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M1.5 5l2.5 2.5 4.5-4.5"
+                stroke="var(--accent)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           )}
         </button>
       ))}
     </div>,
-    document.body
+    document.body,
   );
 }

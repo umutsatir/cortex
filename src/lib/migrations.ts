@@ -44,9 +44,9 @@ export const MIGRATIONS: Migration[] = [
         const defs = TASK_COLUMNS.map(([name, def]) => `${name} ${def}`).join(', ');
         return [`CREATE TABLE IF NOT EXISTS tasks (${defs})`];
       }
-      return TASK_COLUMNS
-        .filter(([name]) => !columns.has(name) && !ORIGINAL_COLUMNS.has(name))
-        .map(([name, def]) => `ALTER TABLE tasks ADD COLUMN ${name} ${def}`);
+      return TASK_COLUMNS.filter(([name]) => !columns.has(name) && !ORIGINAL_COLUMNS.has(name)).map(
+        ([name, def]) => `ALTER TABLE tasks ADD COLUMN ${name} ${def}`,
+      );
     },
   },
 ];

@@ -18,7 +18,9 @@ export function HourSelect({ value, onChange, min = 0, max = 23 }: Props) {
       style={{ background: 'var(--surface-3)', border: '1px solid var(--border)' }}
     >
       {HOUR_OPTIONS.filter((h) => h >= min && h <= max).map((h) => (
-        <option key={h} value={h}>{hourToTime(h)}</option>
+        <option key={h} value={h}>
+          {hourToTime(h)}
+        </option>
       ))}
     </select>
   );

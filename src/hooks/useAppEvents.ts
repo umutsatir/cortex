@@ -19,13 +19,21 @@ export function useAppEvents(showStats: () => void) {
     if (!isTauri) return;
     let unlisten: (() => void) | undefined;
     let cancelled = false;
-    import('@tauri-apps/api/event').then(({ listen }) =>
-      listen<QuickAddPayload>('quick-add-text', async ({ payload }) => {
-        const task = await addTaskFromText(payload.text);
-        if (task) toast(`${translate('Added', useGeneralStore.getState().language)}: ${task.title}`);
-      }),
-    ).then((fn) => { if (cancelled) fn(); else unlisten = fn; });
-    return () => { cancelled = true; unlisten?.(); };
+    import('@tauri-apps/api/event')
+      .then(({ listen }) =>
+        listen<QuickAddPayload>('quick-add-text', async ({ payload }) => {
+          const task = await addTaskFromText(payload.text);
+          if (task) toast(`${translate('Added', useGeneralStore.getState().language)}: ${task.title}`);
+        }),
+      )
+      .then((fn) => {
+        if (cancelled) fn();
+        else unlisten = fn;
+      });
+    return () => {
+      cancelled = true;
+      unlisten?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -39,7 +47,9 @@ export function useAppEvents(showStats: () => void) {
       // Picks up calendar changes made elsewhere; a no-op while the cache is fresh.
       useIntegrationStore.getState().ensureEvents(useTaskStore.getState().timeboxDate);
     };
-    const onVisible = () => { if (document.visibilityState === 'visible') refresh(); };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', onVisible);
     return () => {

@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  addTaskFromText, clearMatrix, clearTimebox, deleteWithUndo, moveOverdueToToday, overdueTasks, planMyDay, undoLast,
+  addTaskFromText,
+  clearMatrix,
+  clearTimebox,
+  deleteWithUndo,
+  moveOverdueToToday,
+  overdueTasks,
+  planMyDay,
+  undoLast,
 } from './actions';
 import { useTaskStore } from '../store/taskStore';
 import { useGeneralStore } from '../store/generalStore';
@@ -17,7 +24,9 @@ beforeEach(() => {
   resetStores();
   useIntegrationStore.setState({ accounts: [], months: {} });
 });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('addTaskFromText', () => {
   it('returns null and adds nothing for empty or blank text', async () => {
@@ -43,8 +52,13 @@ describe('addTaskFromText', () => {
     const labels = useLabelStore.getState().labels;
     expect(labels).toEqual([{ id: expect.any(String), name: 'work', color: '#10B981' }]);
     expect(t).toMatchObject({
-      title: 'Call Ali', scheduled_date: TOMORROW, timebox_start: '14:00', timebox_end: '14:45',
-      estimated_minutes: 45, priority: 'high', label: labels[0].id,
+      title: 'Call Ali',
+      scheduled_date: TOMORROW,
+      timebox_start: '14:00',
+      timebox_end: '14:45',
+      estimated_minutes: 45,
+      priority: 'high',
+      label: labels[0].id,
     });
   });
 
@@ -63,7 +77,12 @@ describe('addTaskFromText', () => {
 
   it('a time without a date lands on today with a 30 minute block', async () => {
     const t = await addTaskFromText('Standup 9:30');
-    expect(t).toMatchObject({ scheduled_date: TODAY, timebox_start: '09:30', timebox_end: '10:00', estimated_minutes: null });
+    expect(t).toMatchObject({
+      scheduled_date: TODAY,
+      timebox_start: '09:30',
+      timebox_end: '10:00',
+      estimated_minutes: null,
+    });
   });
 
   it('a repeating task without a date starts today', async () => {
@@ -234,7 +253,10 @@ describe('clearMatrix', () => {
   it('keeps only the last 500 hidden ids', async () => {
     const many = Array.from({ length: 499 }, (_, i) => `h${i}`);
     useGeneralStore.setState({ matrixScope: 'today', hiddenSuggestions: many });
-    seed(makeTask({ id: 'a', scheduled_date: TODAY, eisenhower_quadrant: 'do_first' }), makeTask({ id: 'b', scheduled_date: TODAY }));
+    seed(
+      makeTask({ id: 'a', scheduled_date: TODAY, eisenhower_quadrant: 'do_first' }),
+      makeTask({ id: 'b', scheduled_date: TODAY }),
+    );
     await clearMatrix();
     const hidden = useGeneralStore.getState().hiddenSuggestions;
     expect(hidden).toHaveLength(500);
@@ -318,4 +340,6 @@ describe('planMyDay (no calendar accounts)', () => {
 });
 
 // Sanity: the pinned clock really is the one the actions read.
-it('pinned clock', () => { expect(new Date().toISOString()).toBe(NOW.toISOString()); });
+it('pinned clock', () => {
+  expect(new Date().toISOString()).toBe(NOW.toISOString());
+});

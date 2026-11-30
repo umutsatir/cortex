@@ -9,8 +9,7 @@ export const CACHE_TTL_MS = 10 * 60 * 1000;
 
 export const monthKey = (accountId: string, yearMonth: string) => `${accountId}|${yearMonth}`;
 
-export const isFresh = (entry: MonthEntry | undefined, now: number) =>
-  !!entry && now - entry.at < CACHE_TTL_MS;
+export const isFresh = (entry: MonthEntry | undefined, now: number) => !!entry && now - entry.at < CACHE_TTL_MS;
 
 /** The cache without any month of `accountId`. */
 export const withoutAccount = (months: MonthCache, accountId: string): MonthCache =>

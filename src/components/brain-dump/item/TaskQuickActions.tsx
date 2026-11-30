@@ -19,7 +19,11 @@ export function TaskQuickActions({ label, priority, active, onOpenLabel, onOpenP
   return (
     <div
       className="[grid-area:1/1] flex items-center gap-1 pt-1 transition-[opacity,translate] duration-200"
-      style={{ opacity: active ? 1 : 0, translate: active ? '0 0' : '0 -3px', pointerEvents: active ? undefined : 'none' }}
+      style={{
+        opacity: active ? 1 : 0,
+        translate: active ? '0 0' : '0 -3px',
+        pointerEvents: active ? undefined : 'none',
+      }}
       aria-hidden={!active}
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -27,7 +31,10 @@ export function TaskQuickActions({ label, priority, active, onOpenLabel, onOpenP
         tabIndex={active ? 0 : -1}
         className="cx-press flex items-center gap-1.5 text-[11px] rounded-md px-1.5 py-0.5 -ml-1.5 hover:bg-[var(--surface-hover)]"
         style={{ color: label ? label.color : 'var(--ink-secondary)' }}
-        onClick={(e) => { e.stopPropagation(); onOpenLabel(e.currentTarget); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenLabel(e.currentTarget);
+        }}
       >
         <span
           className="w-2 h-2 rounded-full inline-block border"
@@ -43,7 +50,10 @@ export function TaskQuickActions({ label, priority, active, onOpenLabel, onOpenP
         tabIndex={active ? 0 : -1}
         className="cx-press flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-[var(--surface-hover)]"
         title={t('Priority')}
-        onClick={(e) => { e.stopPropagation(); onOpenPriority(e.currentTarget); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpenPriority(e.currentTarget);
+        }}
       >
         <PriorityFlag priority={priority} strokeWidth="1.2" />
       </button>

@@ -23,7 +23,7 @@ export function TaskDetailPanel() {
       tasks: s.tasks,
       updateTask: s.updateTask,
       selectTask: s.selectTask,
-    }))
+    })),
   );
   const t = useT();
   const liveTask = tasks.find((t) => t.id === selectedTaskId) ?? null;
@@ -59,17 +59,16 @@ export function TaskDetailPanel() {
         <motion.div
           key="panel"
           className="fixed right-0 top-0 h-full z-50 w-[360px] flex flex-col"
-          style={{ boxShadow: 'var(--shadow-pop)', background: 'var(--surface)', borderLeft: '1px solid var(--border)' }}
+          style={{
+            boxShadow: 'var(--shadow-pop)',
+            background: 'var(--surface)',
+            borderLeft: '1px solid var(--border)',
+          }}
           initial={{ x: 380, opacity: 0.6 }}
           animate={{ x: 0, opacity: 1, transition: { type: 'spring', stiffness: 420, damping: 40 } }}
           exit={{ x: 380, opacity: 0.6, transition: { duration: 0.22, ease: [0.4, 0, 0.6, 1] } }}
         >
-          <DetailHeader
-            task={task}
-            title={draft.title}
-            onTitleChange={draft.setTitle}
-            onTitleSave={draft.saveTitle}
-          />
+          <DetailHeader task={task} title={draft.title} onTitleChange={draft.setTitle} onTitleSave={draft.saveTitle} />
 
           {/* Fields */}
           <div className="flex-1 overflow-y-auto px-5 py-1">
@@ -90,8 +89,12 @@ export function TaskDetailPanel() {
             <button
               className="text-[11px] transition-colors"
               style={{ color: 'var(--text-4)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-3)'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-4)'; }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLElement).style.color = 'var(--text-3)';
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.color = 'var(--text-4)';
+              }}
               onClick={() => selectTask(null)}
             >
               {t('Close · Esc')}

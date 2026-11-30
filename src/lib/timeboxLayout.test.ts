@@ -4,14 +4,35 @@ import type { DayEvent } from './calendarEvents';
 import type { Task } from '../types';
 
 const task = (over: Partial<Task>): Task => ({
-  id: 't', title: 'x', is_completed: false, scheduled_date: '2026-11-30',
-  timebox_start: null, timebox_end: null, eisenhower_quadrant: null, due_date: null,
-  estimated_minutes: null, priority: null, label: null, notes: null, recurrence: null, completed_at: null,
-  created_at: '', updated_at: '', ...over,
+  id: 't',
+  title: 'x',
+  is_completed: false,
+  scheduled_date: '2026-11-30',
+  timebox_start: null,
+  timebox_end: null,
+  eisenhower_quadrant: null,
+  due_date: null,
+  estimated_minutes: null,
+  priority: null,
+  label: null,
+  notes: null,
+  recurrence: null,
+  completed_at: null,
+  created_at: '',
+  updated_at: '',
+  ...over,
 });
 const event = (over: Partial<DayEvent>): DayEvent => ({
-  key: 'e', accountId: 'a', calendarId: 'c', title: 'Meeting', allDay: false,
-  startMin: 600, endMin: 660, continuesBefore: false, continuesAfter: false, ...over,
+  key: 'e',
+  accountId: 'a',
+  calendarId: 'c',
+  title: 'Meeting',
+  allDay: false,
+  startMin: 600,
+  endMin: 660,
+  continuesBefore: false,
+  continuesAfter: false,
+  ...over,
 });
 
 describe('layoutTimebox', () => {
@@ -27,11 +48,14 @@ describe('layoutTimebox', () => {
   });
 
   it('skips all-day events and those over before the grid, clips early starts', () => {
-    const out = layoutTimebox([], [
-      event({ key: 'allday', allDay: true, startMin: 0, endMin: 1440 }),
-      event({ key: 'early', startMin: 240, endMin: 300 }),
-      event({ key: 'overnight', startMin: 0, endMin: 420 }),
-    ]);
+    const out = layoutTimebox(
+      [],
+      [
+        event({ key: 'allday', allDay: true, startMin: 0, endMin: 1440 }),
+        event({ key: 'early', startMin: 240, endMin: 300 }),
+        event({ key: 'overnight', startMin: 0, endMin: 420 }),
+      ],
+    );
     expect(out.map((p) => [p.item.kind === 'event' && p.item.event.key, p.start, p.end])).toEqual([
       ['overnight', 360, 420],
     ]);

@@ -15,7 +15,9 @@ function createOpener(setShown: (update: (shown: HTMLElement | null) => HTMLElem
   let timer: number | undefined;
   let anchor: HTMLElement | null = null;
   return {
-    attach: (el: HTMLElement | null) => { anchor = el; },
+    attach: (el: HTMLElement | null) => {
+      anchor = el;
+    },
     show: () => {
       window.clearTimeout(timer);
       if (document.body.classList.contains('cx-dragging')) return;
@@ -64,15 +66,27 @@ export function Tooltip({ label, hint, shortcut, children }: Props) {
   const p = children.props;
   const trigger = cloneElement(children, {
     ref: attach,
-    onPointerEnter: (e: React.PointerEvent) => { p.onPointerEnter?.(e); show(); },
-    onPointerLeave: (e: React.PointerEvent) => { p.onPointerLeave?.(e); hide(); },
-    onPointerDown: (e: React.PointerEvent) => { p.onPointerDown?.(e); hide(); },
+    onPointerEnter: (e: React.PointerEvent) => {
+      p.onPointerEnter?.(e);
+      show();
+    },
+    onPointerLeave: (e: React.PointerEvent) => {
+      p.onPointerLeave?.(e);
+      hide();
+    },
+    onPointerDown: (e: React.PointerEvent) => {
+      p.onPointerDown?.(e);
+      hide();
+    },
     // Keyboard focus only: a mouse click also focuses the button.
     onFocus: (e: React.FocusEvent) => {
       p.onFocus?.(e);
       if ((e.target as HTMLElement).matches(':focus-visible')) show();
     },
-    onBlur: (e: React.FocusEvent) => { p.onBlur?.(e); hide(); },
+    onBlur: (e: React.FocusEvent) => {
+      p.onBlur?.(e);
+      hide();
+    },
   });
 
   return (
@@ -80,9 +94,7 @@ export function Tooltip({ label, hint, shortcut, children }: Props) {
       {trigger}
       {createPortal(
         <AnimatePresence>
-          {shown && (
-            <Bubble anchor={shown} label={label} hint={hint} shortcut={shortcut} />
-          )}
+          {shown && <Bubble anchor={shown} label={label} hint={hint} shortcut={shortcut} />}
         </AnimatePresence>,
         document.body,
       )}
@@ -93,7 +105,17 @@ export function Tooltip({ label, hint, shortcut, children }: Props) {
 const GAP = 8;
 const MARGIN = 8;
 
-function Bubble({ anchor, label, hint, shortcut }: { anchor: HTMLElement; label: string; hint?: string; shortcut?: string }) {
+function Bubble({
+  anchor,
+  label,
+  hint,
+  shortcut,
+}: {
+  anchor: HTMLElement;
+  label: string;
+  hint?: string;
+  shortcut?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null);
 
@@ -128,9 +150,7 @@ function Bubble({ anchor, label, hint, shortcut }: { anchor: HTMLElement; label:
         <span className="text-[12px] font-semibold leading-[16px] text-[var(--ink)]">{label}</span>
         {shortcut && <kbd className="cx-kbd ml-auto">{shortcut}</kbd>}
       </div>
-      {hint && (
-        <div className="mt-1 text-[11.5px] leading-[16px] text-[var(--ink-secondary)]">{hint}</div>
-      )}
+      {hint && <div className="mt-1 text-[11.5px] leading-[16px] text-[var(--ink-secondary)]">{hint}</div>}
     </motion.div>
   );
 }

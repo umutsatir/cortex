@@ -4,9 +4,7 @@ import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { SettingsButton } from '../layout/SettingsButton';
 import { TRAFFIC_LIGHTS_W } from '../../lib/layout';
-import {
-  IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, ViewSwitcher,
-} from '../ui/Toolbar';
+import { IconButton, PanelToggle, PillButton, SearchButton, StatsButton, Toolbar, ViewSwitcher } from '../ui/Toolbar';
 import { Chevron } from '../ui/icons';
 
 export function MonthNav() {
@@ -31,7 +29,9 @@ export function MonthNav() {
           <Chevron dir="right" />
         </IconButton>
       </div>
-      <PillButton onClick={() => navigateMonth('today')} active={isThisMonth}>{t('Today')}</PillButton>
+      <PillButton onClick={() => navigateMonth('today')} active={isThisMonth}>
+        {t('Today')}
+      </PillButton>
       <div className="ml-auto flex items-center gap-1.5">
         <SearchButton />
         <StatsButton />

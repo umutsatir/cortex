@@ -13,8 +13,12 @@ export function useUpdateCheck() {
     setStatus('checking');
     try {
       const u = await check();
-      if (u) { setVersion(u.version); setStatus('available'); }
-      else { setStatus('none'); }
+      if (u) {
+        setVersion(u.version);
+        setStatus('available');
+      } else {
+        setStatus('none');
+      }
     } catch (e) {
       console.error('Update check failed:', e);
       setStatus('none');
@@ -25,7 +29,10 @@ export function useUpdateCheck() {
     setStatus('installing');
     try {
       const u = await check();
-      if (u) { await u.downloadAndInstall(); await relaunch(); }
+      if (u) {
+        await u.downloadAndInstall();
+        await relaunch();
+      }
     } catch (e) {
       console.error('Update install failed:', e);
       setStatus('available');

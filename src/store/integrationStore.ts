@@ -22,8 +22,8 @@ let legacyApple: Migrated['legacySecret'] = null;
 
 interface IntegrationStore {
   accounts: CalendarAccount[];
-  months: MonthCache;                 // keyed by monthKey()
-  loading: number;                    // fetches in flight
+  months: MonthCache; // keyed by monthKey()
+  loading: number; // fetches in flight
   connecting: Provider | null;
   connectError: string | null;
   connectErrorFor: Provider | null;
@@ -96,9 +96,12 @@ export const useIntegrationStore = create<IntegrationStore>()(
           try {
             const result = await fetchEvents(account, calendarIds, monthBounds(yearMonth));
             set((s) => ({ months: { ...s.months, [key]: { at: Date.now(), events: result.events } } }));
-            patchAccount(account.id, result.errors.length
-              ? { status: 'error', error: result.errors.join('\n') }
-              : { status: 'ok', error: null });
+            patchAccount(
+              account.id,
+              result.errors.length
+                ? { status: 'error', error: result.errors.join('\n') }
+                : { status: 'ok', error: null },
+            );
           } catch (e) {
             patchAccount(account.id, failureStatus(e));
           } finally {
@@ -147,7 +150,9 @@ export const useIntegrationStore = create<IntegrationStore>()(
             if (atLimit() && !findAccount(result.accountId)) {
               // Signed in to a different account than the one being reconnected: undo it.
               // The limit error below is what the user needs; a failed undo only leaves a token behind.
-              await disconnectGoogle(result.accountId).catch((e) => console.error('google_disconnect (over limit) failed:', e));
+              await disconnectGoogle(result.accountId).catch((e) =>
+                console.error('google_disconnect (over limit) failed:', e),
+              );
               set({ connecting: null, connectError: LIMIT_ERROR, connectErrorFor: 'google' });
               return;
             }
@@ -190,7 +195,11 @@ export const useIntegrationStore = create<IntegrationStore>()(
           if (!account) return;
           try {
             const raw = await listCalendars(account);
-            patchAccount(accountId, { calendars: toCalendars(raw, account.calendars, () => false), status: 'ok', error: null });
+            patchAccount(accountId, {
+              calendars: toCalendars(raw, account.calendars, () => false),
+              status: 'ok',
+              error: null,
+            });
             dropMonths(accountId);
           } catch (e) {
             patchAccount(accountId, failureStatus(e));
@@ -238,10 +247,12 @@ export const useIntegrationStore = create<IntegrationStore>()(
           console.error('caldav_migrate_secret failed:', e);
           const id = appleAccountId(email);
           useIntegrationStore.setState((s) => ({
-            accounts: s.accounts.map((a) => (a.id === id ? { ...a, status: 'needs_reauth', error: 'Please reconnect' } : a)),
+            accounts: s.accounts.map((a) =>
+              a.id === id ? { ...a, status: 'needs_reauth', error: 'Please reconnect' } : a,
+            ),
           }));
         });
       },
-    }
-  )
+    },
+  ),
 );

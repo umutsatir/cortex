@@ -20,12 +20,14 @@ export function TaskMetaRow({ task, label, active, auto, dateHint }: Props) {
   return (
     <div
       className="[grid-area:1/1] flex items-center gap-2 pt-1 flex-wrap transition-[opacity,translate] duration-150"
-      style={{ opacity: active ? 0 : 1, translate: active ? '0 2px' : '0 0', pointerEvents: active ? 'none' : undefined }}
+      style={{
+        opacity: active ? 0 : 1,
+        translate: active ? '0 2px' : '0 0',
+        pointerEvents: active ? 'none' : undefined,
+      }}
       aria-hidden={active}
     >
-      {dateHint && (
-        <span className="text-[11px] font-medium text-(--ink-secondary)">{dateHint}</span>
-      )}
+      {dateHint && <span className="text-[11px] font-medium text-(--ink-secondary)">{dateHint}</span>}
       {label && (
         <span className="flex items-center gap-1 text-[11px]" style={{ color: label.color }}>
           <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: label.color }} />

@@ -24,9 +24,7 @@ export function DetailHeader({ task, title, onTitleChange, onTitleSave }: Props)
         }}
         onClick={() => useTaskStore.getState().toggleComplete(task.id)}
       >
-        {task.is_completed && (
-          <CheckIcon color="white" />
-        )}
+        {task.is_completed && <CheckIcon color="white" />}
       </button>
       <input
         className={`flex-1 text-[15px] font-semibold bg-transparent outline-none leading-snug ${task.is_completed ? 'line-through' : ''}`}
@@ -34,18 +32,36 @@ export function DetailHeader({ task, title, onTitleChange, onTitleSave }: Props)
         value={title}
         onChange={(e) => onTitleChange(e.target.value)}
         onBlur={onTitleSave}
-        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); onTitleSave(); e.currentTarget.blur(); } }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            onTitleSave();
+            e.currentTarget.blur();
+          }
+        }}
       />
       <button
         className="flex-shrink-0 p-1 rounded transition-colors"
         style={{ color: 'var(--text-4)' }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--danger)'; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-4)'; }}
-        onClick={() => { void deleteWithUndo(task.id); }}
+        onMouseEnter={(e) => {
+          (e.currentTarget as HTMLElement).style.color = 'var(--danger)';
+        }}
+        onMouseLeave={(e) => {
+          (e.currentTarget as HTMLElement).style.color = 'var(--text-4)';
+        }}
+        onClick={() => {
+          void deleteWithUndo(task.id);
+        }}
         title={t('Delete')}
       >
         <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
-          <path d="M2 3.5h10M5.5 3.5V2.5h3v1M6 6v4M8 6v4M3 3.5l.7 7.5h6.6l.7-7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M2 3.5h10M5.5 3.5V2.5h3v1M6 6v4M8 6v4M3 3.5l.7 7.5h6.6l.7-7.5"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
     </div>

@@ -51,9 +51,16 @@ export function useTaskDetailState(task: Task | null) {
   }
 
   return {
-    title, setTitle, saveTitle,
-    notes, setNotes, saveNotes,
-    estimate, setEstimate, saveEstimate,
-    labelAnchor, setLabelAnchor,
+    title,
+    setTitle,
+    saveTitle,
+    notes,
+    setNotes,
+    saveNotes,
+    estimate,
+    setEstimate,
+    saveEstimate,
+    labelAnchor,
+    setLabelAnchor,
   };
 }

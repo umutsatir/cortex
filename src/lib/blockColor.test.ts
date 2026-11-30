@@ -16,7 +16,10 @@ describe('getBlockColor', () => {
     expect(getBlockColor()).toEqual(accent);
     expect(getBlockColor('')).toEqual(accent);
     expect(accent).toEqual({
-      bg: 'var(--accent-soft)', border: 'var(--accent-line)', text: 'var(--ink)', meta: 'var(--accent-hover)',
+      bg: 'var(--accent-soft)',
+      border: 'var(--accent-line)',
+      text: 'var(--ink)',
+      meta: 'var(--accent-hover)',
     });
   });
 });

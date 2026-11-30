@@ -33,17 +33,38 @@ export function RolloverBanner({ className = '' }: { className?: string }) {
               borderRadius: 'var(--radius-md)',
             }}
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="flex-shrink-0" style={{ color: 'var(--accent-hover)' }}>
-              <path d="M2 8h9M8 4.5L11.5 8 8 11.5M14 3v10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="none"
+              className="flex-shrink-0"
+              style={{ color: 'var(--accent-hover)' }}
+            >
+              <path
+                d="M2 8h9M8 4.5L11.5 8 8 11.5M14 3v10"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
             <span className="flex-1 min-w-0 text-[13px] truncate" style={{ color: 'var(--ink-body)' }}>
-              <span className="font-semibold tabular-nums" style={{ color: 'var(--ink)' }}>{count}</span>{' '}
+              <span className="font-semibold tabular-nums" style={{ color: 'var(--ink)' }}>
+                {count}
+              </span>{' '}
               {t('unfinished tasks from earlier days')}
             </span>
             <button
               className="cx-press flex-shrink-0 h-7 px-2.5 text-[12px] font-medium"
-              style={{ background: 'var(--accent-strong)', color: 'var(--on-accent)', borderRadius: 'var(--radius-sm)' }}
-              onClick={() => { void moveOverdueToToday(); }}
+              style={{
+                background: 'var(--accent-strong)',
+                color: 'var(--on-accent)',
+                borderRadius: 'var(--radius-sm)',
+              }}
+              onClick={() => {
+                void moveOverdueToToday();
+              }}
             >
               {t('Move to today')}
             </button>

@@ -9,10 +9,10 @@ import type { EisenhowerQuadrant, Task } from '../../types';
 // The four quadrant colors live only here (design system rule). Values are CSS tokens
 // with light and dark variants in index.css.
 const CONFIGS: Record<EisenhowerQuadrant, { label: string; sublabel: string; token: string }> = {
-  do_first:  { label: 'Do First',  sublabel: 'Urgent & Important',    token: 'q-do' },
-  schedule:  { label: 'Schedule',  sublabel: 'Important, Not Urgent', token: 'q-schedule' },
-  delegate:  { label: 'Delegate',  sublabel: 'Urgent, Not Important', token: 'q-delegate' },
-  eliminate: { label: 'Eliminate', sublabel: 'Neither',               token: 'q-eliminate' },
+  do_first: { label: 'Do First', sublabel: 'Urgent & Important', token: 'q-do' },
+  schedule: { label: 'Schedule', sublabel: 'Important, Not Urgent', token: 'q-schedule' },
+  delegate: { label: 'Delegate', sublabel: 'Urgent, Not Important', token: 'q-delegate' },
+  eliminate: { label: 'Eliminate', sublabel: 'Neither', token: 'q-eliminate' },
 };
 
 interface Props {
@@ -51,7 +51,9 @@ export function Quadrant({ quadrant, tasks, autoIds, dateHint }: Props) {
           <div className="text-[13px] font-semibold leading-[18px]" style={{ color: 'var(--ink)' }}>
             {t(config.label)}
           </div>
-          <div className="text-[11px] leading-[14px]" style={{ color: 'var(--ink-secondary)' }}>{t(config.sublabel)}</div>
+          <div className="text-[11px] leading-[14px]" style={{ color: 'var(--ink-secondary)' }}>
+            {t(config.sublabel)}
+          </div>
         </div>
         {tasks.length > 0 && (
           <span className="ml-auto text-[11px] font-medium tabular-nums" style={{ color: 'var(--ink-body)' }}>
@@ -70,7 +72,9 @@ export function Quadrant({ quadrant, tasks, autoIds, dateHint }: Props) {
               checkColor={q}
               auto={autoIds.has(task.id)}
               dateHint={dateHint?.(task)}
-              onRemove={() => (autoIds.has(task.id) ? hideSuggestion(task.id) : updateTask(task.id, { eisenhower_quadrant: null }))}
+              onRemove={() =>
+                autoIds.has(task.id) ? hideSuggestion(task.id) : updateTask(task.id, { eisenhower_quadrant: null })
+              }
             />
           ))}
         </AnimatePresence>
@@ -78,7 +82,11 @@ export function Quadrant({ quadrant, tasks, autoIds, dateHint }: Props) {
         {tasks.length === 0 && (
           <div
             className="cx-rise-in flex-1 flex items-center justify-center text-[12px] m-1"
-            style={{ color: 'var(--ink-secondary)', border: '1px dashed var(--border-strong)', borderRadius: 'var(--radius-sm)' }}
+            style={{
+              color: 'var(--ink-secondary)',
+              border: '1px dashed var(--border-strong)',
+              borderRadius: 'var(--radius-sm)',
+            }}
           >
             {t('Drop tasks here')}
           </div>

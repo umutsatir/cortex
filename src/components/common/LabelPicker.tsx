@@ -14,9 +14,7 @@ interface Props {
 }
 
 export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) {
-  const { labels, addLabel } = useLabelStore(
-    useShallow((s) => ({ labels: s.labels, addLabel: s.addLabel }))
-  );
+  const { labels, addLabel } = useLabelStore(useShallow((s) => ({ labels: s.labels, addLabel: s.addLabel })));
   const t = useT();
   const [query, setQuery] = useState('');
   const [newColor, setNewColor] = useState(PRESET_COLORS[0]);
@@ -29,12 +27,8 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
 
   useDismiss(pickerRef, anchorEl, onClose);
 
-  const filtered = labels.filter((l) =>
-    l.name.toLowerCase().includes(query.toLowerCase())
-  );
-  const exactMatch = labels.find(
-    (l) => l.name.toLowerCase() === query.trim().toLowerCase()
-  );
+  const filtered = labels.filter((l) => l.name.toLowerCase().includes(query.toLowerCase()));
+  const exactMatch = labels.find((l) => l.name.toLowerCase() === query.trim().toLowerCase());
   const showCreate = query.trim() && !exactMatch;
 
   function handleCreate() {
@@ -47,7 +41,8 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
     <div
       ref={pickerRef}
       className="cx-pop-in fixed rounded-xl overflow-hidden w-[220px] z-[9999]"
-      style={{ boxShadow: 'var(--shadow-pop)',
+      style={{
+        boxShadow: 'var(--shadow-pop)',
         top: pos.top,
         left: pos.left,
         background: 'var(--surface)',
@@ -66,8 +61,12 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
           placeholder={t('Search or create…')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          onFocus={(e) => { (e.target as HTMLInputElement).style.borderColor = 'var(--border)'; }}
-          onBlur={(e) => { (e.target as HTMLInputElement).style.borderColor = 'transparent'; }}
+          onFocus={(e) => {
+            (e.target as HTMLInputElement).style.borderColor = 'var(--border)';
+          }}
+          onBlur={(e) => {
+            (e.target as HTMLInputElement).style.borderColor = 'transparent';
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && showCreate) handleCreate();
           }}
@@ -79,9 +78,16 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
         {selectedId && !query && (
           <button
             className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-[12px] transition-colors text-(--text-4)"
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-2)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-            onClick={() => { onSelect(null); onClose(); }}
+            onMouseEnter={(e) => {
+              (e.currentTarget as HTMLElement).style.background = 'var(--surface-2)';
+            }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.background = 'transparent';
+            }}
+            onClick={() => {
+              onSelect(null);
+              onClose();
+            }}
           >
             <CloseIcon />
             {t('Remove label')}
@@ -95,26 +101,15 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
         )}
 
         {filtered.map((label) => (
-          <LabelOption
-            key={label.id}
-            label={label}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            onClose={onClose}
-          />
+          <LabelOption key={label.id} label={label} selectedId={selectedId} onSelect={onSelect} onClose={onClose} />
         ))}
       </div>
 
       {showCreate && (
-        <CreateLabelForm
-          name={query.trim()}
-          color={newColor}
-          onColorChange={setNewColor}
-          onCreate={handleCreate}
-        />
+        <CreateLabelForm name={query.trim()} color={newColor} onColorChange={setNewColor} onCreate={handleCreate} />
       )}
     </div>,
-    document.body
+    document.body,
   );
 }
 
@@ -131,28 +126,46 @@ function LabelOption({ label, selectedId, onSelect, onClose }: LabelOptionProps)
   return (
     <button
       className="w-full flex items-center gap-2.5 px-3 py-2 text-left transition-colors group/lbl"
-      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--surface-2)'; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
-      onClick={() => { onSelect(selectedId === label.id ? null : label.id); onClose(); }}
+      onMouseEnter={(e) => {
+        (e.currentTarget as HTMLElement).style.background = 'var(--surface-2)';
+      }}
+      onMouseLeave={(e) => {
+        (e.currentTarget as HTMLElement).style.background = 'transparent';
+      }}
+      onClick={() => {
+        onSelect(selectedId === label.id ? null : label.id);
+        onClose();
+      }}
     >
-      <span
-        className="w-3 h-3 rounded-full flex-shrink-0"
-        style={{ background: label.color }}
-      />
+      <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: label.color }} />
       <span className="text-[13px] flex-1 truncate text-(--text-2)">{label.name}</span>
       <div className="flex items-center gap-1 opacity-0 group-hover/lbl:opacity-100 transition-opacity">
         {selectedId === label.id && (
           <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
-            <path d="M1.5 5.5l3 3 5-5" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M1.5 5.5l3 3 5-5"
+              stroke="var(--accent)"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         )}
         <button
           className="transition-colors"
           style={{ color: 'var(--text-5)' }}
           onPointerDown={(e) => e.stopPropagation()}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--danger)'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = 'var(--text-5)'; }}
-          onClick={(e) => { e.stopPropagation(); deleteLabel(label.id); if (selectedId === label.id) onSelect(null); }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.color = 'var(--danger)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.color = 'var(--text-5)';
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            deleteLabel(label.id);
+            if (selectedId === label.id) onSelect(null);
+          }}
           title={t('Delete label')}
         >
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none">

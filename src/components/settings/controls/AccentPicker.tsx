@@ -40,9 +40,7 @@ export function AccentPicker({ value, onChange }: Props) {
                 className="w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-200 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover:scale-110"
                 style={{ background: preset.color }}
               >
-                <AnimatePresence initial={false}>
-                  {active && <SwatchCheck key="check" />}
-                </AnimatePresence>
+                <AnimatePresence initial={false}>{active && <SwatchCheck key="check" />}</AnimatePresence>
               </span>
             </span>
             <span
@@ -62,14 +60,21 @@ export function AccentPicker({ value, onChange }: Props) {
 function SwatchCheck() {
   return (
     <motion.svg
-      width="12" height="12" viewBox="0 0 12 12" fill="none"
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
       initial={{ scale: 0, rotate: -30, opacity: 0 }}
       animate={{ scale: 1, rotate: 0, opacity: 1 }}
       exit={{ scale: 0, opacity: 0, transition: { duration: 0.12 } }}
       transition={{ type: 'spring', stiffness: 600, damping: 20, delay: 0.06 }}
     >
       <motion.path
-        d="M2.5 6l3 3 4-5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+        d="M2.5 6l3 3 4-5"
+        stroke="white"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ duration: 0.22, delay: 0.1, ease: 'easeOut' }}

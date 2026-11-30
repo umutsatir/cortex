@@ -15,32 +15,34 @@ export const createNavigationSlice = (set: SetTasks): NavigationSlice => ({
   showBrainDump: true,
   showTimebox: true,
 
-  setView: (view) => set((s) => ({
-    currentView: view,
-    timeboxDate: view === 'today' ? todayYmd() : s.timeboxDate,
-    // The month view opens on the month of the day in the timebox.
-    monthCursor: view === 'month' ? s.timeboxDate.slice(0, 7) : s.monthCursor,
-  })),
+  setView: (view) =>
+    set((s) => ({
+      currentView: view,
+      timeboxDate: view === 'today' ? todayYmd() : s.timeboxDate,
+      // The month view opens on the month of the day in the timebox.
+      monthCursor: view === 'month' ? s.timeboxDate.slice(0, 7) : s.monthCursor,
+    })),
 
   navigateWeek: (direction) =>
     set((s) => ({
-      currentWeekStart:
-        direction === 'next'
-          ? addWeeks(s.currentWeekStart, 1)
-          : subWeeks(s.currentWeekStart, 1),
+      currentWeekStart: direction === 'next' ? addWeeks(s.currentWeekStart, 1) : subWeeks(s.currentWeekStart, 1),
     })),
 
-  navigateToToday: () =>
-    set({ currentWeekStart: startOfWeek(new Date(), { weekStartsOn: ws() }) }),
+  navigateToToday: () => set({ currentWeekStart: startOfWeek(new Date(), { weekStartsOn: ws() }) }),
 
   goToDate: (date) =>
-    set({ currentWeekStart: startOfWeek(parseISO(date), { weekStartsOn: ws() }), timeboxDate: date, monthCursor: date.slice(0, 7) }),
+    set({
+      currentWeekStart: startOfWeek(parseISO(date), { weekStartsOn: ws() }),
+      timeboxDate: date,
+      monthCursor: date.slice(0, 7),
+    }),
 
   navigateMonth: (direction) =>
     set((s) => ({
-      monthCursor: direction === 'today'
-        ? todayYmd().slice(0, 7)
-        : format(addMonths(parseISO(`${s.monthCursor}-01`), direction === 'next' ? 1 : -1), 'yyyy-MM'),
+      monthCursor:
+        direction === 'today'
+          ? todayYmd().slice(0, 7)
+          : format(addMonths(parseISO(`${s.monthCursor}-01`), direction === 'next' ? 1 : -1), 'yyyy-MM'),
     })),
 
   selectTask: (id) => set({ selectedTaskId: id }),
@@ -48,15 +50,12 @@ export const createNavigationSlice = (set: SetTasks): NavigationSlice => ({
   navigateTimeboxDate: (direction) =>
     set((s) => {
       const cur = new Date(s.timeboxDate + 'T00:00:00');
-      const next =
-        direction === 'today' ? new Date()
-        : direction === 'next' ? addDays(cur, 1)
-        : subDays(cur, 1);
+      const next = direction === 'today' ? new Date() : direction === 'next' ? addDays(cur, 1) : subDays(cur, 1);
       return { timeboxDate: format(next, 'yyyy-MM-dd') };
     }),
 
   toggleBrainDump: () => set((s) => ({ showBrainDump: !s.showBrainDump })),
-  toggleTimebox:   () => set((s) => ({ showTimebox:   !s.showTimebox   })),
+  toggleTimebox: () => set((s) => ({ showTimebox: !s.showTimebox })),
 
   refreshDay: () => {
     const newToday = todayYmd();

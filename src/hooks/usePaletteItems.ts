@@ -3,7 +3,15 @@ import { format, parseISO, type Locale } from 'date-fns';
 import { useTaskStore } from '../store/taskStore';
 import { useIntegrationStore } from '../store/integrationStore';
 import { openQuickOverlay } from '../store/quickStore';
-import { clearMatrix, clearTimebox, moveOverdueToToday, overdueTasks, parseInput, planMyDay, undoLast } from '../lib/actions';
+import {
+  clearMatrix,
+  clearTimebox,
+  moveOverdueToToday,
+  overdueTasks,
+  parseInput,
+  planMyDay,
+  undoLast,
+} from '../lib/actions';
 import { fold, jumpDate, matchByTitle, matchTasks, type PaletteItem } from '../lib/palette';
 import type { Task } from '../types';
 import { useT } from './useT';
@@ -26,7 +34,10 @@ export function usePaletteItems(query: string, { onClose, onOpenStats }: Options
   const locale = useDateLocale();
 
   return useMemo<PaletteItem[]>(() => {
-    const close: Closing = (fn) => () => { onClose(); fn(); };
+    const close: Closing = (fn) => () => {
+      onClose();
+      fn();
+    };
     const q = fold(query.trim());
 
     const date = jumpDate(query.trim() ? parseInput(query) : null);
@@ -40,19 +51,29 @@ export function usePaletteItems(query: string, { onClose, onOpenStats }: Options
 function dateJumpItem(date: string, close: Closing, t: Translate, locale: Locale): PaletteItem {
   const s = useTaskStore.getState();
   return {
-    id: 'jump', group: 'Go to',
+    id: 'jump',
+    group: 'Go to',
     title: `${t('Go to')} ${format(parseISO(date), 'EEEE, d MMMM', { locale })}`,
-    run: close(() => { s.setView('main'); s.goToDate(date); }),
+    run: close(() => {
+      s.setView('main');
+      s.goToDate(date);
+    }),
   };
 }
 
 function taskItem(task: Task, close: Closing, t: Translate, locale: Locale): PaletteItem {
   const s = useTaskStore.getState();
   return {
-    id: `task:${task.id}`, group: 'Tasks', title: task.title, done: task.is_completed,
+    id: `task:${task.id}`,
+    group: 'Tasks',
+    title: task.title,
+    done: task.is_completed,
     hint: task.scheduled_date ? format(parseISO(task.scheduled_date), 'd MMM', { locale }) : t('Brain Dump'),
     run: close(() => {
-      if (task.scheduled_date) { s.setView('main'); s.goToDate(task.scheduled_date); }
+      if (task.scheduled_date) {
+        s.setView('main');
+        s.goToDate(task.scheduled_date);
+      }
       s.selectTask(task.id);
     }),
   };
@@ -70,24 +91,105 @@ function commandItems({ tasks, today, close, t, onOpenStats }: CommandDeps): Pal
   const s = useTaskStore.getState();
   const overdue = overdueTasks(tasks, today).length;
   return [
-    { id: 'new', group: 'Actions', title: t('New task'), hint: 'N', run: close(() => openQuickOverlay(s.currentView, today)) },
-    { id: 'plan', group: 'Actions', title: t('Plan my day'), hint: 'P', run: close(() => { void planMyDay(); }) },
-    { id: 'clear', group: 'Actions', title: t('Clear timebox'), run: close(() => { void clearTimebox(); }) },
-    { id: 'clear-matrix', group: 'Actions', title: t('Clear matrix'), run: close(() => { void clearMatrix(); }) },
+    {
+      id: 'new',
+      group: 'Actions',
+      title: t('New task'),
+      hint: 'N',
+      run: close(() => openQuickOverlay(s.currentView, today)),
+    },
+    {
+      id: 'plan',
+      group: 'Actions',
+      title: t('Plan my day'),
+      hint: 'P',
+      run: close(() => {
+        void planMyDay();
+      }),
+    },
+    {
+      id: 'clear',
+      group: 'Actions',
+      title: t('Clear timebox'),
+      run: close(() => {
+        void clearTimebox();
+      }),
+    },
+    {
+      id: 'clear-matrix',
+      group: 'Actions',
+      title: t('Clear matrix'),
+      run: close(() => {
+        void clearMatrix();
+      }),
+    },
     ...(overdue
-      ? [{ id: 'rollover', group: 'Actions' as const, title: `${t('Move to today')} (${overdue})`, run: close(() => { void moveOverdueToToday(); }) }]
+      ? [
+          {
+            id: 'rollover',
+            group: 'Actions' as const,
+            title: `${t('Move to today')} (${overdue})`,
+            run: close(() => {
+              void moveOverdueToToday();
+            }),
+          },
+        ]
       : []),
-    { id: 'undo', group: 'Actions', title: t('Undo'), hint: '⌘Z', run: close(() => { void undoLast(); }) },
+    {
+      id: 'undo',
+      group: 'Actions',
+      title: t('Undo'),
+      hint: '⌘Z',
+      run: close(() => {
+        void undoLast();
+      }),
+    },
     { id: 'stats', group: 'Actions', title: t('Stats'), run: close(onOpenStats) },
-    { id: 'refresh', group: 'Actions', title: t('Refresh calendars'), run: close(() => { void useIntegrationStore.getState().ensureEvents(s.timeboxDate, { force: true }); }) },
-    { id: 'settings', group: 'Actions', title: t('Settings'), hint: ',', run: close(() => window.dispatchEvent(new Event('cortex:open-settings'))) },
+    {
+      id: 'refresh',
+      group: 'Actions',
+      title: t('Refresh calendars'),
+      run: close(() => {
+        void useIntegrationStore.getState().ensureEvents(s.timeboxDate, { force: true });
+      }),
+    },
+    {
+      id: 'settings',
+      group: 'Actions',
+      title: t('Settings'),
+      hint: ',',
+      run: close(() => window.dispatchEvent(new Event('cortex:open-settings'))),
+    },
     { id: 'sidebar', group: 'Actions', title: t('Toggle sidebar'), hint: 'B', run: close(s.toggleBrainDump) },
     { id: 'timebox', group: 'Actions', title: t('Toggle timebox'), hint: 'T', run: close(s.toggleTimebox) },
-    { id: 'today', group: 'Go to', title: t('Today'), run: close(() => { s.goToDate(today); }) },
+    {
+      id: 'today',
+      group: 'Go to',
+      title: t('Today'),
+      run: close(() => {
+        s.goToDate(today);
+      }),
+    },
     { id: 'week', group: 'Go to', title: t('Week view'), hint: 'V', run: close(() => s.setView('main')) },
     { id: 'month', group: 'Go to', title: t('Month view'), hint: 'V', run: close(() => s.setView('month')) },
     { id: 'focus', group: 'Go to', title: t('Focus view'), hint: 'V', run: close(() => s.setView('today')) },
-    { id: 'next', group: 'Go to', title: t('Next week'), run: close(() => { s.setView('main'); s.navigateWeek('next'); }) },
-    { id: 'prev', group: 'Go to', title: t('Previous week'), run: close(() => { s.setView('main'); s.navigateWeek('prev'); }) },
+    {
+      id: 'next',
+      group: 'Go to',
+      title: t('Next week'),
+      run: close(() => {
+        s.setView('main');
+        s.navigateWeek('next');
+      }),
+    },
+    {
+      id: 'prev',
+      group: 'Go to',
+      title: t('Previous week'),
+      run: close(() => {
+        s.setView('main');
+        s.navigateWeek('prev');
+      }),
+    },
   ];
 }

@@ -28,15 +28,30 @@ export function useGlobalShortcuts(togglePalette: () => void) {
 
       if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const s = useTaskStore.getState();
-        if (e.key === 'n') { e.preventDefault(); openQuickOverlay(s.currentView, s.today); }
+        if (e.key === 'n') {
+          e.preventDefault();
+          openQuickOverlay(s.currentView, s.today);
+        }
         if (e.key === 'v') {
           e.preventDefault();
           s.setView(s.currentView === 'main' ? 'month' : s.currentView === 'month' ? 'today' : 'main');
         }
-        if (e.key === 'b') { e.preventDefault(); s.toggleBrainDump(); }
-        if (e.key === 't') { e.preventDefault(); s.toggleTimebox(); }
-        if (e.key === ',') { e.preventDefault(); window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT)); }
-        if (e.key === 'p') { e.preventDefault(); void planMyDay(); }
+        if (e.key === 'b') {
+          e.preventDefault();
+          s.toggleBrainDump();
+        }
+        if (e.key === 't') {
+          e.preventDefault();
+          s.toggleTimebox();
+        }
+        if (e.key === ',') {
+          e.preventDefault();
+          window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT));
+        }
+        if (e.key === 'p') {
+          e.preventDefault();
+          void planMyDay();
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown);

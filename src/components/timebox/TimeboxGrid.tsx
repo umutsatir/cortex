@@ -36,7 +36,11 @@ export function TimeboxGrid({ date, tasks, events }: { date: string; tasks: Task
         <DropPreview />
 
         {HOURS.map((hour) => (
-          <div key={hour} className="absolute w-full" style={{ top: `${(hour - START_HOUR) * HOUR_PX}px`, height: `${HOUR_PX}px` }}>
+          <div
+            key={hour}
+            className="absolute w-full"
+            style={{ top: `${(hour - START_HOUR) * HOUR_PX}px`, height: `${HOUR_PX}px` }}
+          >
             <HourRow hour={hour} timeFormat={timeFormat} lang={language} />
           </div>
         ))}
@@ -47,14 +51,27 @@ export function TimeboxGrid({ date, tasks, events }: { date: string; tasks: Task
           const { left, width } = blockBox(col, totalCols);
 
           if (item.kind === 'event') {
-            return <TimeboxEventBlock key={item.event.key} event={item.event} start={start} end={end} left={left} width={width} />;
+            return (
+              <TimeboxEventBlock
+                key={item.event.key}
+                event={item.event}
+                start={start}
+                end={end}
+                left={left}
+                width={width}
+              />
+            );
           }
 
           const task = item.task;
           const labelColor = labels.find((l) => l.id === task.label)?.color ?? null;
           const color = getBlockColor(labelColor);
           return (
-            <div key={task.id} className="absolute" style={{ top: `${timeToOffset(task.timebox_start!)}px`, left: `${left}px`, width: `${width}px` }}>
+            <div
+              key={task.id}
+              className="absolute"
+              style={{ top: `${timeToOffset(task.timebox_start!)}px`, left: `${left}px`, width: `${width}px` }}
+            >
               <TimeboxBlock task={task} color={color} lang={language} />
             </div>
           );
