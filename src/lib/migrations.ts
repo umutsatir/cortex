@@ -1,0 +1,57 @@
+// SQLite schema migrations, tracked with `PRAGMA user_version`.
+//
+// To change the schema, append a migration with the next version number. Never edit or
+// reorder a shipped one: users' databases have already run it. `statements` gets the
+// columns `tasks` has right before the migration runs, so it can skip work that's done.
+
+export interface Migration {
+  version: number;
+  /** SQL to run, given the current columns of `tasks` (empty when the table doesn't exist). */
+  statements: (columns: ReadonlySet<string>) => string[];
+}
+
+/** The `tasks` columns as of v0.5.0, in table order. */
+const TASK_COLUMNS: [name: string, definition: string][] = [
+  ['id', 'TEXT PRIMARY KEY'],
+  ['title', 'TEXT NOT NULL'],
+  ['is_completed', 'INTEGER DEFAULT 0'],
+  ['scheduled_date', 'TEXT'],
+  ['timebox_start', 'TEXT'],
+  ['timebox_end', 'TEXT'],
+  ['eisenhower_quadrant', 'TEXT'],
+  ['due_date', 'TEXT'],
+  ['estimated_minutes', 'INTEGER'],
+  ['priority', 'TEXT'],
+  ['label', 'TEXT'],
+  ['notes', 'TEXT'],
+  ['created_at', 'TEXT NOT NULL'],
+  ['updated_at', 'TEXT NOT NULL'],
+  ['recurrence', 'TEXT'],
+  ['completed_at', 'TEXT'],
+];
+
+// In the table since the first release, and SQLite can't ADD a PRIMARY KEY or a
+// NOT NULL column without a default, so these are never added to an existing table.
+const ORIGINAL_COLUMNS = new Set(['id', 'title', 'created_at', 'updated_at']);
+
+export const MIGRATIONS: Migration[] = [
+  {
+    // The full v0.5.0 schema. Databases from before migrations existed have user_version 0
+    // and some or all of these columns; only the missing ones are added.
+    version: 1,
+    statements: (columns) => {
+      if (columns.size === 0) {
+        const defs = TASK_COLUMNS.map(([name, def]) => `${name} ${def}`).join(', ');
+        return [`CREATE TABLE IF NOT EXISTS tasks (${defs})`];
+      }
+      return TASK_COLUMNS
+        .filter(([name]) => !columns.has(name) && !ORIGINAL_COLUMNS.has(name))
+        .map(([name, def]) => `ALTER TABLE tasks ADD COLUMN ${name} ${def}`);
+    },
+  },
+];
+
+/** Migrations a database at `userVersion` still has to run, in order. */
+export function pendingMigrations(userVersion: number, migrations: Migration[] = MIGRATIONS): Migration[] {
+  return migrations.filter((m) => m.version > userVersion).sort((a, b) => a.version - b.version);
+}
