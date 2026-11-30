@@ -1,8 +1,9 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useLabelStore } from '../../store/labelStore';
 import { useGeneralStore } from '../../store/generalStore';
 import type { ColoredDayEvent } from '../../hooks/useDayEvents';
 import { END_HOUR, HOUR_PX, START_HOUR, timeToOffset } from '../../lib/time';
-import { blockBox, layoutTimebox } from '../../lib/timeboxLayout';
+import { blockBox, layoutTimebox, nowScrollTop } from '../../lib/timeboxLayout';
 import { getBlockColor } from '../../lib/blockColor';
 import type { Task } from '../../types';
 import { DropPreview } from './DropPreview';
@@ -20,9 +21,17 @@ export function TimeboxGrid({ date, tasks, events }: { date: string; tasks: Task
   const language = useGeneralStore((s) => s.language);
   const totalH = (END_HOUR - START_HOUR) * HOUR_PX;
   const layout = layoutTimebox(tasks, events);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Open at the current time once, on mount; later date changes keep the scroll position.
+  const [mountDate] = useState(date);
+
+  useLayoutEffect(() => {
+    const top = nowScrollTop(mountDate, new Date());
+    if (top !== null && scrollRef.current) scrollRef.current.scrollTop = top;
+  }, [mountDate]);
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div ref={scrollRef} className="flex-1 overflow-y-auto">
       <div className="relative" style={{ height: `${totalH}px` }}>
         <DropPreview />
 

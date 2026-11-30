@@ -59,3 +59,12 @@ export function nowLine(date: string, now: Date): { offset: number; minutes: num
   if (offset < 0 || offset > max) return null;
   return { offset, minutes: Math.round((offset / HOUR_PX) * 60) + START_HOUR * 60 };
 }
+
+/** How far above the now line the grid stops when it opens scrolled to the current time. */
+const NOW_SCROLL_MARGIN = 120;
+
+/** Where the grid for `date` opens: just above the now line, or null when there's none to show. */
+export function nowScrollTop(date: string, now: Date): number | null {
+  const line = nowLine(date, now);
+  return line ? Math.max(0, line.offset - NOW_SCROLL_MARGIN) : null;
+}

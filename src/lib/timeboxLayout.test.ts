@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockBox, layoutTimebox, nowLine, previewMinutes } from './timeboxLayout';
+import { blockBox, layoutTimebox, nowLine, nowScrollTop, previewMinutes } from './timeboxLayout';
 import type { DayEvent } from './calendarEvents';
 import type { Task } from '../types';
 
@@ -63,5 +63,18 @@ describe('nowLine', () => {
   it('hides it on other days and before the grid starts', () => {
     expect(nowLine('2026-11-29', new Date(2026, 10, 30, 9, 30))).toBeNull();
     expect(nowLine('2026-11-30', new Date(2026, 10, 30, 5, 59))).toBeNull();
+  });
+});
+
+describe('nowScrollTop', () => {
+  it('opens 120px above the now line', () => {
+    expect(nowScrollTop('2026-11-30', new Date(2026, 10, 30, 9, 30))).toBe(90);
+  });
+  it('never scrolls above the top', () => {
+    expect(nowScrollTop('2026-11-30', new Date(2026, 10, 30, 7, 0))).toBe(0);
+  });
+  it('is null on other days and outside the grid', () => {
+    expect(nowScrollTop('2026-11-29', new Date(2026, 10, 30, 9, 30))).toBeNull();
+    expect(nowScrollTop('2026-11-30', new Date(2026, 10, 30, 5, 0))).toBeNull();
   });
 });
