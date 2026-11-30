@@ -237,8 +237,9 @@ export function SettingsPanel({ onClose, initialSection }: Props) {
     useTaskStore.setState({ currentView: v });
   }
 
+  // No AnimatePresence of its own here: SettingsButton's one has to see these exit
+  // animations, or closing skips them and the panel just vanishes.
   return createPortal(
-    <AnimatePresence>
       <motion.div
         key="backdrop"
         className="fixed inset-0 z-40 flex items-center justify-center"
@@ -633,8 +634,7 @@ export function SettingsPanel({ onClose, initialSection }: Props) {
             </motion.div>
           </div>
         </motion.div>
-      </motion.div>
-    </AnimatePresence>,
+      </motion.div>,
     document.body
   );
 }
