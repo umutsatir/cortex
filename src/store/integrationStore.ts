@@ -146,7 +146,8 @@ export const useIntegrationStore = create<IntegrationStore>()(
             const result = await connectGoogle();
             if (atLimit() && !findAccount(result.accountId)) {
               // Signed in to a different account than the one being reconnected: undo it.
-              await disconnectGoogle(result.accountId).catch(() => {});
+              // The limit error below is what the user needs; a failed undo only leaves a token behind.
+              await disconnectGoogle(result.accountId).catch((e) => console.error('google_disconnect (over limit) failed:', e));
               set({ connecting: null, connectError: LIMIT_ERROR, connectErrorFor: 'google' });
               return;
             }
@@ -157,6 +158,8 @@ export const useIntegrationStore = create<IntegrationStore>()(
         },
 
         cancelGoogle: () => {
+          // Safe to ignore: the command can't fail on its own (it only wakes a pending sign-in),
+          // and connectGoogle reports how the sign-in ended.
           cancelGoogleConnect().catch(() => {});
         },
 
@@ -164,6 +167,7 @@ export const useIntegrationStore = create<IntegrationStore>()(
           try {
             set({ googleConfigured: await isGoogleConfigured() });
           } catch {
+            // Only fails outside Tauri; there Google can't be connected anyway.
             set({ googleConfigured: false });
           }
         },
@@ -173,8 +177,9 @@ export const useIntegrationStore = create<IntegrationStore>()(
           if (!account) return;
           try {
             await removeCredentials(account);
-          } catch {
-            // The account is removed locally either way.
+          } catch (e) {
+            // The account is removed locally either way; log so a leftover secret is traceable.
+            console.error(`Removing credentials of ${account.provider} account failed:`, e);
           }
           set((s) => ({ accounts: s.accounts.filter((a) => a.id !== accountId) }));
           dropMonths(accountId);
@@ -228,7 +233,9 @@ export const useIntegrationStore = create<IntegrationStore>()(
         if (!legacyApple) return;
         const { email, password } = legacyApple;
         legacyApple = null;
-        migrateAppleSecret(email, password).catch(() => {
+        migrateAppleSecret(email, password).catch((e) => {
+          // The password is gone from localStorage either way, so the user signs in again.
+          console.error('caldav_migrate_secret failed:', e);
           const id = appleAccountId(email);
           useIntegrationStore.setState((s) => ({
             accounts: s.accounts.map((a) => (a.id === id ? { ...a, status: 'needs_reauth', error: 'Please reconnect' } : a)),
