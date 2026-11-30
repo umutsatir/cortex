@@ -34,3 +34,41 @@ pub const AUTH_ERR: &str = "AUTH:";
 pub fn auth_err(msg: &str) -> String {
     format!("{AUTH_ERR} {msg}")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn auth_errors_carry_the_prefix_the_frontend_checks() {
+        let e = auth_err("No stored password");
+        assert!(e.starts_with(AUTH_ERR));
+        assert_eq!(e, "AUTH: No stored password");
+    }
+
+    #[test]
+    fn serialises_events_in_camel_case() {
+        let ev = CalEvent {
+            id: "e1".into(),
+            calendar_id: "cal".into(),
+            title: "Lunch".into(),
+            start: String::new(),
+            end: String::new(),
+            all_day: true,
+            start_date: Some("2026-04-23".into()),
+            end_date: Some("2026-04-24".into()),
+        };
+        let json = serde_json::to_value(EventsResult { events: vec![ev], errors: vec!["x".into()] })
+            .expect("serialisable");
+        assert_eq!(
+            json,
+            serde_json::json!({
+                "events": [{
+                    "id": "e1", "calendarId": "cal", "title": "Lunch", "start": "", "end": "",
+                    "allDay": true, "startDate": "2026-04-23", "endDate": "2026-04-24"
+                }],
+                "errors": ["x"]
+            })
+        );
+    }
+}

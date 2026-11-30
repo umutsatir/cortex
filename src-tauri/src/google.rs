@@ -3,7 +3,7 @@
 //! are only kept in memory.
 
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::{URL_SAFE, URL_SAFE_NO_PAD};
@@ -39,6 +39,12 @@ const LOGIN_TIMEOUT: Duration = Duration::from_secs(180);
 pub struct TokenCache {
     tokens: Mutex<HashMap<String, (String, Instant)>>,
     pending_login: Mutex<Option<Arc<Notify>>>,
+}
+
+/// Locks one of the cache's fields. Every change under these locks is a single insert or
+/// remove, so a lock poisoned by a panic elsewhere still guards consistent data.
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 fn credentials() -> Result<(&'static str, &'static str), String> {
@@ -135,16 +141,12 @@ async fn token_request(form: &[(&str, &str)]) -> Result<Value, String> {
 fn remember(cache: &TokenCache, account_id: &str, json: &Value) -> Option<String> {
     let token = json["access_token"].as_str()?.to_string();
     let ttl = json["expires_in"].as_u64().unwrap_or(3600);
-    cache
-        .tokens
-        .lock()
-        .unwrap()
-        .insert(account_id.to_string(), (token.clone(), Instant::now() + Duration::from_secs(ttl)));
+    lock(&cache.tokens).insert(account_id.to_string(), (token.clone(), Instant::now() + Duration::from_secs(ttl)));
     Some(token)
 }
 
 async fn access_token(cache: &TokenCache, account_id: &str) -> Result<String, String> {
-    if let Some((tok, exp)) = cache.tokens.lock().unwrap().get(account_id) {
+    if let Some((tok, exp)) = lock(&cache.tokens).get(account_id) {
         if *exp > Instant::now() + Duration::from_secs(60) {
             return Ok(tok.clone());
         }
@@ -199,7 +201,7 @@ async fn list_calendars(token: &str) -> Result<Vec<CalendarInfo>, String> {
     let mut out = Vec::new();
     let mut page: Option<String> = None;
     loop {
-        let mut url = url::Url::parse(&format!("{API}/users/me/calendarList")).unwrap();
+        let mut url = url::Url::parse(&format!("{API}/users/me/calendarList")).map_err(|e| e.to_string())?;
         url.query_pairs_mut().append_pair("maxResults", "250");
         if let Some(p) = &page {
             url.query_pairs_mut().append_pair("pageToken", p);
@@ -272,8 +274,10 @@ async fn calendar_events(token: &str, calendar_id: &str, time_min: &str, time_ma
     let mut out = Vec::new();
     let mut page: Option<String> = None;
     loop {
-        let mut url = url::Url::parse(API).unwrap();
-        url.path_segments_mut().unwrap().extend(["calendars", calendar_id, "events"]);
+        let mut url = url::Url::parse(API).map_err(|e| e.to_string())?;
+        url.path_segments_mut()
+            .map_err(|()| "Google Calendar API URL has no path".to_string())?
+            .extend(["calendars", calendar_id, "events"]);
         url.query_pairs_mut()
             .append_pair("singleEvents", "true") // expands recurring events server-side
             .append_pair("orderBy", "startTime")
@@ -334,7 +338,7 @@ pub async fn google_connect(app: AppHandle, cache: State<'_, TokenCache>) -> Res
     .map_err(|e| e.to_string())?;
 
     let cancel = Arc::new(Notify::new());
-    *cache.pending_login.lock().unwrap() = Some(cancel.clone());
+    *lock(&cache.pending_login) = Some(cancel.clone());
     app.opener().open_url(auth_url.as_str(), None::<&str>).map_err(|e| e.to_string())?;
 
     let code = tokio::select! {
@@ -342,7 +346,7 @@ pub async fn google_connect(app: AppHandle, cache: State<'_, TokenCache>) -> Res
         _ = cancel.notified() => Err("Google sign-in was cancelled".to_string()),
         _ = tokio::time::sleep(LOGIN_TIMEOUT) => Err("Google sign-in timed out".to_string()),
     };
-    *cache.pending_login.lock().unwrap() = None;
+    *lock(&cache.pending_login) = None;
     let code = code?;
 
     let json = token_request(&[
@@ -370,7 +374,7 @@ pub async fn google_connect(app: AppHandle, cache: State<'_, TokenCache>) -> Res
 
 #[tauri::command]
 pub fn google_cancel_connect(cache: State<'_, TokenCache>) {
-    if let Some(n) = cache.pending_login.lock().unwrap().take() {
+    if let Some(n) = lock(&cache.pending_login).take() {
         n.notify_one();
     }
 }
@@ -396,7 +400,7 @@ pub async fn google_get_events(
         let mut fetched = calendar_events(&token, cal_id, &time_min, &time_max).await;
         if matches!(&fetched, Err(e) if e.starts_with(AUTH_ERR)) {
             // Cached token was revoked early: refresh once and retry.
-            cache.tokens.lock().unwrap().remove(&account_id);
+            lock(&cache.tokens).remove(&account_id);
             token = access_token(&cache, &account_id).await?;
             fetched = calendar_events(&token, cal_id, &time_min, &time_max).await;
         }
@@ -411,7 +415,7 @@ pub async fn google_get_events(
 
 #[tauri::command]
 pub async fn google_disconnect(account_id: String, cache: State<'_, TokenCache>) -> Result<(), String> {
-    cache.tokens.lock().unwrap().remove(&account_id);
+    lock(&cache.tokens).remove(&account_id);
     if let Ok(Some(refresh)) = secrets::get(&account_id) {
         // Best effort: the local credential is removed even if Google can't be reached.
         if let Ok(c) = client() {
@@ -457,6 +461,20 @@ mod tests {
         });
         assert!(map_event(&cancelled, "c").is_none());
         assert!(map_event(&declined, "c").is_none());
+    }
+
+    #[test]
+    fn lock_survives_a_poisoned_mutex() {
+        let m = Arc::new(Mutex::new(1));
+        let poisoner = Arc::clone(&m);
+        let _ = std::thread::spawn(move || {
+            let _g = poisoner.lock();
+            panic!("poison the lock");
+        })
+        .join();
+        assert!(m.is_poisoned());
+        *lock(&m) += 1;
+        assert_eq!(*lock(&m), 2);
     }
 
     #[test]

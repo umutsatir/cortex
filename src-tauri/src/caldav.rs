@@ -195,14 +195,8 @@ async fn discover_calendars(client: &Client, email: &str, password: &str) -> Res
         r#"<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:current-user-principal/></d:prop></d:propfind>"#,
     ).await?;
 
-    let hrefs = xml_find_all(&xml, "href");
-    let principal_url = if let Some(p) = hrefs.iter().find(|h| h.contains("/principal")) {
-        absolute(p)
-    } else if final_url.contains("/principal") {
-        final_url
-    } else {
-        return Err("Could not find principal URL — check credentials".to_string());
-    };
+    let principal_url =
+        principal_url(&xml, final_url).ok_or_else(|| "Could not find principal URL — check credentials".to_string())?;
 
     // 2. Calendar home set
     let (xml, _) = dav(
@@ -210,12 +204,7 @@ async fn discover_calendars(client: &Client, email: &str, password: &str) -> Res
         r#"<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav"><d:prop><c:calendar-home-set/></d:prop></d:propfind>"#,
     ).await?;
 
-    let hrefs = xml_find_all(&xml, "href");
-    let home_url = hrefs
-        .iter()
-        .find(|h| h.contains("/calendars") || (h.len() > 5 && !h.contains("principal")))
-        .map(|h| absolute(h))
-        .unwrap_or_else(|| principal_url.replace("/principal/", "/calendars/"));
+    let home_url = home_url(&xml, &principal_url);
 
     // 3. Calendars (including Apple-specific calendar-color)
     let (xml, _) = dav(
@@ -223,8 +212,40 @@ async fn discover_calendars(client: &Client, email: &str, password: &str) -> Res
         r#"<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav" xmlns:i="http://apple.com/ns/ical/"><d:prop><d:displayname/><d:resourcetype/><c:supported-calendar-component-set/><i:calendar-color/></d:prop></d:propfind>"#,
     ).await?;
 
+    let calendars = parse_calendars(&xml);
+    if calendars.is_empty() {
+        return Err("No calendars found".to_string());
+    }
+    Ok(calendars)
+}
+
+/// The principal URL from the well-known PROPFIND: a `/principal` href in the body, or the
+/// URL iCloud redirected to when the body has none.
+fn principal_url(xml: &str, final_url: String) -> Option<String> {
+    let hrefs = xml_find_all(xml, "href");
+    if let Some(p) = hrefs.iter().find(|h| h.contains("/principal")) {
+        Some(absolute(p))
+    } else if final_url.contains("/principal") {
+        Some(final_url)
+    } else {
+        None
+    }
+}
+
+/// The calendar home set; guessed from the principal URL when the server names none.
+fn home_url(xml: &str, principal_url: &str) -> String {
+    xml_find_all(xml, "href")
+        .iter()
+        .find(|h| h.contains("/calendars") || (h.len() > 5 && !h.contains("principal")))
+        .map(|h| absolute(h))
+        .unwrap_or_else(|| principal_url.replace("/principal/", "/calendars/"))
+}
+
+/// Event calendars in a Depth-1 PROPFIND of the calendar home, skipping the home itself
+/// and reminder lists.
+fn parse_calendars(xml: &str) -> Vec<CalendarInfo> {
     let mut calendars = Vec::new();
-    for block in split_responses(&xml) {
+    for block in split_responses(xml) {
         let href = xml_find_first(&block, "href").unwrap_or_default();
         let name = xml_find_first(&block, "displayname").unwrap_or_default();
         if href.is_empty() || name.is_empty() {
@@ -252,10 +273,7 @@ async fn discover_calendars(client: &Client, email: &str, password: &str) -> Res
         let color = if color_raw.len() >= 7 && color_raw.starts_with('#') { color_raw[..7].to_string() } else { String::new() };
         calendars.push(CalendarInfo { id: absolute(&href), name, color });
     }
-    if calendars.is_empty() {
-        return Err("No calendars found".to_string());
-    }
-    Ok(calendars)
+    calendars
 }
 
 #[tauri::command]
@@ -339,4 +357,151 @@ pub async fn caldav_get_events(
     let mut seen = std::collections::HashSet::new();
     result.events.retain(|e| seen.insert((e.calendar_id.clone(), e.id.clone())));
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Shaped like iCloud's answer to the Depth-1 PROPFIND on the calendar home.
+    const CALENDARS_XML: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<multistatus xmlns="DAV:">
+  <response>
+    <href>/123/calendars/</href>
+    <propstat><prop><displayname>Home</displayname><resourcetype><collection/></resourcetype></prop></propstat>
+  </response>
+  <response>
+    <href>/123/calendars/work/</href>
+    <propstat><prop>
+      <displayname>Work &amp; Projects</displayname>
+      <resourcetype><collection/><calendar xmlns="urn:ietf:params:xml:ns:caldav"/></resourcetype>
+      <supported-calendar-component-set xmlns="urn:ietf:params:xml:ns:caldav"><comp name="VEVENT"/></supported-calendar-component-set>
+      <calendar-color xmlns="http://apple.com/ns/ical/" symbolic-color="custom">#1BADF8FF</calendar-color>
+    </prop></propstat>
+  </response>
+  <response>
+    <href>/123/calendars/tasks/</href>
+    <propstat><prop>
+      <displayname>Reminders</displayname>
+      <resourcetype><collection/><calendar xmlns="urn:ietf:params:xml:ns:caldav"/></resourcetype>
+      <supported-calendar-component-set xmlns="urn:ietf:params:xml:ns:caldav"><comp name="VTODO"/></supported-calendar-component-set>
+    </prop></propstat>
+  </response>
+  <response>
+    <href>/123/calendars/inbox/</href>
+    <propstat><prop><displayname>Inbox</displayname><resourcetype><collection/><schedule-inbox xmlns="urn:ietf:params:xml:ns:caldav"/></resourcetype></prop></propstat>
+  </response>
+  <response>
+    <href>https://p42-caldav.icloud.com/123/calendars/family/</href>
+    <propstat><prop>
+      <displayname>Family</displayname>
+      <resourcetype><collection/><calendar xmlns="urn:ietf:params:xml:ns:caldav"/></resourcetype>
+    </prop></propstat>
+  </response>
+</multistatus>"#;
+
+    #[test]
+    fn finds_elements_by_local_name_ignoring_prefix() {
+        let xml = r#"<d:multistatus xmlns:d="DAV:"><d:response><d:href>/a/</d:href></d:response><D:response><D:href> /b/ </D:href></D:response></d:multistatus>"#;
+        assert_eq!(xml_find_all(xml, "href"), vec!["/a/", "/b/"]);
+        assert_eq!(xml_find_first(xml, "href").as_deref(), Some("/a/"));
+        assert_eq!(xml_find_first(xml, "displayname"), None);
+    }
+
+    #[test]
+    fn unescapes_text_and_reads_cdata() {
+        let xml = "<r><calendar-data><![CDATA[BEGIN:VCALENDAR\nEND:VCALENDAR]]></calendar-data><n>A &amp; B</n></r>";
+        assert_eq!(xml_find_first(xml, "calendar-data").as_deref(), Some("BEGIN:VCALENDAR\nEND:VCALENDAR"));
+        assert_eq!(xml_find_first(xml, "n").as_deref(), Some("A & B"));
+    }
+
+    #[test]
+    fn skips_empty_elements() {
+        assert!(xml_find_all("<r><displayname></displayname><displayname/></r>", "displayname").is_empty());
+    }
+
+    #[test]
+    fn splits_prefixed_responses() {
+        let xml = r#"<d:multistatus xmlns:d="DAV:"><d:response><d:href>/1</d:href></d:response><D:response><D:href>/2</D:href></D:response></d:multistatus>"#;
+        let blocks = split_responses(xml);
+        assert_eq!(blocks.len(), 2);
+        assert!(blocks[0].starts_with("<d:response>") && blocks[0].ends_with("</d:response>"));
+        assert_eq!(xml_find_first(&blocks[1], "href").as_deref(), Some("/2"));
+    }
+
+    #[test]
+    fn splits_default_namespace_responses_and_skips_lookalikes() {
+        let xml = r#"<multistatus xmlns="DAV:"><response xmlns="DAV:"><href>/1</href></response><responsedescription>x</responsedescription><response><href>/2</href></response></multistatus>"#;
+        let blocks = split_responses(xml);
+        assert_eq!(blocks.len(), 2);
+        assert_eq!(xml_find_first(&blocks[0], "href").as_deref(), Some("/1"));
+        assert_eq!(xml_find_first(&blocks[1], "href").as_deref(), Some("/2"));
+    }
+
+    #[test]
+    fn stops_at_an_unterminated_response() {
+        assert!(split_responses("<multistatus><response><href>/1</href>").is_empty());
+    }
+
+    #[test]
+    fn makes_hrefs_absolute() {
+        assert_eq!(absolute("/123/calendars/"), "https://caldav.icloud.com/123/calendars/");
+        assert_eq!(absolute("https://p42-caldav.icloud.com/x/"), "https://p42-caldav.icloud.com/x/");
+    }
+
+    #[test]
+    fn finds_principal_in_body_or_redirect() {
+        let body = r#"<multistatus xmlns="DAV:"><response><href>/</href><propstat><prop><current-user-principal><href>/123/principal/</href></current-user-principal></prop></propstat></response></multistatus>"#;
+        assert_eq!(
+            principal_url(body, "https://caldav.icloud.com/".into()).as_deref(),
+            Some("https://caldav.icloud.com/123/principal/")
+        );
+        let empty = r#"<multistatus xmlns="DAV:"><response><href>/</href></response></multistatus>"#;
+        assert_eq!(
+            principal_url(empty, "https://p42-caldav.icloud.com/123/principal/".into()).as_deref(),
+            Some("https://p42-caldav.icloud.com/123/principal/")
+        );
+        assert_eq!(principal_url(empty, "https://caldav.icloud.com/".into()), None);
+    }
+
+    #[test]
+    fn finds_calendar_home_or_guesses_it() {
+        let principal = "https://caldav.icloud.com/123/principal/";
+        let body = r#"<multistatus xmlns="DAV:"><response><href>/123/principal/</href><propstat><prop><calendar-home-set xmlns="urn:ietf:params:xml:ns:caldav"><href xmlns="DAV:">https://p42-caldav.icloud.com:443/123/calendars/</href></calendar-home-set></prop></propstat></response></multistatus>"#;
+        assert_eq!(home_url(body, principal), "https://p42-caldav.icloud.com:443/123/calendars/");
+        let no_home = r#"<multistatus xmlns="DAV:"><response><href>/123/principal/</href></response></multistatus>"#;
+        assert_eq!(home_url(no_home, principal), "https://caldav.icloud.com/123/calendars/");
+    }
+
+    #[test]
+    fn parses_event_calendars_only() {
+        let cals = parse_calendars(CALENDARS_XML);
+        let ids: Vec<&str> = cals.iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            vec!["https://caldav.icloud.com/123/calendars/work/", "https://p42-caldav.icloud.com/123/calendars/family/"]
+        );
+        assert_eq!(cals[0].name, "Work & Projects");
+        assert_eq!(cals[0].color, "#1BADF8");
+        assert_eq!(cals[1].color, "");
+    }
+
+    #[test]
+    fn recognises_prefixed_calendar_resource_type() {
+        let xml = r#"<d:multistatus xmlns:d="DAV:" xmlns:cal="urn:ietf:params:xml:ns:caldav"><d:response><d:href>/1/calendars/home/</d:href><d:propstat><d:prop><d:displayname>Home</d:displayname><d:resourcetype><d:collection/><cal:calendar/></d:resourcetype></d:prop></d:propstat></d:response></d:multistatus>"#;
+        let cals = parse_calendars(xml);
+        assert_eq!(cals.len(), 1);
+        assert_eq!(cals[0].name, "Home");
+    }
+
+    #[test]
+    fn normalises_account_id() {
+        assert_eq!(account_id("  Me@iCloud.com "), "apple:me@icloud.com");
+    }
+
+    #[test]
+    fn formats_caldav_time_in_utc() {
+        let dt = DateTime::parse_from_rfc3339("2026-03-10T10:05:09+03:00").expect("valid date").with_timezone(&Utc);
+        assert_eq!(caldav_time(&dt), "20260310T070509Z");
+    }
 }

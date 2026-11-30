@@ -78,15 +78,17 @@ pub fn tray_update(app: AppHandle, visible: bool, title: Option<String>, labels:
     tray.set_visible(visible).map_err(|e| e.to_string())
 }
 
+/// Parses the frontend's shortcut string; the error is the code the frontend expects.
+fn parse_shortcut(s: &str) -> Result<Shortcut, String> {
+    s.parse::<Shortcut>().map_err(|_| "invalid".to_string())
+}
+
 /// Sets the quick-add shortcut ("Alt+Space", "Super+Shift+KeyK"), or turns it off with
 /// `None`. Errors: "invalid" for keys that can't be parsed, "taken" when macOS won't give
 /// them to us (another app already uses them); the shortcut is then off.
 #[tauri::command]
 pub fn set_quick_shortcut(app: AppHandle, shortcut: Option<String>) -> Result<(), String> {
-    let wanted = match shortcut.as_deref() {
-        Some(s) => Some(s.parse::<Shortcut>().map_err(|_| "invalid".to_string())?),
-        None => None,
-    };
+    let wanted = shortcut.as_deref().map(parse_shortcut).transpose()?;
     let mut current = QUICK_SHORTCUT.lock().map_err(|e| e.to_string())?;
     if *current == wanted {
         return Ok(());
@@ -100,4 +102,29 @@ pub fn set_quick_shortcut(app: AppHandle, shortcut: Option<String>) -> Result<()
         *current = Some(sc);
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tauri_plugin_global_shortcut::{Code, Modifiers};
+
+    #[test]
+    fn parses_the_frontends_shortcut_strings() {
+        assert_eq!(parse_shortcut("Alt+Space"), Ok(Shortcut::new(Some(Modifiers::ALT), Code::Space)));
+        assert_eq!(
+            parse_shortcut("Super+Shift+KeyK"),
+            Ok(Shortcut::new(Some(Modifiers::SUPER | Modifiers::SHIFT), Code::KeyK))
+        );
+        assert_eq!(
+            parse_shortcut("Control+Alt+Digit1"),
+            Ok(Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Digit1))
+        );
+    }
+
+    #[test]
+    fn rejects_unparseable_keys_as_invalid() {
+        assert_eq!(parse_shortcut("nonsense"), Err("invalid".to_string()));
+        assert_eq!(parse_shortcut("Alt+"), Err("invalid".to_string()));
+    }
 }
