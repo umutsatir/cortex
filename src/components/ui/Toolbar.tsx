@@ -26,14 +26,8 @@ export function Toolbar({ children, paddingLeft = 16, paddingRight = 12 }: {
     <div
       data-tauri-drag-region
       onPointerDown={startWindowDrag}
-      className="flex items-center gap-2 flex-shrink-0 select-none"
-      style={{
-        height: TOOLBAR_H,
-        paddingLeft,
-        paddingRight,
-        borderBottom: '1px solid var(--border)',
-        background: 'var(--surface)',
-      }}
+      className="flex items-center gap-2 flex-shrink-0 select-none border-b border-[var(--border)] bg-[var(--surface)]"
+      style={{ height: TOOLBAR_H, paddingLeft, paddingRight }}
     >
       {children}
     </div>
@@ -57,11 +51,10 @@ export function IconButton({ onClick, title, hint, shortcut, active = false, ton
       onClick={onClick}
       aria-label={title}
       aria-pressed={active}
-      className="cx-press flex items-center justify-center flex-shrink-0 hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]"
+      className="cx-press flex items-center justify-center flex-shrink-0 hover:bg-[var(--surface-hover)] hover:text-[var(--ink)] rounded-[var(--radius-sm)]"
       style={{
         width: size,
         height: size,
-        borderRadius: 'var(--radius-sm)',
         color: tone ?? (active ? 'var(--accent-hover)' : 'var(--ink-secondary)'),
         background: active ? 'var(--accent-soft)' : undefined,
       }}
@@ -79,9 +72,8 @@ export function PillButton({ onClick, active = false, children }: {
   return (
     <button
       onClick={onClick}
-      className="cx-press flex-shrink-0 px-2.5 h-7 text-[12px] font-medium hover:border-[var(--border-strong)] hover:-translate-y-px"
+      className="cx-press flex-shrink-0 px-2.5 h-7 text-[12px] font-medium hover:border-[var(--border-strong)] hover:-translate-y-px rounded-[var(--radius-sm)]"
       style={{
-        borderRadius: 'var(--radius-sm)',
         border: `1px solid ${active ? 'var(--accent-line)' : 'var(--border)'}`,
         background: active ? 'var(--accent-soft)' : 'var(--surface)',
         color: active ? 'var(--accent-hover)' : 'var(--ink-body)',
@@ -126,8 +118,7 @@ export function ViewSwitcher() {
   ];
   return (
     <div
-      className="flex items-center gap-0.5 p-[3px] flex-shrink-0"
-      style={{ background: 'var(--surface-hover)', borderRadius: 'var(--radius-sm)' }}
+      className="flex items-center gap-0.5 p-[3px] flex-shrink-0 bg-[var(--surface-hover)] rounded-[var(--radius-sm)]"
       role="tablist"
     >
       {items.map((it) => {
