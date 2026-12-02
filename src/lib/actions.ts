@@ -39,6 +39,7 @@ export async function addTaskFromText(
   if (!p.title) return null;
   const extras: Partial<Task> = { ...defaults };
   if (p.date) extras.scheduled_date = p.date;
+  if (p.due) extras.due_date = p.due;
   if (p.minutes) extras.estimated_minutes = p.minutes;
   if (p.priority) extras.priority = p.priority;
   if (p.labelName) extras.label = labelIdFor(p.labelName);

@@ -22,6 +22,7 @@ Rapor haftaya salı 2 saat !yüksek
 | What     | Examples                                                                                                                                                         |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Day      | `today`, `tomorrow`, `friday`, `next friday`, `in 3 days`, `next week`, `3 dec`, `12.05` · `bugün`, `yarın`, `cuma`, `haftaya salı`, `3 gün sonra`, `gelecek ay` |
+| Deadline | `until 5.12`, `due friday`, `deadline dec 5` · `5.12'ye kadar`, `cumaya kadar`, `5 aralığa kadar` — sets the due date, not the day                               |
 | Time     | `14:00`, `14.30`, `3pm`, `10.30pm`, `at 9` · `saat 3`, `sabah 9`, `akşam 8`, `gece 11`                                                                           |
 | Duration | `45m`, `1h30m`, `1.5h` · `45dk`, `2 saat`                                                                                                                        |
 | Priority | `p1` `p2` `p3`, `!high`, `!!`, `!yüksek`                                                                                                                         |

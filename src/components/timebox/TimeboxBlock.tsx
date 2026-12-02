@@ -8,6 +8,7 @@ import { formatDurationCompact, formatTimeStr } from '../../lib/format';
 import { useT } from '../../hooks/useT';
 import type { BlockColor } from '../../lib/blockColor';
 import { HOUR_PX, SLOT_MIN, minutesToTime, timeToMinutes } from '../../lib/time';
+import { blockTextLayout } from '../../lib/timeboxLayout';
 import type { Task } from '../../types';
 
 interface Props {
@@ -36,6 +37,7 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
   const endMin = resizeEnd ?? timeToMinutes(task.timebox_end);
   const endStr = minutesToTime(endMin);
   const height = Math.max(((endMin - startMin) / 60) * HOUR_PX, 24);
+  const { titleLines, showMeta } = blockTextLayout(height);
 
   const completedStyle: BlockColor = task.is_completed
     ? {
@@ -112,9 +114,16 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
           )}
         </button>
         <span
-          className={`flex-1 min-w-0 text-[13px] font-semibold leading-[18px] cursor-pointer hover:underline ${task.is_completed ? 'line-through' : ''}`}
-          style={{ color: completedStyle.text }}
-          onPointerDown={(e) => e.stopPropagation()}
+          className={`flex-1 min-w-0 text-[13px] font-semibold leading-[18px] cursor-pointer hover:underline overflow-hidden break-words ${task.is_completed ? 'line-through' : ''}`}
+          // Clamped to the lines that fit, so the time row below is never cut in half.
+          style={{
+            color: completedStyle.text,
+            display: '-webkit-box',
+            WebkitBoxOrient: 'vertical',
+            WebkitLineClamp: titleLines,
+          }}
+          // No pointerdown guard: the title must pick the block up too. A plain click still opens
+          // the task, since dragging only starts after 5px of movement.
           onClick={(e) => {
             e.stopPropagation();
             selectTask(task.id);
@@ -138,7 +147,7 @@ export function TimeboxBlock({ task, color, lang = 'en' }: Props) {
         </button>
       </div>
 
-      {height > 40 && (
+      {showMeta && (
         <div className="flex items-center gap-1.5 pl-5 mt-0.5">
           <span className="text-[12px] font-medium tabular-nums" style={{ color: completedStyle.meta }}>
             {formatTimeStr(task.timebox_start!, timeFormat, lang)} – {formatTimeStr(endStr, timeFormat, lang)}

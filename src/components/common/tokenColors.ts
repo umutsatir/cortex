@@ -4,6 +4,7 @@ import { findLabelBySlug } from '../../store/labelStore';
 /** One hue per kind of keyword, shared by the chips and the highlighted text. */
 const KIND_COLOR: Record<ParsedToken['kind'], string> = {
   date: '#2563EB',
+  due: '#EA580C',
   time: '#7C3AED',
   duration: '#0D9488',
   repeat: '#DB2777',

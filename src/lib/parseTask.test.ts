@@ -161,4 +161,31 @@ describe('parseTask', () => {
     expect(p('Ders salı günü')).toMatchObject({ title: 'Ders', date: '2026-12-01' });
     expect(p('Sunum yarına')).toMatchObject({ title: 'Sunum', date: '2026-11-27' });
   });
+
+  it('reads deadlines without scheduling the task', () => {
+    // now: Thursday 2026-11-26
+    expect(p('Report until 5.12')).toMatchObject({ title: 'Report', due: '2026-12-05', date: null });
+    expect(p('Report due friday')).toMatchObject({ title: 'Report', due: '2026-11-27', date: null });
+    expect(p('Report deadline dec 5')).toMatchObject({ title: 'Report', due: '2026-12-05' });
+    expect(p('Report till tomorrow')).toMatchObject({ title: 'Report', due: '2026-11-27' });
+    expect(p("Rapor 5.12'ye kadar")).toMatchObject({ title: 'Rapor', due: '2026-12-05', date: null });
+    expect(p('Rapor 5 aralığa kadar')).toMatchObject({ title: 'Rapor', due: '2026-12-05' });
+    expect(p('Rapor cumaya kadar')).toMatchObject({ title: 'Rapor', due: '2026-11-27' });
+    expect(p('Sunum yarına kadar')).toMatchObject({ title: 'Sunum', due: '2026-11-27' });
+  });
+
+  it('keeps the day to do it apart from the deadline', () => {
+    // now: Thursday 2026-11-26
+    expect(p('Rapor yarın 14:00 cumaya kadar')).toMatchObject({
+      title: 'Rapor',
+      date: '2026-11-27',
+      due: '2026-11-27',
+      time: '14:00',
+    });
+    expect(p('Report tomorrow until 5.12')).toMatchObject({ title: 'Report', date: '2026-11-27', due: '2026-12-05' });
+    const r = p('Report until 5.12');
+    expect(r.tokens.find((x) => x.kind === 'due')?.text).toBe('until 5.12');
+    // "kadar" alone isn't a deadline
+    expect(p('Ne kadar sürer').due).toBe(null);
+  });
 });

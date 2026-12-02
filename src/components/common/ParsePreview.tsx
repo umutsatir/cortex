@@ -51,6 +51,16 @@ const I = {
       <path d="M1 4.2h8M3.3 1v2M6.7 1v2" stroke="currentColor" strokeLinecap="round" />
     </svg>
   ),
+  due: (
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+      <path
+        d="M2 9.5V1.2M2 1.5h5.6L6.4 3.6l1.2 2.1H2"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  ),
   time: (
     <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
       <circle cx="5" cy="5" r="4" stroke="currentColor" />
@@ -80,16 +90,21 @@ export function ParsePreview({ parsed, compact = false }: { parsed: ParsedTask |
   if (!parsed) return null;
 
   const chips: { key: string; icon: React.ReactNode; text: string; color?: string }[] = [];
+  const dayText = (date: string) => {
+    if (date === todayYmd()) return t('Today');
+    if (date === toYmd(addDays(new Date(), 1))) return t('Tomorrow');
+    return format(parseISO(date), 'EEE, d MMM', { locale });
+  };
   if (parsed.date) {
-    const today = todayYmd();
-    const tomorrow = toYmd(addDays(new Date(), 1));
-    const text =
-      parsed.date === today
-        ? t('Today')
-        : parsed.date === tomorrow
-          ? t('Tomorrow')
-          : format(parseISO(parsed.date), 'EEE, d MMM', { locale });
-    chips.push({ key: 'date', icon: I.date, text: text, color: tokenColor('date', parsed) });
+    chips.push({ key: 'date', icon: I.date, text: dayText(parsed.date), color: tokenColor('date', parsed) });
+  }
+  if (parsed.due) {
+    chips.push({
+      key: 'due',
+      icon: I.due,
+      text: `${t('Due')} ${dayText(parsed.due)}`,
+      color: tokenColor('due', parsed),
+    });
   }
   if (parsed.time)
     chips.push({

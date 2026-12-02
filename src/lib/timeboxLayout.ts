@@ -70,3 +70,19 @@ export function nowScrollTop(date: string, now: Date): number | null {
   const line = nowLine(date, now);
   return line ? Math.max(0, line.offset - NOW_SCROLL_MARGIN) : null;
 }
+
+/** A task block's fixed parts: 1px border and 6px padding, top and bottom. */
+const BLOCK_CHROME_PX = 14;
+const TITLE_LINE_PX = 18;
+/** The time row under the title: its 18px line plus the 2px gap and 2px margin above it. */
+const META_ROW_PX = 22;
+
+/**
+ * What fits in a task block of `heightPx`: the time row only when it fits whole under at
+ * least one title line, and as many title lines as are left (the rest is clamped with "…").
+ */
+export function blockTextLayout(heightPx: number): { titleLines: number; showMeta: boolean } {
+  const showMeta = heightPx >= BLOCK_CHROME_PX + TITLE_LINE_PX + META_ROW_PX;
+  const room = heightPx - BLOCK_CHROME_PX - (showMeta ? META_ROW_PX : 0);
+  return { titleLines: Math.max(1, Math.floor(room / TITLE_LINE_PX)), showMeta };
+}

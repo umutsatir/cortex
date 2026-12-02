@@ -5,7 +5,7 @@ import type { Priority, Recurrence } from '../types';
 import { toYmd } from './date';
 import { pad2 } from './time';
 
-export type TokenKind = 'date' | 'time' | 'duration' | 'label' | 'priority' | 'repeat';
+export type TokenKind = 'date' | 'due' | 'time' | 'duration' | 'label' | 'priority' | 'repeat';
 
 export interface ParsedToken {
   kind: TokenKind;
@@ -18,6 +18,8 @@ export interface ParsedToken {
 export interface ParsedTask {
   title: string;
   date: string | null; // YYYY-MM-DD
+  /** Deadline: "until 5.12", "due friday", "5 aralığa kadar". */
+  due: string | null;
   time: string | null; // HH:MM
   minutes: number | null;
   labelName: string | null;
@@ -50,7 +52,7 @@ const WEEKDAY_WORDS =
   'cumartesi|pazartesi|wednesday|thursday|saturday|çarşamba|carsamba|perşembe|persembe|tuesday|monday|friday|sunday|thurs|tues|pazar|cuma|salı|sali|mon|tue|wed|thu|fri';
 
 const MONTHS: [RegExp, number][] = [
-  [/^(jan|january|ocak|oca)$/i, 1],
+  [/^(jan|january|ocak|ocağ|oca)$/i, 1],
   [/^(feb|february|şubat|subat|şub)$/i, 2],
   [/^(mar|march|mart)$/i, 3],
   [/^(apr|april|nisan|nis)$/i, 4],
@@ -61,10 +63,10 @@ const MONTHS: [RegExp, number][] = [
   [/^(sep|sept|september|eylül|eylul|eyl)$/i, 9],
   [/^(oct|october|ekim|eki)$/i, 10],
   [/^(nov|november|kasım|kasim|kas)$/i, 11],
-  [/^(dec|december|aralık|aralik|ara)$/i, 12],
+  [/^(dec|december|aralık|aralığ|aralik|ara)$/i, 12],
 ];
 const MONTH_WORDS =
-  'january|february|march|april|june|july|august|september|october|november|december|ocak|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralik|jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec';
+  'january|february|march|april|june|july|august|september|october|november|december|ocak|ocağ|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralığ|aralik|jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec';
 
 const SMALL_NUMBERS: Record<string, number> = {
   a: 1,
@@ -132,11 +134,87 @@ function dayMonth(now: Date, day: number, month: number, year?: number): string 
   return toYmd(d);
 }
 
+/** Any Turkish case ending before "kadar": "cumaya", "5.12'ye", "aralığa" (aralığ + a). */
+const TR_CASE_ENDING = "[a-zçğıöşü'’]*";
+
+interface DateRule {
+  /** Regex source; its groups start at 2 (group 1 is the leading boundary). */
+  pattern: string;
+  resolve: (m: RegExpMatchArray, now: Date, opts: ParseOptions) => string | null;
+}
+
+/** Ways to say a day, tried in order. Used for the day to do a task and for its deadline. */
+const DATE_RULES: DateRule[] = [
+  // Relative: "in 3 days", "3 days later", "3 gün sonra", "2 hafta sonra", "in a month"
+  { pattern: `in\\s+${NUMBER}\\s+(days?|weeks?|months?)`, resolve: (m, now) => shift(now, toNumber(m[2]), m[3]) },
+  {
+    pattern: `${NUMBER}\\s+(days?|weeks?|months?|gün|gun|hafta|ay)\\s+(?:later|from\\s+now|sonra)`,
+    resolve: (m, now) => shift(now, toNumber(m[2]), m[3]),
+  },
+  // "next friday", "gelecek cuma", "haftaya salı"
+  {
+    pattern: `${ON}(?:next|gelecek|haftaya|önümüzdeki|onumuzdeki)\\s+(${WEEKDAY_WORDS})${DAY_SUFFIX}`,
+    resolve: (m, now) => {
+      const wd = weekdayNum(m[2]);
+      return wd === null ? null : weekdayNextWeek(now, wd);
+    },
+  },
+  // "next week" / "haftaya": a week from today; "next month" / "gelecek ay": a month from today
+  {
+    pattern: '(next\\s+week|haftaya(?:\\s+bugün)?|gelecek\\s+hafta|önümüzdeki\\s+hafta|onumuzdeki\\s+hafta)',
+    resolve: (_m, now) => toYmd(addDays(now, 7)),
+  },
+  {
+    pattern: '(next\\s+month|gelecek\\s+ay|önümüzdeki\\s+ay|onumuzdeki\\s+ay)',
+    resolve: (_m, now) => toYmd(addMonths(now, 1)),
+  },
+  {
+    pattern: '(day\\s+after\\s+tomorrow|öbür\\s*gün|obur\\s*gun|ertesi\\s+gün)',
+    resolve: (_m, now) => toYmd(addDays(now, 2)),
+  },
+  { pattern: ON + '(today|bugün|bugun)', resolve: (_m, now) => toYmd(now) },
+  { pattern: ON + '(tomorrow|tmrw|tmr|yarın|yarin|yarına|yarina)', resolve: (_m, now) => toYmd(addDays(now, 1)) },
+  {
+    pattern: `${ON}(${WEEKDAY_WORDS})${DAY_SUFFIX}`,
+    resolve: (m, now) => {
+      const wd = weekdayNum(m[2]);
+      return wd === null ? null : nextWeekday(now, wd);
+    },
+  },
+  // "3 dec", "3 aralık"
+  {
+    pattern: `${ON}(\\d{1,2})\\s+(${MONTH_WORDS})`,
+    resolve: (m, now) => {
+      const mo = monthNum(m[3]);
+      return mo ? dayMonth(now, Number(m[2]), mo) : null;
+    },
+  },
+  // "dec 3"
+  {
+    pattern: `${ON}(${MONTH_WORDS})\\s+(\\d{1,2})`,
+    resolve: (m, now) => {
+      const mo = monthNum(m[2]);
+      return mo ? dayMonth(now, Number(m[3]), mo) : null;
+    },
+  },
+  // 12/05, 12.05, 12/05/2027 — a dotted pair that can't be a date may still be a time (14.30).
+  {
+    pattern: '(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?',
+    resolve: (m, now, opts) => {
+      const a = Number(m[2]);
+      const b = Number(m[3]);
+      const [day, month] = opts.monthFirst && m[0].includes('/') ? [b, a] : [a, b];
+      return dayMonth(now, day, month, m[4] ? Number(m[4]) : undefined);
+    },
+  },
+];
+
 export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   const now = opts.now ?? new Date();
   const out: ParsedTask = {
     title: '',
     date: null,
+    due: null,
     time: null,
     minutes: null,
     labelName: null,
@@ -161,6 +239,20 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
       s = s.slice(0, start) + ' '.repeat(end - start) + s.slice(end);
       return;
     }
+  };
+
+  /** The first date rule that matches `wrap(pattern)`, removed from the text as a `kind` token. */
+  const takeDate = (wrap: (pattern: string) => string, kind: TokenKind): string | null => {
+    const hit = { date: null as string | null };
+    for (const rule of DATE_RULES) {
+      take(wrap(rule.pattern), kind, (m) => {
+        const date = rule.resolve(m, now, opts);
+        if (!date) return false;
+        hit.date = date;
+      });
+      if (hit.date) break;
+    }
+    return hit.date;
   };
 
   // Repeat — "every monday" also sets the first date.
@@ -238,92 +330,11 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
     );
   }
 
-  // Date
-  // Relative: "in 3 days", "3 days later", "3 gün sonra", "2 hafta sonra", "in a month"
-  take(`in\\s+${NUMBER}\\s+(days?|weeks?|months?)`, 'date', (m) => {
-    const d = shift(now, toNumber(m[2]), m[3]);
-    if (!d) return false;
-    out.date = d;
-  });
-  if (!out.date) {
-    take(`${NUMBER}\\s+(days?|weeks?|months?|gün|gun|hafta|ay)\\s+(?:later|from\\s+now|sonra)`, 'date', (m) => {
-      const d = shift(now, toNumber(m[2]), m[3]);
-      if (!d) return false;
-      out.date = d;
-    });
-  }
-  // "next friday", "gelecek cuma", "haftaya salı"
-  if (!out.date) {
-    take(`${ON}(?:next|gelecek|haftaya|önümüzdeki|onumuzdeki)\\s+(${WEEKDAY_WORDS})${DAY_SUFFIX}`, 'date', (m) => {
-      const wd = weekdayNum(m[2]);
-      if (wd === null) return false;
-      out.date = weekdayNextWeek(now, wd);
-    });
-  }
-  // "next week" / "haftaya": a week from today; "next month" / "gelecek ay": a month from today
-  if (!out.date) {
-    take(
-      '(next\\s+week|haftaya(?:\\s+bugün)?|gelecek\\s+hafta|önümüzdeki\\s+hafta|onumuzdeki\\s+hafta)',
-      'date',
-      () => {
-        out.date = toYmd(addDays(now, 7));
-      },
-    );
-  }
-  if (!out.date) {
-    take('(next\\s+month|gelecek\\s+ay|önümüzdeki\\s+ay|onumuzdeki\\s+ay)', 'date', () => {
-      out.date = toYmd(addMonths(now, 1));
-    });
-  }
-  if (!out.date) {
-    take('(day\\s+after\\s+tomorrow|öbür\\s*gün|obur\\s*gun|ertesi\\s+gün)', 'date', () => {
-      out.date = toYmd(addDays(now, 2));
-    });
-  }
-  if (!out.date)
-    take(ON + '(today|bugün|bugun)', 'date', () => {
-      out.date = toYmd(now);
-    });
-  if (!out.date)
-    take(ON + '(tomorrow|tmrw|tmr|yarın|yarin|yarına|yarina)', 'date', () => {
-      out.date = toYmd(addDays(now, 1));
-    });
-  if (!out.date) {
-    take(`${ON}(${WEEKDAY_WORDS})${DAY_SUFFIX}`, 'date', (m) => {
-      const wd = weekdayNum(m[2]);
-      if (wd === null) return false;
-      out.date = nextWeekday(now, wd);
-    });
-  }
-  if (!out.date) {
-    // "3 dec", "3 aralık"
-    take(`${ON}(\\d{1,2})\\s+(${MONTH_WORDS})`, 'date', (m) => {
-      const mo = monthNum(m[3]);
-      const d = mo ? dayMonth(now, Number(m[2]), mo) : null;
-      if (!d) return false;
-      out.date = d;
-    });
-  }
-  if (!out.date) {
-    // "dec 3"
-    take(`${ON}(${MONTH_WORDS})\\s+(\\d{1,2})`, 'date', (m) => {
-      const mo = monthNum(m[2]);
-      const d = mo ? dayMonth(now, Number(m[3]), mo) : null;
-      if (!d) return false;
-      out.date = d;
-    });
-  }
-  if (!out.date) {
-    // 12/05, 12.05, 12/05/2027 — a dotted pair that can't be a date may still be a time (14.30).
-    take('(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?', 'date', (m) => {
-      const a = Number(m[2]);
-      const b = Number(m[3]);
-      const [day, month] = opts.monthFirst && m[0].includes('/') ? [b, a] : [a, b];
-      const d = dayMonth(now, day, month, m[4] ? Number(m[4]) : undefined);
-      if (!d) return false;
-      out.date = d;
-    });
-  }
+  // Deadline first ("until 5.12", "cumaya kadar"), so its date isn't read as the day to do it.
+  out.due =
+    takeDate((p) => `(?:until|till|due|deadline)\\s+${p}`, 'due') ??
+    takeDate((p) => `${p}${TR_CASE_ENDING}\\s+kadar`, 'due');
+  if (!out.date) out.date = takeDate((p) => p, 'date');
 
   // Other times
   if (!out.time)

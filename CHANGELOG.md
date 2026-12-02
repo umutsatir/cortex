@@ -4,6 +4,24 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.5.2 — 2026-12-02
+
+### New
+- **Deadlines in quick add.** Type `until 5.12`, `due friday` or `deadline dec 5` in the add box (N or ⌥Space) to set the due date without moving the day you'll do it. Works with both: "Report tomorrow 14:00 until 5.12". An orange "Due" chip shows what was understood.
+
+### Fixed
+- **Timebox blocks no longer cut text in half.** Long titles get as many lines as the block fits and end with "…"; the time row shows in full or not at all.
+- **Drag a timebox block by its title.** Only the space around the title could be grabbed before. A click on the title still opens the task.
+
+---
+
+### Yeni
+- **Hızlı eklemede son tarih.** Ekleme kutusuna (N veya ⌥Space) `5.12'ye kadar`, `cumaya kadar` veya `5 aralığa kadar` yazınca, görevin yapılacağı gün değişmeden son tarihi ayarlanıyor. İkisi birlikte de yazılabiliyor: "Rapor yarın 14:00 5 aralığa kadar". Turuncu bir "Bitiş" etiketi neyin anlaşıldığını gösteriyor.
+
+### Düzeltmeler
+- **Zaman çizelgesindeki bloklarda yazı artık yarıdan kesilmiyor.** Uzun başlıklar bloğa sığdığı kadar satırla gösterilip "…" ile bitiyor; saat satırı ya tam görünüyor ya hiç görünmüyor.
+- **Zaman çizelgesi bloğunu başlığından sürükle.** Önceden sadece başlığın çevresinden tutulabiliyordu. Başlığa tıklamak yine görevi açıyor.
+
 ## v0.5.1 — 2026-11-30
 
 ### Fixed

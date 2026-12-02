@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blockBox, layoutTimebox, nowLine, nowScrollTop, previewMinutes } from './timeboxLayout';
+import { blockBox, blockTextLayout, layoutTimebox, nowLine, nowScrollTop, previewMinutes } from './timeboxLayout';
 import type { DayEvent } from './calendarEvents';
 import type { Task } from '../types';
 
@@ -100,5 +100,23 @@ describe('nowScrollTop', () => {
   it('is null on other days and outside the grid', () => {
     expect(nowScrollTop('2026-11-29', new Date(2026, 10, 30, 9, 30))).toBeNull();
     expect(nowScrollTop('2026-11-30', new Date(2026, 10, 30, 5, 0))).toBeNull();
+  });
+});
+
+describe('blockTextLayout', () => {
+  it('keeps the time row whole and clamps the title to what is left', () => {
+    expect(blockTextLayout(60)).toEqual({ titleLines: 1, showMeta: true }); // 1 hour
+    expect(blockTextLayout(90)).toEqual({ titleLines: 3, showMeta: true }); // 1.5 hours
+    expect(blockTextLayout(120)).toEqual({ titleLines: 4, showMeta: true }); // 2 hours
+  });
+
+  it('drops the time row when it would be cut off', () => {
+    expect(blockTextLayout(54)).toEqual({ titleLines: 1, showMeta: true });
+    expect(blockTextLayout(53)).toEqual({ titleLines: 2, showMeta: false });
+    expect(blockTextLayout(45)).toEqual({ titleLines: 1, showMeta: false }); // 45 minutes
+  });
+
+  it('always shows at least one title line', () => {
+    expect(blockTextLayout(24)).toEqual({ titleLines: 1, showMeta: false });
   });
 });
