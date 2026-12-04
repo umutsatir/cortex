@@ -12,6 +12,7 @@ import {
   planMyDay,
   undoLast,
 } from '../lib/actions';
+import { openWeeklyReview } from '../lib/appEvents';
 import { fold, jumpDate, matchByTitle, matchTasks, type PaletteItem } from '../lib/palette';
 import type { Task } from '../types';
 import { useT } from './useT';
@@ -145,6 +146,7 @@ function commandItems({ tasks, today, close, t, onOpenStats }: CommandDeps): Pal
       }),
     },
     { id: 'stats', group: 'Actions', title: t('Stats'), run: close(onOpenStats) },
+    { id: 'review', group: 'Actions', title: t('Weekly review'), run: close(() => openWeeklyReview()) },
     {
       id: 'refresh',
       group: 'Actions',

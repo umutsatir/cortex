@@ -16,10 +16,12 @@ import { Toaster } from '../common/Toaster';
 import { QuickOverlay } from '../quick/QuickOverlay';
 import { CommandPalette } from '../common/CommandPalette';
 import { StatsDialog } from '../common/StatsDialog';
+import { WeeklyReviewDialog } from '../review/WeeklyReviewDialog';
 import { useBackground } from '../../hooks/useBackground';
 import { useAppDnd } from '../../hooks/useAppDnd';
 import { useAppEvents } from '../../hooks/useAppEvents';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
+import { useWeeklyReview } from '../../hooks/useWeeklyReview';
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
 // mode="wait", which also waits for every exit animation inside the old view (side panels,
@@ -43,14 +45,18 @@ export function AppShell() {
   const { activeTask, contextProps } = useAppDnd();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  // Open with the week to show (undefined = the current one), closed when null.
+  const [review, setReview] = useState<{ week?: string } | null>(null);
   const togglePalette = useCallback(() => setPaletteOpen((v) => !v), []);
   const showStats = useCallback(() => setStatsOpen(true), []);
+  const showReview = useCallback((week?: string) => setReview({ week }), []);
 
   useEffect(() => {
     init();
   }, [init]);
   useBackground();
-  useAppEvents(showStats);
+  useAppEvents(showStats, showReview);
+  useWeeklyReview();
   useGlobalShortcuts(togglePalette);
 
   return (
@@ -129,6 +135,7 @@ export function AppShell() {
           <CommandPalette key="palette" onClose={() => setPaletteOpen(false)} onOpenStats={() => setStatsOpen(true)} />
         )}
         {statsOpen && <StatsDialog key="stats" onClose={() => setStatsOpen(false)} />}
+        {review && <WeeklyReviewDialog key="review" week={review.week} onClose={() => setReview(null)} />}
       </AnimatePresence>
 
       <DragOverlay dropAnimation={{ duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }}>

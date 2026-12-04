@@ -27,6 +27,11 @@ interface GeneralStore {
   /** Minutes before a timebox to notify. */
   notifyLead: number;
   showMenuBar: boolean;
+  /** Notification and review page on the week's last day, at `weeklyReviewHour`:00. */
+  weeklyReview: boolean;
+  weeklyReviewHour: number;
+  /** Week (its first day) whose review was last opened automatically. */
+  weeklyReviewShown: string | null;
   /** A global shortcut opens the quick-add box over any app. */
   quickShortcut: boolean;
   /** That shortcut as an accelerator, e.g. "Alt+Space". */
@@ -48,6 +53,9 @@ interface GeneralStore {
   setNotifyEnabled: (v: boolean) => void;
   setNotifyLead: (m: number) => void;
   setShowMenuBar: (v: boolean) => void;
+  setWeeklyReview: (v: boolean) => void;
+  setWeeklyReviewHour: (h: number) => void;
+  markWeeklyReviewShown: (week: string) => void;
   setQuickShortcut: (v: boolean) => void;
   setQuickShortcutKeys: (v: string) => void;
   dismissRollover: (day: string) => void;
@@ -71,6 +79,9 @@ export const useGeneralStore = create<GeneralStore>()(
       notifyEnabled: true,
       notifyLead: 5,
       showMenuBar: true,
+      weeklyReview: true,
+      weeklyReviewHour: 19,
+      weeklyReviewShown: null,
       quickShortcut: true,
       quickShortcutKeys: 'Alt+Space',
       rolloverDismissed: null,
@@ -87,6 +98,9 @@ export const useGeneralStore = create<GeneralStore>()(
       setNotifyEnabled: (notifyEnabled) => set({ notifyEnabled }),
       setNotifyLead: (notifyLead) => set({ notifyLead }),
       setShowMenuBar: (showMenuBar) => set({ showMenuBar }),
+      setWeeklyReview: (weeklyReview) => set({ weeklyReview }),
+      setWeeklyReviewHour: (weeklyReviewHour) => set({ weeklyReviewHour }),
+      markWeeklyReviewShown: (weeklyReviewShown) => set({ weeklyReviewShown }),
       setQuickShortcut: (quickShortcut) => set({ quickShortcut }),
       setQuickShortcutKeys: (quickShortcutKeys) => set({ quickShortcutKeys }),
       dismissRollover: (rolloverDismissed) => set({ rolloverDismissed }),

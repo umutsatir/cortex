@@ -1,7 +1,6 @@
 // Timebox reminders (macOS notifications) and the menu bar status item.
 import { useEffect, useRef } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { useTaskStore } from '../store/taskStore';
 import { useGeneralStore } from '../store/generalStore';
 import { useIntegrationStore } from '../store/integrationStore';
@@ -10,6 +9,7 @@ import { todayYmd } from '../lib/date';
 import { translate } from '../i18n';
 import { toast } from '../store/toastStore';
 import { isTauri } from '../lib/platform';
+import { notify } from '../lib/notify';
 import { formatShortcut } from '../lib/shortcut';
 import { openSettings } from '../lib/appEvents';
 import { useShortcutStatus } from '../store/shortcutStatusStore';
@@ -22,8 +22,6 @@ export function useBackground() {
 
   useEffect(() => {
     if (!isTauri) return;
-    let permission: boolean | null = null;
-
     async function tick() {
       const { notifyEnabled, notifyLead, showMenuBar, language } = useGeneralStore.getState();
       const now = new Date();
@@ -38,18 +36,12 @@ export function useBackground() {
           const until = b.start - nowMin;
           if (until < 0 || until > lead || notified.current.has(b.key)) continue;
           notified.current.add(b.key);
-          if (permission === null) {
-            permission = await isPermissionGranted();
-            if (!permission) permission = (await requestPermission()) === 'granted';
-          }
-          if (!permission) continue;
-          sendNotification({
-            title: b.title || translate('(No title)', language),
-            body:
-              until === 0
-                ? translate('Starting now', language)
-                : `${translate('Starts in', language)} ${until} ${translate('min', language)}`,
-          });
+          await notify(
+            b.title || translate('(No title)', language),
+            until === 0
+              ? translate('Starting now', language)
+              : `${translate('Starts in', language)} ${until} ${translate('min', language)}`,
+          );
         }
       }
 

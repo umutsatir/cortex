@@ -19,6 +19,11 @@ export function PlanningSection() {
     setNotifyEnabled,
     setNotifyLead,
     setShowMenuBar,
+    weeklyReview,
+    setWeeklyReview,
+    weeklyReviewHour,
+    setWeeklyReviewHour,
+    weekStartsOn,
   } = useGeneralStore();
   const t = useT();
   const onOff = [
@@ -79,6 +84,23 @@ export function PlanningSection() {
               { value: 15, label: `15 ${t('min')}` },
             ]}
           />
+        </SettingRow>
+      )}
+
+      <SettingRow
+        label={t('Weekly review')}
+        hint={t(
+          weekStartsOn === 1
+            ? 'On Sunday evening: a notification and a look back at your week, to plan the next one.'
+            : 'On Saturday evening: a notification and a look back at your week, to plan the next one.',
+        )}
+      >
+        <SegmentedControl<boolean> value={weeklyReview} onChange={setWeeklyReview} options={onOff} />
+      </SettingRow>
+
+      {weeklyReview && (
+        <SettingRow label={t('Review time')}>
+          <HourSelect value={weeklyReviewHour} min={12} max={23} onChange={setWeeklyReviewHour} />
         </SettingRow>
       )}
 

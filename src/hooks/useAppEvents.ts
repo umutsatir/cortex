@@ -4,16 +4,16 @@ import { useIntegrationStore } from '../store/integrationStore';
 import { useGeneralStore } from '../store/generalStore';
 import { toast } from '../store/toastStore';
 import { addTaskFromText } from '../lib/actions';
-import { OPEN_STATS_EVENT } from '../lib/appEvents';
+import { OPEN_STATS_EVENT, OPEN_WEEKLY_REVIEW_EVENT } from '../lib/appEvents';
 import { isTauri } from '../lib/platform';
 import { translate } from '../i18n';
 import type { QuickAddPayload } from '../components/quick/QuickWindow';
 
 /**
- * Events the main window answers from outside React: the stats request, text from the
+ * Events the main window answers from outside React: the stats and review requests, text from the
  * global quick-add box, and the window coming back into view.
  */
-export function useAppEvents(showStats: () => void) {
+export function useAppEvents(showStats: () => void, showReview: (week?: string) => void) {
   // Text typed into the global quick-add box (⌥Space) is added here, where the tasks live.
   useEffect(() => {
     if (!isTauri) return;
@@ -40,6 +40,12 @@ export function useAppEvents(showStats: () => void) {
     window.addEventListener(OPEN_STATS_EVENT, showStats);
     return () => window.removeEventListener(OPEN_STATS_EVENT, showStats);
   }, [showStats]);
+
+  useEffect(() => {
+    const onReview = (e: Event) => showReview((e as CustomEvent<{ week?: string }>).detail?.week);
+    window.addEventListener(OPEN_WEEKLY_REVIEW_EVENT, onReview);
+    return () => window.removeEventListener(OPEN_WEEKLY_REVIEW_EVENT, onReview);
+  }, [showReview]);
 
   useEffect(() => {
     const refresh = () => {

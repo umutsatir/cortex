@@ -12,6 +12,7 @@ import { minutesToTime, timeToMinutes, SLOT_MIN } from './time';
 import { todayYmd } from './date';
 import type { Task } from '../types';
 import { inScope, suggestQuadrant } from './eisenhower';
+import { shiftWeek } from './weeklyReview';
 
 const t = (key: string) => translate(key, useGeneralStore.getState().language);
 
@@ -87,6 +88,31 @@ export async function moveOverdueToToday() {
   });
   useGeneralStore.getState().dismissRollover(today);
   toast(`${list.length} ${t('tasks moved to today')}`, {
+    label: t('Undo'),
+    run: () => {
+      void undoLast();
+    },
+  });
+}
+
+/**
+ * Moves unfinished tasks to the same weekday of the following week (a Wednesday task to next
+ * Wednesday), dropping their old time blocks. One undo step.
+ */
+export async function moveToNextWeek(ids: string[]) {
+  const s = useTaskStore.getState();
+  const list = s.tasks.filter((x) => ids.includes(x.id) && !x.is_completed && x.scheduled_date);
+  if (!list.length) return;
+  await s.batch('Move to next week', async () => {
+    for (const x of list) {
+      await s.updateTask(x.id, {
+        scheduled_date: shiftWeek(x.scheduled_date!, 1),
+        timebox_start: null,
+        timebox_end: null,
+      });
+    }
+  });
+  toast(`${list.length} ${t('tasks moved to next week')}`, {
     label: t('Undo'),
     run: () => {
       void undoLast();

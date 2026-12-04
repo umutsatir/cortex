@@ -1,6 +1,6 @@
 [package]
 name = "cortex"
-version = "0.5.2"
+version = "0.6.0"
 description = "Cortex - Daily Planning App"
 authors = ["umut"]
 edition = "2021"

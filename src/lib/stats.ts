@@ -7,7 +7,7 @@ import type { Task } from '../types';
 const DAYS = 7;
 
 /** Local date a task counts for: the day it was completed, else the day it was planned. */
-function doneDay(task: Task): string | null {
+export function doneDay(task: Task): string | null {
   if (!task.is_completed) return null;
   return task.completed_at ? toYmd(new Date(task.completed_at)) : task.scheduled_date;
 }

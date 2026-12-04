@@ -4,6 +4,26 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.6.0 — 2026-12-04
+
+### New
+- **Weekly review.** On Sunday evening Cortex sends a notification and opens a look back at your week: tasks done and how much of the plan that was, focus time, your best day, a chart of each day, a breakdown by label, and what's still open. Move everything left over to next week in one click, then see next week's tasks and deadlines and jump straight in with "Plan next week". If Cortex was closed, the review opens the next time you open it.
+- **Choose when it comes.** Settings → Planning lets you turn the weekly review on or off and pick the hour. If your week starts on Sunday, it comes on Saturday evening.
+- Open it any time from the command palette or the stats window, and use the arrows to look back at earlier weeks.
+
+### Fixed
+- The moon icon of the dark theme option in Settings is drawn correctly.
+
+---
+
+### Yeni
+- **Haftalık özet.** Pazar akşamı Cortex bir bildirim gönderiyor ve haftana dönüp bakan bir özet açıyor: biten görevler ve planın ne kadarının bittiği, odak süresi, en iyi günün, gün gün grafik, etiketlere göre dağılım ve açık kalan görevler. Kalanların hepsini tek tıkla gelecek haftaya taşı, sonra gelecek haftanın görevlerini ve son tarihlerini gör ve "Gelecek haftayı planla" ile doğrudan başla. Cortex kapalıysa özet, uygulamayı bir sonraki açışında çıkıyor.
+- **Ne zaman geleceğini seç.** Ayarlar → Planlama'dan haftalık özeti açıp kapatabilir ve saatini seçebilirsin. Haftan pazar başlıyorsa özet cumartesi akşamı geliyor.
+- Özeti istediğin zaman komut paletinden ya da istatistikler penceresinden açabilir, oklarla önceki haftalara bakabilirsin.
+
+### Düzeltmeler
+- Ayarlar'daki koyu tema seçeneğinin ay ikonu artık düzgün çiziliyor.
+
 ## v0.5.2 — 2026-12-02
 
 ### New

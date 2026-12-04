@@ -3,6 +3,7 @@
 
 export const OPEN_SETTINGS_EVENT = 'cortex:open-settings';
 export const OPEN_STATS_EVENT = 'cortex:open-stats';
+export const OPEN_WEEKLY_REVIEW_EVENT = 'cortex:open-weekly-review';
 
 /** Opens Settings on a section, e.g. from a toast. */
 export function openSettings(section?: string) {
@@ -12,4 +13,9 @@ export function openSettings(section?: string) {
 /** Opens the stats dialog (rendered by AppShell). */
 export function openStats() {
   window.dispatchEvent(new Event(OPEN_STATS_EVENT));
+}
+
+/** Opens the weekly review on a week (its first day), or on the current week. */
+export function openWeeklyReview(week?: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_WEEKLY_REVIEW_EVENT, { detail: { week } }));
 }

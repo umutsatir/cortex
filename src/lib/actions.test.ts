@@ -5,6 +5,7 @@ import {
   clearTimebox,
   deleteWithUndo,
   moveOverdueToToday,
+  moveToNextWeek,
   overdueTasks,
   planMyDay,
   undoLast,
@@ -170,6 +171,35 @@ describe('overdueTasks / moveOverdueToToday', () => {
     await moveOverdueToToday();
     expect(toastTexts()).toEqual([]);
     expect(useGeneralStore.getState().rolloverDismissed).toBeNull();
+    expect(store().undoStack).toEqual([]);
+  });
+});
+
+describe('moveToNextWeek', () => {
+  it('moves open tasks a week ahead, drops their blocks, skips finished ones; one undo restores', async () => {
+    seed(
+      makeTask({ id: 'a', scheduled_date: '2026-11-25', timebox_start: '09:00', timebox_end: '10:00' }),
+      makeTask({ id: 'b', scheduled_date: TODAY }),
+      makeTask({ id: 'done', scheduled_date: TODAY, is_completed: true }),
+      makeTask({ id: 'other', scheduled_date: TODAY }),
+    );
+    await moveToNextWeek(['a', 'b', 'done']);
+    expect(byId('a')).toMatchObject({ scheduled_date: '2026-12-02', timebox_start: null, timebox_end: null });
+    expect(byId('b')?.scheduled_date).toBe('2026-12-03');
+    expect(byId('done')?.scheduled_date).toBe(TODAY);
+    expect(byId('other')?.scheduled_date).toBe(TODAY);
+    expect(toastTexts()).toEqual(['2 tasks moved to next week']);
+    expect(store().undoStack.map((e) => e.label)).toEqual(['Move to next week']);
+
+    await store().undo();
+    expect(byId('a')).toMatchObject({ scheduled_date: '2026-11-25', timebox_start: '09:00' });
+    expect(byId('b')?.scheduled_date).toBe(TODAY);
+  });
+
+  it('does nothing when no listed task is open', async () => {
+    seed(makeTask({ id: 'done', scheduled_date: TODAY, is_completed: true }));
+    await moveToNextWeek(['done', 'missing']);
+    expect(toastTexts()).toEqual([]);
     expect(store().undoStack).toEqual([]);
   });
 });

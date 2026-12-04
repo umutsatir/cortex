@@ -36,7 +36,7 @@ const THEME_OPTIONS: { value: Theme; label: string; icon: React.ReactNode }[] = 
     icon: (
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
         <path
-          d="M11.5 8.5A5 5 0 015.5 2.5a5 5 0 100 9 5 5 0 006-3z"
+          d="M12 7.46A5.25 5.25 0 1 1 6.54 2 4.08 4.08 0 0 0 12 7.46z"
           stroke="currentColor"
           strokeWidth="1.2"
           strokeLinejoin="round"

@@ -1,18 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
-import { format, parseISO } from 'date-fns';
+import { useMemo } from 'react';
 import { useTaskStore } from '../../store/taskStore';
 import { useT } from '../../hooks/useT';
-import { useDateLocale } from '../../hooks/useDateLocale';
 import { formatDuration } from '../../lib/format';
 import { computeStats } from '../../lib/stats';
 import { accuracyHint, formatAccuracy } from '../../lib/estimateAccuracy';
-import { CloseIcon } from '../ui/icons';
-
-type Stats = ReturnType<typeof computeStats>;
-
-const CHART_H = 120;
+import { openWeeklyReview } from '../../lib/appEvents';
+import { Dialog } from '../ui/Dialog';
+import { StatTile } from '../ui/StatTile';
+import { DayBarChart } from './DayBarChart';
 
 export function StatsDialog({ onClose }: { onClose: () => void }) {
   const tasks = useTaskStore((s) => s.tasks);
@@ -20,180 +15,40 @@ export function StatsDialog({ onClose }: { onClose: () => void }) {
   const t = useT();
   const stats = useMemo(() => computeStats(tasks, today), [tasks, today]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  return createPortal(
-    <motion.div
-      className="fixed inset-0 z-[60] flex items-center justify-center"
-      style={{ background: 'rgba(0,0,0,0.35)' }}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.16 }}
-      onClick={onClose}
-    >
-      <motion.div
-        className="w-[560px] p-5"
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-xl)',
-          boxShadow: 'var(--shadow-pop)',
-        }}
-        initial={{ opacity: 0, scale: 0.96, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 10 }}
-        transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-label={t('Stats')}
-      >
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-(--ink)">{t('Stats')}</h2>
-          <button
-            onClick={onClose}
-            className="cx-press w-7 h-7 flex items-center justify-center hover:bg-[var(--surface-hover)] text-(--ink-secondary) rounded-(--radius-sm)"
-            aria-label={t('Close')}
-          >
-            <CloseIcon size={11} />
-          </button>
-        </div>
-
-        <StatTiles stats={stats} />
-        <WeekChart stats={stats} today={today} />
-      </motion.div>
-    </motion.div>,
-    document.body,
-  );
-}
-
-function StatTiles({ stats }: { stats: Stats }) {
-  const t = useT();
   return (
-    <div className="flex gap-2.5">
-      <Tile
-        label={t('Today')}
-        value={`${stats.today.done}/${stats.today.planned}`}
-        sub={
-          stats.today.planned
-            ? `${Math.round((stats.today.done / stats.today.planned) * 100)}% ${t('done')}`
-            : t('Nothing planned')
-        }
-      />
-      <Tile
-        label={t('Time blocked')}
-        value={formatDuration(stats.today.timeboxed)}
-        sub={stats.today.estimated ? `${t('Estimated')} ${formatDuration(stats.today.estimated)}` : undefined}
-      />
-      <Tile label={t('Streak')} value={`${stats.streak}`} sub={t('days in a row')} />
-      <Tile label={t('Estimates')} value={formatAccuracy(stats.accuracy)} sub={t(accuracyHint(stats.accuracy))} />
-    </div>
-  );
-}
-
-function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div
-      className="flex-1 min-w-0 px-3.5 py-3 bg-(--surface-sunken) rounded-(--radius-md)"
-      style={{ border: '1px solid var(--border)' }}
-    >
-      <div className="cx-section truncate">{label}</div>
-      <div className="mt-1.5 text-[22px] leading-7 font-semibold tracking-[-0.02em] tabular-nums text-(--ink)">
-        {value}
+    <Dialog title={t('Stats')} width={560} onClose={onClose}>
+      <div className="flex gap-2.5">
+        <StatTile
+          label={t('Today')}
+          value={`${stats.today.done}/${stats.today.planned}`}
+          sub={
+            stats.today.planned
+              ? `${Math.round((stats.today.done / stats.today.planned) * 100)}% ${t('done')}`
+              : t('Nothing planned')
+          }
+        />
+        <StatTile
+          label={t('Time blocked')}
+          value={formatDuration(stats.today.timeboxed)}
+          sub={stats.today.estimated ? `${t('Estimated')} ${formatDuration(stats.today.estimated)}` : undefined}
+        />
+        <StatTile label={t('Streak')} value={`${stats.streak}`} sub={t('days in a row')} />
+        <StatTile label={t('Estimates')} value={formatAccuracy(stats.accuracy)} sub={t(accuracyHint(stats.accuracy))} />
       </div>
-      {sub && <div className="mt-0.5 text-[12px] truncate text-(--ink-secondary)">{sub}</div>}
-    </div>
-  );
-}
-
-/** Last 7 days: done (bar) against planned (track). */
-function WeekChart({ stats, today }: { stats: Stats; today: string }) {
-  const t = useT();
-  const locale = useDateLocale();
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(1, ...stats.perDay.map((d) => Math.max(d.planned, d.done)));
-
-  return (
-    <div className="mt-5">
-      <div className="flex items-baseline justify-between mb-2">
-        <span className="text-[13px] font-semibold text-(--ink)">{t('Completed, last 7 days')}</span>
-        <span className="text-[12px] tabular-nums text-(--ink-secondary)">
-          {stats.week.done} {t('done')} · {stats.week.planned} {t('planned')}
-        </span>
+      <div className="mt-5">
+        <DayBarChart title={t('Completed, last 7 days')} days={stats.perDay} highlight={today} />
       </div>
-      <div className="relative flex items-end gap-3 px-1" style={{ height: CHART_H + 22 }}>
-        {stats.perDay.map((d, i) => {
-          const isToday = d.date === today;
-          return (
-            <div
-              key={d.date}
-              className="relative flex-1 flex flex-col items-center justify-end h-full"
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(null)}
-            >
-              <div
-                className="relative w-full flex items-end justify-center"
-                style={{ height: CHART_H, borderBottom: '1px solid var(--border)' }}
-              >
-                {/* planned track */}
-                <div
-                  className="absolute bottom-0 w-[60%] max-w-[36px]"
-                  style={{
-                    height: (d.planned / max) * CHART_H,
-                    background: 'var(--surface-hover)',
-                    borderRadius: '4px 4px 0 0',
-                  }}
-                />
-                <motion.div
-                  className="relative w-[60%] max-w-[36px]"
-                  style={{
-                    background: isToday ? 'var(--accent-strong)' : 'var(--accent)',
-                    borderRadius: '4px 4px 0 0',
-                    opacity: hover === null || hover === i ? 1 : 0.55,
-                  }}
-                  initial={{ height: 0 }}
-                  animate={{ height: (d.done / max) * CHART_H }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 30, delay: i * 0.03 }}
-                />
-              </div>
-              <span
-                className="mt-1.5 text-[11px] font-medium"
-                style={{ color: isToday ? 'var(--accent-hover)' : 'var(--ink-secondary)' }}
-              >
-                {format(parseISO(d.date), 'EEE', { locale })}
-              </span>
-              {hover === i && (
-                <div
-                  className="cx-pop-in absolute bottom-full mb-1 z-10 px-2 py-1 text-[11px] whitespace-nowrap pointer-events-none bg-(--ink) text-(--surface) rounded-(--radius-xs)"
-                  style={{ boxShadow: 'var(--shadow-pop)' }}
-                >
-                  {format(parseISO(d.date), 'EEE d MMM', { locale })} · {d.done} {t('done')} / {d.planned}{' '}
-                  {t('planned')}
-                </div>
-              )}
-            </div>
-          );
-        })}
+      <div className="mt-4 flex justify-end">
+        <button
+          className="cx-press text-[12px] font-medium px-2.5 py-1 rounded-(--radius-sm) text-(--accent-hover) hover:bg-(--surface-hover)"
+          onClick={() => {
+            onClose();
+            openWeeklyReview();
+          }}
+        >
+          {t('Weekly review')} →
+        </button>
       </div>
-      <div className="flex items-center gap-4 mt-2 text-[11px] text-(--ink-secondary)">
-        <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-[3px] bg-(--accent)" />
-          {t('Done')}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span
-            className="w-2.5 h-2.5 rounded-[3px] bg-(--surface-hover)"
-            style={{ border: '1px solid var(--border)' }}
-          />
-          {t('Planned')}
-        </span>
-      </div>
-    </div>
+    </Dialog>
   );
 }

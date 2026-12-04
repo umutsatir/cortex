@@ -66,6 +66,9 @@ const fullGeneral = {
   notifyEnabled: false,
   notifyLead: 10,
   showMenuBar: false,
+  weeklyReview: false,
+  weeklyReviewHour: 20,
+  weeklyReviewShown: '2026-11-30',
   quickShortcut: false,
   quickShortcutKeys: 'Cmd+Shift+K',
   rolloverDismissed: '2026-11-25',
@@ -85,7 +88,16 @@ describe('cortex-general', () => {
   });
 
   it('fills fields missing from old saves with the defaults (shallow merge)', async () => {
-    const { quickShortcut: _a, quickShortcutKeys: _b, hiddenSuggestions: _c, matrixScope: _d, ...old } = fullGeneral;
+    const {
+      quickShortcut: _a,
+      quickShortcutKeys: _b,
+      hiddenSuggestions: _c,
+      matrixScope: _d,
+      weeklyReview: _e,
+      weeklyReviewHour: _f,
+      weeklyReviewShown: _g,
+      ...old
+    } = fullGeneral;
     await load(useGeneralStore, 'cortex-general', { state: old, version: 0 });
     expect(data(useGeneralStore.getState())).toEqual({
       ...old,
@@ -93,6 +105,9 @@ describe('cortex-general', () => {
       quickShortcutKeys: 'Alt+Space',
       hiddenSuggestions: [],
       matrixScope: 'week',
+      weeklyReview: true,
+      weeklyReviewHour: 19,
+      weeklyReviewShown: null,
     });
   });
 

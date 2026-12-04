@@ -83,6 +83,10 @@ Set _Repeat_ (every day, weekdays, every week) in the task panel or type it. Che
 
 Today's done / planned, time blocked vs. estimated, your streak, a 7-day chart and how your estimates compare with how long tasks actually took.
 
+### Weekly review
+
+On Sunday evening (Saturday if your week starts on Sunday) a notification looks back at your week, and the review opens in Cortex: tasks done and how much of the plan that was, focus time, your best day, done per day, a breakdown by label, what's still open (move it all to next week in one click) and next week at a glance with its deadlines. Missed it with Cortex closed? It opens the next time you do. Also in the command palette and the stats dialog, with arrows to look at earlier weeks.
+
 ### Reminders and menu bar
 
 A macOS notification before each timebox starts, and the current or next block next to the clock in the menu bar. Both can be switched off separately.
@@ -122,6 +126,7 @@ Open settings via the **⚙** icon (or press `,`).
 | Break between tasks  | None / 10 / 15 / 30 min          | 30 min      |
 | Start with a warm-up | On / Off                         | On          |
 | Timebox reminders    | On / Off, 5 / 10 / 15 min before | On, 5 min   |
+| Weekly review        | On / Off, 12:00–23:00            | On, 19:00   |
 | Show in menu bar     | On / Off                         | On          |
 
 ### Shortcuts
