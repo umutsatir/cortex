@@ -44,13 +44,16 @@ describe('migrations', () => {
 
   it('a fresh install creates the full tasks table', () => {
     const statements = plan(0, []);
-    expect(statements).toHaveLength(2);
+    expect(statements).toHaveLength(3);
     expect(statements[0]).toMatch(/^CREATE TABLE IF NOT EXISTS tasks \(id TEXT PRIMARY KEY, title TEXT NOT NULL, /);
     for (const col of V050_COLUMNS) expect(statements[0]).toMatch(new RegExp(`[( ]${col} `));
   });
 
-  it('an existing v0.5.0 database (user_version 0, every column) only gets the deleted mark', () => {
-    expect(plan(0, V050_COLUMNS)).toEqual(['ALTER TABLE tasks ADD COLUMN deleted_at TEXT']);
+  it('an existing v0.5.0 database (user_version 0, every column) only gets the later changes', () => {
+    expect(plan(0, V050_COLUMNS)).toEqual([
+      'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS labels /),
+    ]);
   });
 
   it('an older database gets only the missing columns added', () => {
@@ -61,6 +64,7 @@ describe('migrations', () => {
       'ALTER TABLE tasks ADD COLUMN recurrence TEXT',
       'ALTER TABLE tasks ADD COLUMN completed_at TEXT',
       'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS labels /),
     ]);
   });
 
@@ -90,6 +94,9 @@ describe('runMigrations', () => {
     const db = createTestDb();
     await runMigrations(db);
     expect(await columnsOf(db)).toEqual([...V050_COLUMNS, 'deleted_at']);
+    expect(
+      await db.select('SELECT name FROM sqlite_master WHERE type = $1 AND name = $2', ['table', 'labels']),
+    ).toEqual([{ name: 'labels' }]);
     expect(await userVersion(db)).toBe(MIGRATIONS.length);
   });
 

@@ -56,6 +56,14 @@ export const MIGRATIONS: Migration[] = [
     version: 2,
     statements: (columns) => (columns.has('deleted_at') ? [] : ['ALTER TABLE tasks ADD COLUMN deleted_at TEXT']),
   },
+  {
+    // Labels move here from localStorage (see `store/labelStore.ts`), so they can sync with tasks.
+    version: 3,
+    statements: () => [
+      `CREATE TABLE IF NOT EXISTS labels (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)`,
+    ],
+  },
 ];
 
 /** Migrations a database at `userVersion` still has to run, in order. */

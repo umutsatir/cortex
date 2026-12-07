@@ -2,6 +2,8 @@ import Database from '@tauri-apps/plugin-sql';
 import { runMigrations } from './migrations';
 import { isTauri } from './platform';
 import { createSqlTaskRepo } from './sqlTaskRepo';
+import { createSqlLabelRepo } from './sqlLabelRepo';
+import { createMemoryLabelRepo, type LabelRepo } from './labelRepo';
 import { createMemoryTaskRepo, type TaskRepo } from './taskRepo';
 
 let dbPromise: Promise<Database> | null = null;
@@ -24,3 +26,6 @@ async function openDb(): Promise<Database> {
 
 /** SQLite inside the app; in the browser (vite dev, tests) tasks live in memory only. */
 export const createTaskRepo = (): TaskRepo => (isTauri ? createSqlTaskRepo(getDb) : createMemoryTaskRepo());
+
+/** Same as tasks: SQLite inside the app, memory in the browser. */
+export const createLabelRepo = (): LabelRepo => (isTauri ? createSqlLabelRepo(getDb) : createMemoryLabelRepo());

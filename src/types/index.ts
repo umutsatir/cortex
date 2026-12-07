@@ -23,6 +23,12 @@ export interface Task {
   updated_at: string;
 }
 
+export interface Label {
+  id: string;
+  name: string;
+  color: string;
+}
+
 export type TaskUpdate = Partial<Omit<Task, 'id' | 'created_at'>>;
 
 /** 'main' is the week, 'today' the Focus view (ids kept for saved settings). */

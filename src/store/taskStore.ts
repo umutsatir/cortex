@@ -6,7 +6,8 @@ import { nextOccurrence } from '../lib/recurrence';
 import { todayYmd } from '../lib/date';
 import { createNavigationSlice } from './tasks/navigation';
 import { createUndo } from './tasks/undo';
-import { createWrites, reportStorageError, taskRepo } from './tasks/writes';
+import { createWrites, taskRepo } from './tasks/writes';
+import { reportStorageError } from './storageError';
 import type { TaskStore } from './tasks/types';
 
 export const useTaskStore = create<TaskStore>((set, get) => {

@@ -21,7 +21,6 @@ const { items, invoke } = vi.hoisted(() => {
 vi.mock('@tauri-apps/api/core', () => ({ invoke: (...args: unknown[]) => invoke(...args) }));
 
 import { useGeneralStore } from './generalStore';
-import { useLabelStore } from './labelStore';
 import { useThemeStore } from './themeStore';
 import { useIntegrationStore } from './integrationStore';
 
@@ -31,7 +30,7 @@ type PersistedStore = {
   persist: { rehydrate: () => Promise<void> | void };
 };
 
-const stores = [useGeneralStore, useLabelStore, useThemeStore, useIntegrationStore] as unknown as PersistedStore[];
+const stores = [useGeneralStore, useThemeStore, useIntegrationStore] as unknown as PersistedStore[];
 const initial = new Map(stores.map((s) => [s, s.getState()]));
 
 /** Puts `raw` under `key` (as the app saved it) and hydrates `store` from it. */
@@ -116,24 +115,6 @@ describe('cortex-general', () => {
     expect(saved('cortex-general')).toEqual({ state: fullGeneral, version: 1 });
     await load(useGeneralStore, 'cortex-general', saved('cortex-general'));
     expect(data(useGeneralStore.getState())).toEqual(fullGeneral);
-  });
-});
-
-describe('cortex-labels', () => {
-  const labels = [
-    { id: 'l1', name: 'Deep work', color: '#10B981' },
-    { id: 'l2', name: 'Home', color: '#EF4444' },
-  ];
-
-  it('loads an unversioned save unchanged and saves it back as version 1', async () => {
-    await load(useLabelStore, 'cortex-labels', { state: { labels }, version: 0 });
-    expect(useLabelStore.getState().labels).toEqual(labels);
-    expect(saved('cortex-labels')).toEqual({ state: { labels }, version: 1 });
-  });
-
-  it('starts empty when the save has no labels', async () => {
-    await load(useLabelStore, 'cortex-labels', { state: {}, version: 0 });
-    expect(useLabelStore.getState().labels).toEqual([]);
   });
 });
 

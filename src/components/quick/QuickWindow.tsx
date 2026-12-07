@@ -37,7 +37,7 @@ export function QuickWindow() {
       // Settings and labels may have changed in the main window since this one loaded.
       await Promise.all([
         useGeneralStore.persist.rehydrate(),
-        useLabelStore.persist.rehydrate(),
+        useLabelStore.getState().load(),
         useThemeStore.persist.rehydrate(),
       ]);
       const { theme, accent } = useThemeStore.getState();

@@ -9,6 +9,7 @@ import { Timebox } from '../timebox/Timebox';
 import { TodayFocus } from '../today/TodayFocus';
 import { TaskDetailPanel } from '../brain-dump/TaskDetailPanel';
 import { TaskDragCard } from '../brain-dump/TaskItem';
+import { useLabelStore } from '../../store/labelStore';
 import { useTaskStore } from '../../store/taskStore';
 import { SIDE_PANEL_W, TIMEBOX_W } from '../../lib/layout';
 import { UpdateBanner } from '../updater/UpdateBanner';
@@ -51,9 +52,11 @@ export function AppShell() {
   const showStats = useCallback(() => setStatsOpen(true), []);
   const showReview = useCallback((week?: string) => setReview({ week }), []);
 
+  const loadLabels = useLabelStore((s) => s.load);
   useEffect(() => {
-    init();
-  }, [init]);
+    void init();
+    void loadLabels();
+  }, [init, loadLabels]);
   useBackground();
   useAppEvents(showStats, showReview);
   useWeeklyReview();

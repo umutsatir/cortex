@@ -287,6 +287,7 @@ const dict: Record<Lang, Record<string, string>> = {
     'Couldn’t save your change. It may be gone after Cortex restarts.':
       'Değişiklik kaydedilemedi. Cortex yeniden açılınca kaybolabilir.',
     'Couldn’t load your tasks.': 'Görevler yüklenemedi.',
+    'Couldn’t load your labels.': 'Etiketler yüklenemedi.',
     'Change color': 'Rengi değiştir',
     'Delete label': 'Etiketi sil',
     'Mark as done': 'Tamamlandı olarak işaretle',
