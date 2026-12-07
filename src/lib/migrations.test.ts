@@ -44,7 +44,7 @@ describe('migrations', () => {
 
   it('a fresh install creates the full tasks table', () => {
     const statements = plan(0, []);
-    expect(statements).toHaveLength(4);
+    expect(statements).toHaveLength(7);
     expect(statements[0]).toMatch(/^CREATE TABLE IF NOT EXISTS tasks \(id TEXT PRIMARY KEY, title TEXT NOT NULL, /);
     for (const col of V050_COLUMNS) expect(statements[0]).toMatch(new RegExp(`[( ]${col} `));
   });
@@ -54,6 +54,9 @@ describe('migrations', () => {
       'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
       expect.stringMatching(/^CREATE TABLE IF NOT EXISTS labels /),
       expect.stringMatching(/^CREATE TABLE IF NOT EXISTS settings /),
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS changes /),
+      expect.stringMatching(/^CREATE INDEX IF NOT EXISTS changes_pending /),
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS sync_meta /),
     ]);
   });
 
@@ -67,6 +70,9 @@ describe('migrations', () => {
       'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
       expect.stringMatching(/^CREATE TABLE IF NOT EXISTS labels /),
       expect.stringMatching(/^CREATE TABLE IF NOT EXISTS settings /),
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS changes /),
+      expect.stringMatching(/^CREATE INDEX IF NOT EXISTS changes_pending /),
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS sync_meta /),
     ]);
   });
 
@@ -98,9 +104,9 @@ describe('runMigrations', () => {
     expect(await columnsOf(db)).toEqual([...V050_COLUMNS, 'deleted_at']);
     expect(
       await db.select(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('labels', 'settings') ORDER BY name",
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('labels', 'settings', 'changes', 'sync_meta') ORDER BY name",
       ),
-    ).toEqual([{ name: 'labels' }, { name: 'settings' }]);
+    ).toEqual([{ name: 'changes' }, { name: 'labels' }, { name: 'settings' }, { name: 'sync_meta' }]);
     expect(await userVersion(db)).toBe(MIGRATIONS.length);
   });
 

@@ -71,6 +71,16 @@ export const MIGRATIONS: Migration[] = [
       'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)',
     ],
   },
+  {
+    // The change log a sync pushes from (see `lib/sqlChangeLog.ts`) and this device's id.
+    version: 5,
+    statements: () => [
+      `CREATE TABLE IF NOT EXISTS changes (entity TEXT NOT NULL, row_id TEXT NOT NULL, field TEXT NOT NULL,
+        value TEXT, hlc TEXT NOT NULL, pushed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (entity, row_id, field))`,
+      'CREATE INDEX IF NOT EXISTS changes_pending ON changes (hlc) WHERE pushed = 0',
+      'CREATE TABLE IF NOT EXISTS sync_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+    ],
+  },
 ];
 
 /** Migrations a database at `userVersion` still has to run, in order. */

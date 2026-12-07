@@ -1,6 +1,7 @@
 import Database from '@tauri-apps/plugin-sql';
 import { runMigrations } from './migrations';
 import { isTauri } from './platform';
+import { createSqlChangeLog } from './sqlChangeLog';
 import { createSqlTaskRepo } from './sqlTaskRepo';
 import { createSqlLabelRepo } from './sqlLabelRepo';
 import { createMemoryLabelRepo, type LabelRepo } from './labelRepo';
@@ -26,12 +27,16 @@ async function openDb(): Promise<Database> {
   return db;
 }
 
+/** One log for every repo, so all of this window's changes share one clock. */
+const changeLog = createSqlChangeLog(getDb);
+
 /** SQLite inside the app; in the browser (vite dev, tests) tasks live in memory only. */
-export const createTaskRepo = (): TaskRepo => (isTauri ? createSqlTaskRepo(getDb) : createMemoryTaskRepo());
+export const createTaskRepo = (): TaskRepo => (isTauri ? createSqlTaskRepo(getDb, changeLog) : createMemoryTaskRepo());
 
 /** Same as tasks: SQLite inside the app, memory in the browser. */
-export const createLabelRepo = (): LabelRepo => (isTauri ? createSqlLabelRepo(getDb) : createMemoryLabelRepo());
+export const createLabelRepo = (): LabelRepo =>
+  isTauri ? createSqlLabelRepo(getDb, changeLog) : createMemoryLabelRepo();
 
 /** Synced settings: SQLite inside the app, memory in the browser. */
 export const createSettingsRepo = (): SettingsRepo =>
-  isTauri ? createSqlSettingsRepo(getDb) : createMemorySettingsRepo();
+  isTauri ? createSqlSettingsRepo(getDb, changeLog) : createMemorySettingsRepo();

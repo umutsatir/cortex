@@ -1,9 +1,10 @@
 // The SQLite label repo, over any `SqlDb` (the Tauri database in the app, Node's SQLite in tests).
 import type { Label } from '../types';
 import type { LabelRepo } from './labelRepo';
+import { noChangeLog, type ChangeLog } from './changeLog';
 import type { SqlDb } from './sqlDb';
 
-export function createSqlLabelRepo(getDb: () => Promise<SqlDb>): LabelRepo {
+export function createSqlLabelRepo(getDb: () => Promise<SqlDb>, log: ChangeLog = noChangeLog): LabelRepo {
   return {
     getAll: async () => {
       const db = await getDb();
@@ -22,6 +23,7 @@ export function createSqlLabelRepo(getDb: () => Promise<SqlDb>): LabelRepo {
            updated_at = excluded.updated_at, deleted_at = NULL`,
         [id, name, color, now],
       );
+      await log.record('label', id, { name, color, deleted_at: null });
     },
 
     // The row stays, marked, so a sync can tell other devices it's gone.
@@ -29,6 +31,7 @@ export function createSqlLabelRepo(getDb: () => Promise<SqlDb>): LabelRepo {
       const db = await getDb();
       const now = new Date().toISOString();
       await db.execute('UPDATE labels SET deleted_at = $2, updated_at = $2 WHERE id = $1', [id, now]);
+      await log.record('label', id, { deleted_at: now });
     },
   };
 }
