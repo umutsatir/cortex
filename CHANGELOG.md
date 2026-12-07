@@ -4,6 +4,24 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.7.0 — 2026-12-07
+
+### Improved
+- **Signed and notarized by Apple.** Cortex now opens like any other app downloaded from the web: no more "Cortex is damaged" message and no Terminal command after installing.
+- **Runs on Intel Macs too.** One download works on both Apple Silicon and Intel.
+
+### Changed
+- **Calendar passwords and tokens move to the macOS Keychain.** The first launch moves them there from the file Cortex used before and deletes that file. Your connected calendars keep working without signing in again.
+
+---
+
+### İyileştirmeler
+- **Apple tarafından imzalı ve onaylı.** Cortex artık internetten indirilen diğer uygulamalar gibi açılıyor: kurulumdan sonra "Cortex hasarlı" mesajı ve Terminal komutu yok.
+- **Intel Mac'lerde de çalışıyor.** Tek indirme hem Apple Silicon hem Intel'de çalışıyor.
+
+### Değişiklikler
+- **Takvim şifreleri ve token'lar macOS Anahtar Zinciri'ne taşınıyor.** İlk açılışta, Cortex'in önceden kullandığı dosyadan oraya taşınıyor ve o dosya siliniyor. Bağlı takvimlerin yeniden giriş yapmadan çalışmaya devam ediyor.
+
 ## v0.6.0 — 2026-12-04
 
 ### New
