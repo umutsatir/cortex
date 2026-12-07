@@ -4,6 +4,8 @@
 // reorder a shipped one: users' databases have already run it. `statements` gets the
 // columns `tasks` has right before the migration runs, so it can skip work that's done.
 
+import type { SqlDb } from './sqlDb';
+
 export interface Migration {
   version: number;
   /** SQL to run, given the current columns of `tasks` (empty when the table doesn't exist). */
@@ -49,9 +51,27 @@ export const MIGRATIONS: Migration[] = [
       );
     },
   },
+  {
+    // Deleting a task marks it instead of removing the row, so a sync can pass the delete on.
+    version: 2,
+    statements: (columns) => (columns.has('deleted_at') ? [] : ['ALTER TABLE tasks ADD COLUMN deleted_at TEXT']),
+  },
 ];
 
 /** Migrations a database at `userVersion` still has to run, in order. */
 export function pendingMigrations(userVersion: number, migrations: Migration[] = MIGRATIONS): Migration[] {
   return migrations.filter((m) => m.version > userVersion).sort((a, b) => a.version - b.version);
+}
+
+/** Runs the pending migrations in order, bumping `user_version` after each one. */
+export async function runMigrations(db: SqlDb, migrations: Migration[] = MIGRATIONS): Promise<void> {
+  const [{ user_version }] = await db.select<{ user_version: number }[]>('PRAGMA user_version');
+  for (const migration of pendingMigrations(user_version, migrations)) {
+    // Re-read the columns each time: the previous migration may have changed them.
+    const columns = await db.select<{ name: string }[]>('PRAGMA table_info(tasks)');
+    for (const sql of migration.statements(new Set(columns.map((c) => c.name)))) {
+      await db.execute(sql);
+    }
+    await db.execute(`PRAGMA user_version = ${migration.version}`);
+  }
 }

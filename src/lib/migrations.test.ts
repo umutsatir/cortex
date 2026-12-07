@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { MIGRATIONS, pendingMigrations, type Migration } from './migrations';
+import { MIGRATIONS, pendingMigrations, runMigrations, type Migration } from './migrations';
+import { createTestDb } from '../test/sqlite';
 
 /** Statements a database at `userVersion` with `columns` would run (columns unchanged in between). */
 const plan = (userVersion: number, columns: string[]) =>
@@ -43,13 +44,13 @@ describe('migrations', () => {
 
   it('a fresh install creates the full tasks table', () => {
     const statements = plan(0, []);
-    expect(statements).toHaveLength(1);
+    expect(statements).toHaveLength(2);
     expect(statements[0]).toMatch(/^CREATE TABLE IF NOT EXISTS tasks \(id TEXT PRIMARY KEY, title TEXT NOT NULL, /);
     for (const col of V050_COLUMNS) expect(statements[0]).toMatch(new RegExp(`[( ]${col} `));
   });
 
-  it('an existing v0.5.0 database (user_version 0, every column) runs no statements', () => {
-    expect(plan(0, V050_COLUMNS)).toEqual([]);
+  it('an existing v0.5.0 database (user_version 0, every column) only gets the deleted mark', () => {
+    expect(plan(0, V050_COLUMNS)).toEqual(['ALTER TABLE tasks ADD COLUMN deleted_at TEXT']);
   });
 
   it('an older database gets only the missing columns added', () => {
@@ -59,6 +60,7 @@ describe('migrations', () => {
       'ALTER TABLE tasks ADD COLUMN label TEXT',
       'ALTER TABLE tasks ADD COLUMN recurrence TEXT',
       'ALTER TABLE tasks ADD COLUMN completed_at TEXT',
+      'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
     ]);
   });
 
@@ -74,5 +76,41 @@ describe('migrations', () => {
   it('pending migrations run in version order, skipping those already applied', () => {
     const m = (version: number): Migration => ({ version, statements: () => [`v${version}`] });
     expect(pendingMigrations(1, [m(3), m(1), m(2)]).map((x) => x.version)).toEqual([2, 3]);
+  });
+});
+
+// The same migrations against a real SQLite database (Node's built-in one).
+describe('runMigrations', () => {
+  const columnsOf = async (db: ReturnType<typeof createTestDb>) =>
+    (await db.select<{ name: string }[]>('PRAGMA table_info(tasks)')).map((c) => c.name);
+  const userVersion = async (db: ReturnType<typeof createTestDb>) =>
+    (await db.select<{ user_version: number }[]>('PRAGMA user_version'))[0].user_version;
+
+  it('a fresh install gets every column and the latest version', async () => {
+    const db = createTestDb();
+    await runMigrations(db);
+    expect(await columnsOf(db)).toEqual([...V050_COLUMNS, 'deleted_at']);
+    expect(await userVersion(db)).toBe(MIGRATIONS.length);
+  });
+
+  it('an old database keeps its rows and gains the missing columns', async () => {
+    const db = createTestDb();
+    db.exec(
+      `CREATE TABLE tasks (${OLDEST_COLUMNS.map((c) => (c === 'id' ? 'id TEXT PRIMARY KEY' : `${c} TEXT`)).join(', ')})`,
+    );
+    db.exec(`INSERT INTO tasks (id, title, created_at, updated_at) VALUES ('a', 'Old task', 'c', 'u')`);
+    await runMigrations(db);
+    expect(new Set(await columnsOf(db))).toEqual(new Set([...V050_COLUMNS, 'deleted_at']));
+    expect(await db.select('SELECT id, title, deleted_at FROM tasks')).toEqual([
+      { id: 'a', title: 'Old task', deleted_at: null },
+    ]);
+    expect(await userVersion(db)).toBe(MIGRATIONS.length);
+  });
+
+  it('running twice changes nothing', async () => {
+    const db = createTestDb();
+    await runMigrations(db);
+    await runMigrations(db);
+    expect(await columnsOf(db)).toEqual([...V050_COLUMNS, 'deleted_at']);
   });
 });
