@@ -144,7 +144,7 @@ Show events from your calendars (read-only) in the Timebox, next to your timebox
 - **iCloud Calendar** — Apple ID + an [app-specific password](https://appleid.apple.com) (Sign-In and Security → App-Specific Passwords).
 - **Google Calendar** — sign in with Google in your browser. Several Google accounts can be connected.
 
-Per calendar you can toggle visibility and change the colour. Recurring events, time zones / DST and declined invitations (Google) are handled. Passwords and tokens are stored in `secrets.json` in the app's data folder (readable only by your user), never in the webview's local storage. The macOS Keychain is not used because, without a Developer ID signature, it would ask for your login password after every update.
+Per calendar you can toggle visibility and change the colour. Recurring events, time zones / DST and declined invitations (Google) are handled. Passwords and tokens are stored in the macOS Keychain, never in the webview's local storage. (Versions before 0.7.0 kept them in `secrets.json` in the app's data folder; the first launch of 0.7.0 moves them to the Keychain and deletes the file. Development builds keep using the file.)
 
 All settings persist across sessions.
 
@@ -173,15 +173,7 @@ All settings persist across sessions.
 
 Cortex checks for updates on launch and every time the app is focused after being in the background. When an update is available, a banner appears in the bottom-right corner. You can also check manually via **Settings → Update**.
 
-### macOS Gatekeeper Warning
-
-If you see _"Cortex is damaged and can't be opened"_ after downloading, run this in Terminal:
-
-```
-xattr -dr com.apple.quarantine /Applications/Cortex.app
-```
-
-This is expected for apps not signed with an Apple Developer certificate.
+Builds are signed with a Developer ID and notarized by Apple, and run on both Apple Silicon and Intel Macs.
 
 ---
 
