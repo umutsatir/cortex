@@ -23,6 +23,7 @@ import { useAppDnd } from '../../hooks/useAppDnd';
 import { useAppEvents } from '../../hooks/useAppEvents';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
 import { useWeeklyReview } from '../../hooks/useWeeklyReview';
+import { loadSettings } from '../../store/settingsSync';
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
 // mode="wait", which also waits for every exit animation inside the old view (side panels,
@@ -56,6 +57,7 @@ export function AppShell() {
   useEffect(() => {
     void init();
     void loadLabels();
+    void loadSettings();
   }, [init, loadLabels]);
   useBackground();
   useAppEvents(showStats, showReview);

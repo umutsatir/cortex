@@ -64,6 +64,13 @@ export const MIGRATIONS: Migration[] = [
         created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)`,
     ],
   },
+  {
+    // Settings that follow the account (see `lib/settings.ts`); the rest stay in localStorage.
+    version: 4,
+    statements: () => [
+      'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)',
+    ],
+  },
 ];
 
 /** Migrations a database at `userVersion` still has to run, in order. */

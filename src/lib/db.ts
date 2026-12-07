@@ -4,6 +4,8 @@ import { isTauri } from './platform';
 import { createSqlTaskRepo } from './sqlTaskRepo';
 import { createSqlLabelRepo } from './sqlLabelRepo';
 import { createMemoryLabelRepo, type LabelRepo } from './labelRepo';
+import { createSqlSettingsRepo } from './sqlSettingsRepo';
+import { createMemorySettingsRepo, type SettingsRepo } from './settingsRepo';
 import { createMemoryTaskRepo, type TaskRepo } from './taskRepo';
 
 let dbPromise: Promise<Database> | null = null;
@@ -29,3 +31,7 @@ export const createTaskRepo = (): TaskRepo => (isTauri ? createSqlTaskRepo(getDb
 
 /** Same as tasks: SQLite inside the app, memory in the browser. */
 export const createLabelRepo = (): LabelRepo => (isTauri ? createSqlLabelRepo(getDb) : createMemoryLabelRepo());
+
+/** Synced settings: SQLite inside the app, memory in the browser. */
+export const createSettingsRepo = (): SettingsRepo =>
+  isTauri ? createSqlSettingsRepo(getDb) : createMemorySettingsRepo();

@@ -44,7 +44,7 @@ describe('migrations', () => {
 
   it('a fresh install creates the full tasks table', () => {
     const statements = plan(0, []);
-    expect(statements).toHaveLength(3);
+    expect(statements).toHaveLength(4);
     expect(statements[0]).toMatch(/^CREATE TABLE IF NOT EXISTS tasks \(id TEXT PRIMARY KEY, title TEXT NOT NULL, /);
     for (const col of V050_COLUMNS) expect(statements[0]).toMatch(new RegExp(`[( ]${col} `));
   });
@@ -53,6 +53,7 @@ describe('migrations', () => {
     expect(plan(0, V050_COLUMNS)).toEqual([
       'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
       expect.stringMatching(/^CREATE TABLE IF NOT EXISTS labels /),
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS settings /),
     ]);
   });
 
@@ -65,6 +66,7 @@ describe('migrations', () => {
       'ALTER TABLE tasks ADD COLUMN completed_at TEXT',
       'ALTER TABLE tasks ADD COLUMN deleted_at TEXT',
       expect.stringMatching(/^CREATE TABLE IF NOT EXISTS labels /),
+      expect.stringMatching(/^CREATE TABLE IF NOT EXISTS settings /),
     ]);
   });
 
@@ -95,8 +97,10 @@ describe('runMigrations', () => {
     await runMigrations(db);
     expect(await columnsOf(db)).toEqual([...V050_COLUMNS, 'deleted_at']);
     expect(
-      await db.select('SELECT name FROM sqlite_master WHERE type = $1 AND name = $2', ['table', 'labels']),
-    ).toEqual([{ name: 'labels' }]);
+      await db.select(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('labels', 'settings') ORDER BY name",
+      ),
+    ).toEqual([{ name: 'labels' }, { name: 'settings' }]);
     expect(await userVersion(db)).toBe(MIGRATIONS.length);
   });
 
