@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { useTaskStore } from '../store/taskStore';
 import { openQuickOverlay } from '../store/quickStore';
-import { planMyDay, undoLast } from '../lib/actions';
+import { clearTimebox, planMyDay, undoLast } from '../lib/actions';
 import { OPEN_SETTINGS_EVENT } from '../lib/appEvents';
 
 /**
  * The main window's keyboard shortcuts: ⌘K palette, ⌘Z undo, and the single keys
- * N, V, B, T, ',' and P (ignored while typing or with a modifier held).
+ * N, V, B, T, ',', P and C (ignored while typing or with a modifier held).
  */
 export function useGlobalShortcuts(togglePalette: () => void) {
   useEffect(() => {
@@ -51,6 +51,10 @@ export function useGlobalShortcuts(togglePalette: () => void) {
         if (e.key === 'p') {
           e.preventDefault();
           void planMyDay();
+        }
+        if (e.key === 'c') {
+          e.preventDefault();
+          void clearTimebox();
         }
       }
     }

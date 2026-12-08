@@ -3,7 +3,7 @@
 // `unit:every[:extra]`, e.g. 'day:3', 'week:2:1,3,5' (Mon, Wed, Fri), 'month:1:31', 'year:1'.
 import { addDays, addMonths, addYears, differenceInCalendarWeeks, format, getDaysInMonth, parseISO } from 'date-fns';
 import { enUS, tr } from 'date-fns/locale';
-import type { Recurrence } from '../types';
+import type { Recurrence, Task } from '../types';
 import { toYmd } from './date';
 import { translate } from '../i18n';
 import type { Lang } from '../store/generalStore';
@@ -107,6 +107,32 @@ export function nextOccurrence(rule: Recurrence | string, base: string, today: s
   while (toYmd(d) < today) d = step(parsed, d);
   return toYmd(d);
 }
+
+/** Steps to look ahead before giving up (a daily task about a year out). */
+const LOOKAHEAD = 400;
+
+/**
+ * Whether the open repeating `task` comes back on `date`, after its own day: the dates its
+ * next occurrences will get, one after another, as each is completed on its day.
+ */
+export function repeatsOn(task: Task, date: string, today: string): boolean {
+  if (task.is_completed || !task.scheduled_date || date <= task.scheduled_date) return false;
+  const rule = parseRule(task.recurrence);
+  if (!rule) return false;
+  // The first one as `nextOccurrence` gives it: never before today.
+  let d = step(rule, parseISO(task.scheduled_date));
+  while (toYmd(d) < today) d = step(rule, d);
+  for (let i = 0; i < LOOKAHEAD; i++) {
+    const ymd = toYmd(d);
+    if (ymd >= date) return ymd === date;
+    d = step(rule, d);
+  }
+  return false;
+}
+
+/** The open repeating tasks that come back on `date` (shown faded on calendars, not stored). */
+export const repeatsOnDay = (tasks: Task[], date: string, today: string) =>
+  tasks.filter((t) => t.recurrence && repeatsOn(t, date, today));
 
 /** Short weekday names in the order the week starts, e.g. Mon … Sun. */
 export function weekdayName(day: number, lang: Lang): string {

@@ -15,6 +15,7 @@ export function ShortcutsSection() {
     { key: 'N', description: t('New task') },
     ...(quickShortcut ? [{ key: formatShortcut(quickShortcutKeys), description: t('Quick add from any app') }] : []),
     { key: 'P', description: t('Plan my day') },
+    { key: 'C', description: t('Clear timebox') },
     { key: 'V', description: t('Switch view (Week / Month / Focus)') },
     { key: 'B', description: t('Toggle sidebar') },
     { key: 'T', description: t('Toggle timebox') },

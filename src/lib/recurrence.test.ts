@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { describeRecurrence, encodeRule, nextOccurrence, parseRule, type RepeatRule } from './recurrence';
+import {
+  describeRecurrence,
+  encodeRule,
+  nextOccurrence,
+  parseRule,
+  repeatsOn,
+  repeatsOnDay,
+  type RepeatRule,
+} from './recurrence';
+import { makeTask } from '../test/stores';
+import type { Task } from '../types';
 
 describe('nextOccurrence', () => {
   it('moves forward one step from today', () => {
@@ -69,5 +79,54 @@ describe('rules', () => {
     expect(describeRecurrence('day:3', 'tr')).toBe('3 günde bir');
     expect(describeRecurrence('weekly', 'en')).toBe('Every week');
     expect(describeRecurrence('hour:1' as never, 'en')).toBe('Repeats');
+  });
+});
+
+describe('repeatsOn', () => {
+  const today = '2026-11-26';
+  const task = (over: Partial<Task>) => makeTask({ scheduled_date: today, recurrence: 'daily', ...over });
+
+  it('lists the coming dates after the task’s own day', () => {
+    const daily = task({});
+    expect(repeatsOn(daily, '2026-11-26', today)).toBe(false); // its own day: the task itself
+    expect(repeatsOn(daily, '2026-11-27', today)).toBe(true);
+    expect(repeatsOn(daily, '2026-12-31', today)).toBe(true);
+  });
+
+  it('follows the rule', () => {
+    const monWedFri = task({ recurrence: 'week:1:1,3,5' });
+    expect(['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01'].map((d) => repeatsOn(monWedFri, d, today))).toEqual(
+      [true, false, true, false],
+    );
+    const monthly = task({ recurrence: 'month:1:31', scheduled_date: '2027-01-31' });
+    expect(repeatsOn(monthly, '2027-02-28', today)).toBe(true);
+    expect(repeatsOn(monthly, '2027-03-31', today)).toBe(true);
+  });
+
+  it('an overdue task comes back from today on, as completing it would give', () => {
+    const weekly = task({ recurrence: 'weekly', scheduled_date: '2026-11-02' });
+    expect(repeatsOn(weekly, '2026-11-09', today)).toBe(false);
+    expect(repeatsOn(weekly, '2026-11-30', today)).toBe(true);
+    expect(repeatsOn(weekly, '2026-12-07', today)).toBe(true);
+  });
+
+  it('nothing for done, unscheduled, plain or unreadable tasks', () => {
+    for (const t of [
+      task({ is_completed: true }),
+      task({ scheduled_date: null }),
+      task({ recurrence: null }),
+      task({ recurrence: 'hour:1' as never }),
+    ]) {
+      expect(repeatsOn(t, '2026-11-27', today)).toBe(false);
+    }
+  });
+
+  it('repeatsOnDay picks the tasks that come back that day', () => {
+    const daily = task({ id: 'd' });
+    const weekly = task({ id: 'w', recurrence: 'weekly' });
+    expect(repeatsOnDay([daily, weekly, task({ id: 'x', recurrence: null })], '2026-12-03', today)).toEqual([
+      daily,
+      weekly,
+    ]);
   });
 });

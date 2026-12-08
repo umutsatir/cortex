@@ -161,6 +161,7 @@ const dict: Record<Lang, Record<string, string>> = {
     'Every {n} months': '{n} ayda bir',
     'Every {n} years': '{n} yılda bir',
     Repeats: 'Tekrarlıyor',
+    'Upcoming repeat': 'Yaklaşan tekrar',
     'Custom…': 'Özel…',
     'Every {n} {unit}': '{n} {unit} bir',
     'How often': 'Ne sıklıkla',

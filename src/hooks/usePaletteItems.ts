@@ -112,6 +112,7 @@ function commandItems({ tasks, today, close, t, onOpenStats }: CommandDeps): Pal
       id: 'clear',
       group: 'Actions',
       title: t('Clear timebox'),
+      hint: 'C',
       run: close(() => {
         void clearTimebox();
       }),
