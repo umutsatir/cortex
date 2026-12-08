@@ -4,6 +4,8 @@ import { addDays, addMonths } from 'date-fns';
 import type { Priority, Recurrence } from '../types';
 import { toYmd } from './date';
 import { pad2 } from './time';
+import { nextWeekday, NUMBER, toNumber, weekdayNum, WEEKDAY_WORDS } from './parseWords';
+import { takeRepeat } from './parseRepeat';
 
 export type TokenKind = 'date' | 'due' | 'time' | 'duration' | 'label' | 'priority' | 'repeat';
 
@@ -38,19 +40,6 @@ export interface ParseOptions {
 const B = '(^|\\s)';
 const E = '(?=\\s|$)';
 
-const WEEKDAYS: [RegExp, number][] = [
-  [/^(monday|mon|pazartesi)$/i, 1],
-  [/^(tuesday|tues|tue|salı|sali)$/i, 2],
-  [/^(wednesday|wed|çarşamba|carsamba)$/i, 3],
-  [/^(thursday|thurs|thu|perşembe|persembe)$/i, 4],
-  [/^(friday|fri|cuma)$/i, 5],
-  [/^(saturday|cumartesi)$/i, 6],
-  [/^(sunday|pazar)$/i, 0],
-];
-// Longest names first so "cumartesi" isn't read as "cuma".
-const WEEKDAY_WORDS =
-  'cumartesi|pazartesi|wednesday|thursday|saturday|çarşamba|carsamba|perşembe|persembe|tuesday|monday|friday|sunday|thurs|tues|pazar|cuma|salı|sali|mon|tue|wed|thu|fri';
-
 const MONTHS: [RegExp, number][] = [
   [/^(jan|january|ocak|ocağ|oca)$/i, 1],
   [/^(feb|february|şubat|subat|şub)$/i, 2],
@@ -67,26 +56,6 @@ const MONTHS: [RegExp, number][] = [
 ];
 const MONTH_WORDS =
   'january|february|march|april|june|july|august|september|october|november|december|ocak|ocağ|şubat|subat|mart|nisan|mayıs|mayis|haziran|temmuz|ağustos|agustos|eylül|eylul|ekim|kasım|kasim|aralık|aralığ|aralik|jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec';
-
-const SMALL_NUMBERS: Record<string, number> = {
-  a: 1,
-  an: 1,
-  one: 1,
-  two: 2,
-  three: 3,
-  four: 4,
-  five: 5,
-  bir: 1,
-  iki: 2,
-  üç: 3,
-  uc: 3,
-  dört: 4,
-  dort: 4,
-  beş: 5,
-  bes: 5,
-};
-const NUMBER = '(\\d{1,3}|an?|one|two|three|four|five|bir|iki|üç|uc|dört|dort|beş|bes)';
-const toNumber = (w: string) => SMALL_NUMBERS[w.toLocaleLowerCase('tr')] ?? Number(w);
 
 /** Turkish locative after a time: "14:30'da", "10da", "3'te". */
 const AT_SUFFIX = "(?:['’]?(?:da|de|ta|te))?";
@@ -111,16 +80,8 @@ function weekdayNextWeek(now: Date, day: number): string {
   return toYmd(addDays(nextMonday, (day + 6) % 7));
 }
 
-function weekdayNum(word: string): number | null {
-  return WEEKDAYS.find(([re]) => re.test(word))?.[1] ?? null;
-}
 function monthNum(word: string): number | null {
   return MONTHS.find(([re]) => re.test(word))?.[1] ?? null;
-}
-
-/** Same weekday counts as today. */
-function nextWeekday(now: Date, day: number): string {
-  return toYmd(addDays(now, (day - now.getDay() + 7) % 7));
 }
 
 /** A day/month without a year: this year, or next year once it has passed. */
@@ -209,6 +170,9 @@ const DATE_RULES: DateRule[] = [
   },
 ];
 
+/** Removes one match of `pattern` from the input as a `kind` token, once `fn` accepts it. */
+export type Take = (pattern: string, kind: TokenKind, fn: (m: RegExpMatchArray) => boolean | void) => void;
+
 export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   const now = opts.now ?? new Date();
   const out: ParsedTask = {
@@ -228,7 +192,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
    * Removes one match of `pattern` (wrapped in word boundaries) once `fn` accepts its groups.
    * The last match wins: "Pazar alışverişi pazartesi" is about Monday, keywords go at the end.
    */
-  const take = (pattern: string, kind: TokenKind, fn: (m: RegExpMatchArray) => boolean | void) => {
+  const take: Take = (pattern, kind, fn) => {
     const matches = [...s.matchAll(new RegExp(B + pattern + E, 'gi'))];
     for (const m of matches.reverse()) {
       if (m.index === undefined || fn(m) === false) continue;
@@ -255,28 +219,9 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
     return hit.date;
   };
 
-  // Repeat — "every monday" also sets the first date.
-  take(`(?:every|her)\\s+(${WEEKDAY_WORDS})`, 'repeat', (m) => {
-    const wd = weekdayNum(m[2]);
-    if (wd === null) return false;
-    out.recurrence = 'weekly';
-    out.date = nextWeekday(now, wd);
-  });
-  if (!out.recurrence) {
-    take('(every\\s+weekday|weekdays|hafta\\s*içi(?:\\s+her\\s+gün)?|hafta\\s*ici)', 'repeat', () => {
-      out.recurrence = 'weekdays';
-    });
-  }
-  if (!out.recurrence) {
-    take('(every\\s*day|daily|her\\s*gün|her\\s*gun)', 'repeat', () => {
-      out.recurrence = 'daily';
-    });
-  }
-  if (!out.recurrence) {
-    take('(every\\s+week|weekly|her\\s+hafta|haftalık|haftalik)', 'repeat', () => {
-      out.recurrence = 'weekly';
-    });
-  }
+  const repeat = takeRepeat(take, now);
+  out.recurrence = repeat.recurrence;
+  out.date = repeat.date;
 
   // Duration first, so "1.5 saat" isn't read as the 1st of May. Duration: 1h, 1h30m, 1.5h, 90m, 45dk, 2 saat
   take(
@@ -370,5 +315,7 @@ export function parseTask(input: string, opts: ParseOptions = {}): ParsedTask {
   // Empty when everything was a keyword ("tomorrow 14:00"): the tokens still show what was
   // understood, and the input asks for a name before adding.
   out.title = s.replace(/\s+/g, ' ').trim();
+  // A monthly rule falls on the day of the month it starts on.
+  if (repeat.monthly) out.recurrence = `month:${repeat.monthly}:${Number((out.date ?? toYmd(now)).slice(8))}`;
   return out;
 }

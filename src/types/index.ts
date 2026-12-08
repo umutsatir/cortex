@@ -1,6 +1,7 @@
 export type EisenhowerQuadrant = 'do_first' | 'schedule' | 'delegate' | 'eliminate';
 export type Priority = 'low' | 'medium' | 'high';
-export type Recurrence = 'daily' | 'weekdays' | 'weekly';
+/** A repeat rule as stored; see `lib/recurrence.ts` for the format. */
+export type Recurrence = 'daily' | 'weekdays' | 'weekly' | `${'day' | 'week' | 'month' | 'year'}:${string}`;
 
 export interface Task {
   id: string;

@@ -1,4 +1,6 @@
 import { useT } from '../../../hooks/useT';
+import { useGeneralStore } from '../../../store/generalStore';
+import { describeRecurrence } from '../../../lib/recurrence';
 import { CheckIcon, RepeatIcon } from '../../ui/icons';
 import type { Label } from '../../../store/labelStore';
 import type { Task } from '../../../types';
@@ -19,6 +21,7 @@ interface Props {
 /** Day, label, priority, due date, auto-placement and repeat badges under the title. */
 export function TaskMetaRow({ task, label, active, auto, dateHint, checklist }: Props) {
   const t = useT();
+  const language = useGeneralStore((s) => s.language);
   return (
     <div
       className="[grid-area:1/1] flex items-center gap-2 pt-1 flex-wrap transition-[opacity,translate] duration-150"
@@ -61,7 +64,10 @@ export function TaskMetaRow({ task, label, active, auto, dateHint, checklist }: 
         </span>
       )}
       {task.recurrence && (
-        <span className="flex items-center text-(--ink-secondary)" title={task.recurrence}>
+        <span
+          className="flex items-center text-(--ink-secondary)"
+          title={describeRecurrence(task.recurrence, language)}
+        >
           <RepeatIcon size={11} />
         </span>
       )}

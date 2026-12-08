@@ -76,8 +76,12 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       if (!task) return;
       const done = !task.is_completed;
 
-      // A repeating task hands its rule to the next occurrence when it's checked off.
-      if (done && task.recurrence) {
+      // A repeating task hands its rule to the next occurrence when it's checked off. A rule
+      // this version can't read (from a newer one) stays on the task, which just completes.
+      const today = todayYmd();
+      const next =
+        done && task.recurrence ? nextOccurrence(task.recurrence, task.scheduled_date ?? today, today) : null;
+      if (next) {
         // The next occurrence gets the checklist, unchecked; undo removes those copies again.
         const nextId = derivedId(id, 'next');
         let copies: string[] = [];
@@ -85,8 +89,6 @@ export const useTaskStore = create<TaskStore>((set, get) => {
         await get().batch(
           'Complete task',
           async () => {
-            const today = todayYmd();
-            const next = nextOccurrence(task.recurrence!, task.scheduled_date ?? today, today);
             // Snapshot the original too, so undo reopens it with its rule (not just the new copy).
             record('Complete task', [id]);
             await patch(id, { is_completed: true, completed_at: new Date().toISOString(), recurrence: null });
