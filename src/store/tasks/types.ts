@@ -51,7 +51,8 @@ export interface TaskStore extends NavigationSlice, UndoSlice {
   initialized: boolean;
 
   init: () => Promise<void>;
-  addTask: (title: string, extras?: Partial<Omit<Task, 'id' | 'created_at' | 'updated_at'>>) => Promise<Task>;
+  /** `extras.id` is for ids worked out from other data (the next occurrence); new tasks get a random one. */
+  addTask: (title: string, extras?: Partial<Omit<Task, 'created_at' | 'updated_at'>>) => Promise<Task>;
   updateTask: (id: string, updates: TaskUpdate) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   toggleComplete: (id: string) => Promise<void>;

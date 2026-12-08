@@ -24,6 +24,7 @@ import { useAppEvents } from '../../hooks/useAppEvents';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
 import { useWeeklyReview } from '../../hooks/useWeeklyReview';
 import { loadSettings } from '../../store/settingsSync';
+import { useSubtaskStore } from '../../store/subtaskStore';
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
 // mode="wait", which also waits for every exit animation inside the old view (side panels,
@@ -58,6 +59,7 @@ export function AppShell() {
     void init();
     void loadLabels();
     void loadSettings();
+    void useSubtaskStore.getState().load();
   }, [init, loadLabels]);
   useBackground();
   useAppEvents(showStats, showReview);

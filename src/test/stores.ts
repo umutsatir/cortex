@@ -7,6 +7,8 @@ import { useGeneralStore } from '../store/generalStore';
 import { setLabelRepo, useLabelStore } from '../store/labelStore';
 import { createMemoryLabelRepo } from '../lib/labelRepo';
 import { setSettingsRepo } from '../store/settingsSync';
+import { setSubtaskRepo, useSubtaskStore } from '../store/subtaskStore';
+import { createMemorySubtaskRepo } from '../lib/subtaskRepo';
 import { createMemorySettingsRepo } from '../lib/settingsRepo';
 import { useToastStore } from '../store/toastStore';
 import { setTaskRepo } from '../store/tasks/writes';
@@ -38,6 +40,8 @@ export function resetStores(today = TODAY) {
   setLabelRepo(createMemoryLabelRepo());
   useToastStore.setState({ toasts: [] });
   setTaskRepo(createMemoryTaskRepo());
+  setSubtaskRepo(createMemorySubtaskRepo());
+  useSubtaskStore.setState({ subtasks: [] });
   useTaskStore.setState({
     tasks: [],
     currentView: 'main',

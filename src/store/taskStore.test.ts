@@ -4,6 +4,7 @@ import { useTaskStore } from './taskStore';
 import { useGeneralStore } from './generalStore';
 import { setTaskRepo } from './tasks/writes';
 import { createMemoryTaskRepo, type TaskRepo } from '../lib/taskRepo';
+import { derivedId } from '../lib/ids';
 import { advance, byId, makeTask, NOW, pinNow, resetStores, tasks, toastTexts, TODAY } from '../test/stores';
 
 const store = () => useTaskStore.getState();
@@ -376,6 +377,21 @@ describe('taskStore: toggleComplete', () => {
     expect(await store().undo()).toBe('Complete task');
     expect(tasks().map((x) => x.id)).toEqual(['r']);
     expect(byId('r')).toMatchObject({ is_completed: false, recurrence: 'daily', completed_at: null });
+  });
+
+  it('the next occurrence has the same id every time the task is completed', async () => {
+    seed(makeTask({ id: 'r', recurrence: 'daily', scheduled_date: TODAY }));
+    await store().toggleComplete('r');
+    const first = tasks().find((x) => x.id !== 'r')!.id;
+    expect(first).toBe(derivedId('r', 'next'));
+    // Undo deletes it; completing again brings the same id back as one task.
+    await store().undo();
+    await store().toggleComplete('r');
+    expect(
+      tasks()
+        .filter((x) => x.id !== 'r')
+        .map((x) => x.id),
+    ).toEqual([first]);
   });
 });
 

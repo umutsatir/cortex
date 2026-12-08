@@ -2,6 +2,8 @@ import Database from '@tauri-apps/plugin-sql';
 import { runMigrations } from './migrations';
 import { isTauri } from './platform';
 import { createSqlChangeLog } from './sqlChangeLog';
+import { createSqlSubtaskRepo } from './sqlSubtaskRepo';
+import { createMemorySubtaskRepo, type SubtaskRepo } from './subtaskRepo';
 import { createSqlTaskRepo } from './sqlTaskRepo';
 import { createSqlLabelRepo } from './sqlLabelRepo';
 import { createMemoryLabelRepo, type LabelRepo } from './labelRepo';
@@ -40,3 +42,7 @@ export const createLabelRepo = (): LabelRepo =>
 /** Synced settings: SQLite inside the app, memory in the browser. */
 export const createSettingsRepo = (): SettingsRepo =>
   isTauri ? createSqlSettingsRepo(getDb, changeLog) : createMemorySettingsRepo();
+
+/** Checklist steps: SQLite inside the app, memory in the browser. */
+export const createSubtaskRepo = (): SubtaskRepo =>
+  isTauri ? createSqlSubtaskRepo(getDb, changeLog) : createMemorySubtaskRepo();

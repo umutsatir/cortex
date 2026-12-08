@@ -29,6 +29,16 @@ export interface Label {
   color: string;
 }
 
+/** One step of a task's checklist. */
+export interface Subtask {
+  id: string;
+  task_id: string;
+  title: string;
+  is_completed: boolean;
+  /** Order within the task's checklist, ascending. */
+  position: number;
+}
+
 export type TaskUpdate = Partial<Omit<Task, 'id' | 'created_at'>>;
 
 /** 'main' is the week, 'today' the Focus view (ids kept for saved settings). */

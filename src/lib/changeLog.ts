@@ -3,7 +3,7 @@
 // same field replaces the entry, so only the newest value is pushed. Pulled changes will
 // be compared against these times (last writer wins, per field).
 
-export type Entity = 'task' | 'label' | 'setting';
+export type Entity = 'task' | 'subtask' | 'label' | 'setting';
 
 export interface Change {
   entity: Entity;

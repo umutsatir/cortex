@@ -81,6 +81,16 @@ export const MIGRATIONS: Migration[] = [
       'CREATE TABLE IF NOT EXISTS sync_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
     ],
   },
+  {
+    // Checklist steps of a task, one row each so two devices editing different steps both win.
+    version: 6,
+    statements: () => [
+      `CREATE TABLE IF NOT EXISTS subtasks (id TEXT PRIMARY KEY, task_id TEXT NOT NULL, title TEXT NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0, position REAL NOT NULL,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)`,
+      'CREATE INDEX IF NOT EXISTS subtasks_task ON subtasks (task_id)',
+    ],
+  },
 ];
 
 /** Migrations a database at `userVersion` still has to run, in order. */

@@ -1,5 +1,5 @@
 import { useT } from '../../../hooks/useT';
-import { RepeatIcon } from '../../ui/icons';
+import { CheckIcon, RepeatIcon } from '../../ui/icons';
 import type { Label } from '../../../store/labelStore';
 import type { Task } from '../../../types';
 import { DueBadge } from './DueBadge';
@@ -12,10 +12,12 @@ interface Props {
   active: boolean;
   auto: boolean;
   dateHint?: string;
+  /** Checklist steps done / total; null without a checklist. */
+  checklist: { done: number; total: number } | null;
 }
 
 /** Day, label, priority, due date, auto-placement and repeat badges under the title. */
-export function TaskMetaRow({ task, label, active, auto, dateHint }: Props) {
+export function TaskMetaRow({ task, label, active, auto, dateHint, checklist }: Props) {
   const t = useT();
   return (
     <div
@@ -45,6 +47,17 @@ export function TaskMetaRow({ task, label, active, auto, dateHint }: Props) {
             <path d="M8 1.5l1.6 4.9L14.5 8l-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z" fill="currentColor" />
           </svg>
           {t('Auto')}
+        </span>
+      )}
+      {checklist && (
+        <span
+          className="flex items-center gap-1 text-[11px] tabular-nums text-(--ink-secondary)"
+          title={t('{done} of {total} steps done')
+            .replace('{done}', String(checklist.done))
+            .replace('{total}', String(checklist.total))}
+        >
+          <CheckIcon color="currentColor" size={9} />
+          {checklist.done}/{checklist.total}
         </span>
       )}
       {task.recurrence && (
