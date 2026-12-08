@@ -10,6 +10,7 @@ import { AppearanceSection } from './sections/AppearanceSection';
 import { UpdateSection } from './sections/UpdateSection';
 import { ShortcutsSection } from './sections/ShortcutsSection';
 import { IntegrationsSection } from './sections/IntegrationsSection';
+import { PlanSection } from './sections/PlanSection';
 
 interface Props {
   onClose: () => void;
@@ -111,6 +112,8 @@ function SectionBody({ id, update }: { id: string; update: UpdateCheck }) {
   switch (id) {
     case 'general':
       return <GeneralSection />;
+    case 'plan':
+      return <PlanSection />;
     case 'planning':
       return <PlanningSection />;
     case 'appearance':

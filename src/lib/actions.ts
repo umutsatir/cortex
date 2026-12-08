@@ -5,6 +5,9 @@ import { useGeneralStore } from '../store/generalStore';
 import { useIntegrationStore } from '../store/integrationStore';
 import { useSubtaskStore } from '../store/subtaskStore';
 import { toast } from '../store/toastStore';
+import { canUseNow } from '../store/planStore';
+import { PAID_FEATURES, type PaidFeature } from './plans';
+import { openSettings } from './appEvents';
 import { translate } from '../i18n';
 import { parseTask, type ParsedTask } from './parseTask';
 import { planDay } from './planDay';
@@ -19,6 +22,19 @@ const t = (key: string) => translate(key, useGeneralStore.getState().language);
 
 /** Default length of a block created from a typed time ("14:00") without a duration. */
 const TYPED_TIME_MINUTES = 30;
+
+/**
+ * Guard for entry points of a paid feature (shortcuts, palette, menus): true when the plan
+ * includes it; otherwise says which plan does and offers the way there.
+ */
+export function requirePaid(feature: PaidFeature): boolean {
+  if (canUseNow(feature)) return true;
+  toast(t('{feature} is part of Cortex Pro').replace('{feature}', t(PAID_FEATURES[feature].label)), {
+    label: t('See plans'),
+    run: () => openSettings('plan'),
+  });
+  return false;
+}
 
 export function parseInput(text: string): ParsedTask {
   return parseTask(text, { monthFirst: useGeneralStore.getState().dateFormat === 'MM/dd/yyyy' });
