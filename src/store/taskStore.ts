@@ -14,7 +14,7 @@ import type { TaskStore } from './tasks/types';
 
 export const useTaskStore = create<TaskStore>((set, get) => {
   const writes = createWrites(set, get);
-  const { insert, patch, remove } = writes;
+  const { insert, patch, remove, restore, exists } = writes;
   const { record, slice: undoSlice } = createUndo(set, get, writes);
 
   return {
@@ -64,6 +64,14 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       const fields = Object.keys(updates).sort().join(',');
       record('Edit task', [id], `${id}|${fields}`);
       await patch(id, updates);
+    },
+
+    putTasks: async (list) => {
+      record(
+        'Import backup',
+        list.map((t) => t.id),
+      );
+      for (const task of list) await (exists(task.id) ? restore(task) : insert(task));
     },
 
     deleteTask: async (id) => {

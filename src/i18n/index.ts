@@ -118,6 +118,23 @@ const dict: Record<Lang, Record<string, string>> = {
     Add: 'Ekle',
     Integrations: 'Entegrasyonlar',
     Plan: 'Plan',
+    Data: 'Veriler',
+    'Export backup': 'Yedeği dışa aktar',
+    'Saves your tasks, checklists, labels and settings as one JSON file.':
+      'Görevlerini, kontrol listelerini, etiketlerini ve ayarlarını tek bir JSON dosyası olarak kaydeder.',
+    'Export…': 'Dışa aktar…',
+    'Import backup': 'Yedeği içe aktar',
+    'Adds what’s in a backup. Nothing here is deleted; a task in both keeps its latest edit.':
+      'Yedekteki her şeyi ekler. Buradaki hiçbir şey silinmez; iki tarafta da olan bir görevin en son düzenlenen hali kalır.',
+    'Import…': 'İçe aktar…',
+    'Backup saved': 'Yedek kaydedildi',
+    'Couldn’t save the backup.': 'Yedek kaydedilemedi.',
+    'Couldn’t read the backup.': 'Yedek okunamadı.',
+    'That file isn’t a Cortex backup.': 'Bu dosya bir Cortex yedeği değil.',
+    'This backup is from a newer Cortex. Update the app, then import it.':
+      'Bu yedek daha yeni bir Cortex sürümünden. Uygulamayı güncelleyip tekrar içe aktar.',
+    'Everything in this backup is already here': 'Bu yedekteki her şey zaten burada',
+    'Backup imported: {n} tasks': 'Yedek içe aktarıldı: {n} görev',
     Pro: 'Pro',
     Free: 'Ücretsiz',
     Sync: 'Senkronizasyon',

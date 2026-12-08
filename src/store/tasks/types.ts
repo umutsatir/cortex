@@ -56,6 +56,8 @@ export interface TaskStore extends NavigationSlice, UndoSlice {
   updateTask: (id: string, updates: TaskUpdate) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   toggleComplete: (id: string) => Promise<void>;
+  /** Adds the tasks as given, or overwrites the ones with their ids (import). */
+  putTasks: (tasks: Task[]) => Promise<void>;
 }
 
 export type SetTasks = StoreApi<TaskStore>['setState'];

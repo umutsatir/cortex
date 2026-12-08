@@ -1,3 +1,4 @@
+mod backup;
 mod caldav;
 #[cfg(desktop)]
 mod desktop;
@@ -27,6 +28,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_sql::Builder::default().build())
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(google::TokenCache::default())
         .setup(|app| {
             use tauri::Manager;
@@ -37,6 +39,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             integration_forget,
+            backup::backup_save,
+            backup::backup_open,
             caldav::caldav_connect,
             caldav::caldav_list_calendars,
             caldav::caldav_migrate_secret,

@@ -78,6 +78,20 @@ const SECTIONS: SectionDef[] = [
     ),
   },
   {
+    id: 'data',
+    labelKey: 'Data',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <ellipse cx="7" cy="3.5" rx="4.5" ry="1.8" stroke="currentColor" strokeWidth="1.2" />
+        <path
+          d="M2.5 3.5v7c0 1 2 1.8 4.5 1.8s4.5-.8 4.5-1.8v-7M2.5 7c0 1 2 1.8 4.5 1.8s4.5-.8 4.5-1.8"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
+      </svg>
+    ),
+  },
+  {
     id: 'integrations',
     labelKey: 'Integrations',
     icon: (

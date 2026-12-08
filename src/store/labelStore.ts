@@ -24,6 +24,8 @@ interface LabelStore {
   load: () => Promise<void>;
   addLabel: (name: string, color: string) => Label;
   deleteLabel: (id: string) => void;
+  /** Adds labels as given, keeping their ids (import). */
+  putLabels: (labels: Label[]) => void;
 }
 
 /** Writes in the background; on failure the in-memory change stays and the user is told. */
@@ -57,6 +59,11 @@ export const useLabelStore = create<LabelStore>((set) => ({
   deleteLabel: (id) => {
     set((s) => ({ labels: s.labels.filter((l) => l.id !== id) }));
     void persist(repo.delete(id));
+  },
+
+  putLabels: (labels) => {
+    set((s) => ({ labels: [...s.labels.filter((l) => !labels.some((n) => n.id === l.id)), ...labels] }));
+    for (const label of labels) void persist(repo.create(label));
   },
 }));
 
