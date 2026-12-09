@@ -21,6 +21,20 @@ const SECTIONS: SectionDef[] = [
     ),
   },
   {
+    id: 'plan',
+    labelKey: 'Plan',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path
+          d="M7 1.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L7 9.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L7 1.5z"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
     id: 'planning',
     labelKey: 'Planning',
     icon: <ClockIcon />,
@@ -60,6 +74,20 @@ const SECTIONS: SectionDef[] = [
         <rect x="6.5" y="3" width="4" height="3" rx="1" stroke="currentColor" strokeWidth="1.2" />
         <rect x="1" y="8" width="4" height="3" rx="1" stroke="currentColor" strokeWidth="1.2" />
         <rect x="6.5" y="8" width="4" height="3" rx="1" stroke="currentColor" strokeWidth="1.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'data',
+    labelKey: 'Data',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <ellipse cx="7" cy="3.5" rx="4.5" ry="1.8" stroke="currentColor" strokeWidth="1.2" />
+        <path
+          d="M2.5 3.5v7c0 1 2 1.8 4.5 1.8s4.5-.8 4.5-1.8v-7M2.5 7c0 1 2 1.8 4.5 1.8s4.5-.8 4.5-1.8"
+          stroke="currentColor"
+          strokeWidth="1.2"
+        />
       </svg>
     ),
   },

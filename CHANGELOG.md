@@ -4,6 +4,36 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.8.0 — 2026-12-09
+
+### New
+- **Checklists.** Break a task into steps in its detail panel. The card shows how many are done, and the next occurrence of a repeating task gets the same steps, unchecked.
+- **More ways to repeat.** Monthly, yearly, every N days, weeks, months or years, and chosen weekdays ("Mon, Wed, Fri"). Pick them under Repeat → Custom…, or type them: "every 2 weeks", "every mon, wed and fri", "2 haftada bir".
+- **See upcoming repeats.** The week and month views show the next occurrences of a repeating task as faded cards, with its label and priority. Move the task and they move with it; click one to open the task.
+- **Backups.** Settings → Data saves your tasks, checklists, labels and settings as one JSON file, and imports it back. Importing only adds and updates, never deletes, and one undo takes it all back.
+- **Plan.** Settings → Plan shows your plan. Everything you use today stays free on your Mac, without an account. Cortex Pro, with sync across your devices, is coming.
+
+### Improved
+- **C clears the timebox.** The shortcut is shown on the button, in the command palette and in Settings → Shortcuts.
+
+### Changed
+- **Labels and settings move into Cortex's database.** The first launch moves them over by itself; nothing to do on your side.
+
+---
+
+### Yeni
+- **Kontrol listeleri.** Bir görevi detay panelinde adımlara böl. Kartta kaçının bittiği görünüyor; tekrarlayan bir görevin sonraki tekrarı da aynı adımları işaretsiz olarak alıyor.
+- **Daha fazla tekrar seçeneği.** Aylık, yıllık, N günde/haftada/ayda/yılda bir ve seçtiğin günler ("Pzt, Çar, Cum"). Tekrar → Özel… altından seç ya da yaz: "2 haftada bir", "her salı ve perşembe", "every 2 weeks".
+- **Yaklaşan tekrarları gör.** Haftalık ve aylık görünüm, tekrarlayan bir görevin sonraki tekrarlarını etiketi ve önceliğiyle soluk kartlar olarak gösteriyor. Görevi taşıyınca onlar da taşınıyor; birine tıklayınca görev açılıyor.
+- **Yedekler.** Ayarlar → Veriler görevlerini, kontrol listelerini, etiketlerini ve ayarlarını tek bir JSON dosyası olarak kaydediyor ve geri içe aktarıyor. İçe aktarma sadece ekliyor ve güncelliyor, hiçbir şeyi silmiyor; tek bir geri alma hepsini geri alıyor.
+- **Plan.** Ayarlar → Plan planını gösteriyor. Bugün kullandığın her şey Mac'inde, hesap olmadan ücretsiz kalıyor. Cihazların arasında senkronizasyonlu Cortex Pro yakında geliyor.
+
+### İyileştirmeler
+- **C, zaman çizelgesini boşaltıyor.** Kısayol düğmenin üzerinde, komut paletinde ve Ayarlar → Kısayollar'da görünüyor.
+
+### Değişiklikler
+- **Etiketler ve ayarlar Cortex'in veritabanına taşınıyor.** İlk açılışta kendiliğinden taşınıyorlar; senin bir şey yapman gerekmiyor.
+
 ## v0.7.0 — 2026-12-07
 
 ### Improved

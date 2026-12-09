@@ -3,14 +3,18 @@ import { useTaskStore } from '../store/taskStore';
 import { useLabelStore, PRESET_COLORS, findLabelBySlug } from '../store/labelStore';
 import { useGeneralStore } from '../store/generalStore';
 import { useIntegrationStore } from '../store/integrationStore';
+import { useSubtaskStore } from '../store/subtaskStore';
 import { toast } from '../store/toastStore';
+import { canUseNow } from '../store/planStore';
+import { PAID_FEATURES, type PaidFeature } from './plans';
+import { openSettings } from './appEvents';
 import { translate } from '../i18n';
 import { parseTask, type ParsedTask } from './parseTask';
 import { planDay } from './planDay';
 import { eventsForDay } from './calendarEvents';
 import { minutesToTime, timeToMinutes, SLOT_MIN } from './time';
 import { todayYmd } from './date';
-import type { Task } from '../types';
+import type { Subtask, Task } from '../types';
 import { inScope, suggestQuadrant } from './eisenhower';
 import { shiftWeek } from './weeklyReview';
 
@@ -18,6 +22,19 @@ const t = (key: string) => translate(key, useGeneralStore.getState().language);
 
 /** Default length of a block created from a typed time ("14:00") without a duration. */
 const TYPED_TIME_MINUTES = 30;
+
+/**
+ * Guard for entry points of a paid feature (shortcuts, palette, menus): true when the plan
+ * includes it; otherwise says which plan does and offers the way there.
+ */
+export function requirePaid(feature: PaidFeature): boolean {
+  if (canUseNow(feature)) return true;
+  toast(t('{feature} is part of Cortex Pro').replace('{feature}', t(PAID_FEATURES[feature].label)), {
+    label: t('See plans'),
+    run: () => openSettings('plan'),
+  });
+  return false;
+}
 
 export function parseInput(text: string): ParsedTask {
   return parseTask(text, { monthFirst: useGeneralStore.getState().dateFormat === 'MM/dd/yyyy' });
@@ -228,4 +245,48 @@ export async function clearMatrix() {
       void undoLast();
     },
   });
+}
+
+// Checklist steps, each change one undo step (the task undo stack runs `onUndo`).
+const steps = () => useSubtaskStore.getState();
+const undoable = (label: string, change: () => void, revert: () => void) =>
+  useTaskStore.getState().batch(label, async () => change(), revert);
+
+export function addStep(taskId: string, title: string) {
+  if (!title.trim()) return;
+  let added: Subtask | null = null;
+  void undoable(
+    'Add step',
+    () => (added = steps().add(taskId, title.trim())),
+    () => added && steps().remove(added.id),
+  );
+}
+
+export function toggleStep(step: Subtask) {
+  const done = !step.is_completed;
+  void undoable(
+    done ? 'Complete step' : 'Reopen step',
+    () => steps().update(step.id, { is_completed: done }),
+    () => steps().update(step.id, { is_completed: step.is_completed }),
+  );
+}
+
+/** Renames the step; an empty title deletes it. */
+export function renameStep(step: Subtask, title: string) {
+  const next = title.trim();
+  if (!next) return deleteStep(step);
+  if (next === step.title) return;
+  void undoable(
+    'Rename step',
+    () => steps().update(step.id, { title: next }),
+    () => steps().update(step.id, { title: step.title }),
+  );
+}
+
+export function deleteStep(step: Subtask) {
+  void undoable(
+    'Delete step',
+    () => steps().remove(step.id),
+    () => steps().restore([step]),
+  );
 }

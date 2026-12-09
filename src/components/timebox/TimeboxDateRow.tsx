@@ -72,6 +72,7 @@ export function TimeboxDateRow({
             hint={t(
               'Takes every unfinished task off this day’s timebox. The tasks stay on the day, just without a time. ⌘Z brings them back.',
             )}
+            shortcut="C"
             size={26}
           >
             <EraserIcon />

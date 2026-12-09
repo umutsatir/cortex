@@ -14,6 +14,7 @@ import { PriorityRow } from './detail/PriorityRow';
 import { RepeatRow } from './detail/RepeatRow';
 import { LabelRow } from './detail/LabelRow';
 import { NotesField } from './detail/NotesField';
+import { ChecklistField } from './detail/ChecklistField';
 import { TimeboxChip } from './detail/TimeboxChip';
 
 export function TaskDetailPanel() {
@@ -78,6 +79,7 @@ export function TaskDetailPanel() {
             <PriorityRow task={task} />
             <RepeatRow task={task} />
             <LabelRow task={task} onOpenPicker={draft.setLabelAnchor} />
+            <ChecklistField taskId={task.id} />
             <NotesField value={draft.notes} onChange={draft.setNotes} onSave={draft.saveNotes} />
             {task.timebox_start && task.timebox_end && (
               <TimeboxChip start={task.timebox_start} end={task.timebox_end} />

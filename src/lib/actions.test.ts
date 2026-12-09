@@ -8,8 +8,11 @@ import {
   moveToNextWeek,
   overdueTasks,
   planMyDay,
+  requirePaid,
   undoLast,
 } from './actions';
+import { usePlanStore } from '../store/planStore';
+import { FREE } from './plans';
 import { useTaskStore } from '../store/taskStore';
 import { useGeneralStore } from '../store/generalStore';
 import { useLabelStore } from '../store/labelStore';
@@ -372,4 +375,20 @@ describe('planMyDay (no calendar accounts)', () => {
 // Sanity: the pinned clock really is the one the actions read.
 it('pinned clock', () => {
   expect(new Date().toISOString()).toBe(NOW.toISOString());
+});
+
+describe('requirePaid', () => {
+  afterEach(() => usePlanStore.setState({ entitlement: FREE }));
+
+  it('refuses a paid feature on the free plan and points to the plans', () => {
+    usePlanStore.setState({ entitlement: FREE });
+    expect(requirePaid('sync')).toBe(false);
+    expect(toastTexts()).toContain('Sync is part of Cortex Pro');
+  });
+
+  it('allows it on a paid plan, quietly', () => {
+    usePlanStore.setState({ entitlement: { plan: 'pro', paidUntil: '2999-01-01' } });
+    expect(requirePaid('sync')).toBe(true);
+    expect(toastTexts()).toEqual([]);
+  });
 });

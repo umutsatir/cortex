@@ -4,6 +4,8 @@
 // reorder a shipped one: users' databases have already run it. `statements` gets the
 // columns `tasks` has right before the migration runs, so it can skip work that's done.
 
+import type { SqlDb } from './sqlDb';
+
 export interface Migration {
   version: number;
   /** SQL to run, given the current columns of `tasks` (empty when the table doesn't exist). */
@@ -49,9 +51,62 @@ export const MIGRATIONS: Migration[] = [
       );
     },
   },
+  {
+    // Deleting a task marks it instead of removing the row, so a sync can pass the delete on.
+    version: 2,
+    statements: (columns) => (columns.has('deleted_at') ? [] : ['ALTER TABLE tasks ADD COLUMN deleted_at TEXT']),
+  },
+  {
+    // Labels move here from localStorage (see `store/labelStore.ts`), so they can sync with tasks.
+    version: 3,
+    statements: () => [
+      `CREATE TABLE IF NOT EXISTS labels (id TEXT PRIMARY KEY, name TEXT NOT NULL, color TEXT NOT NULL,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)`,
+    ],
+  },
+  {
+    // Settings that follow the account (see `lib/settings.ts`); the rest stay in localStorage.
+    version: 4,
+    statements: () => [
+      'CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TEXT NOT NULL)',
+    ],
+  },
+  {
+    // The change log a sync pushes from (see `lib/sqlChangeLog.ts`) and this device's id.
+    version: 5,
+    statements: () => [
+      `CREATE TABLE IF NOT EXISTS changes (entity TEXT NOT NULL, row_id TEXT NOT NULL, field TEXT NOT NULL,
+        value TEXT, hlc TEXT NOT NULL, pushed INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (entity, row_id, field))`,
+      'CREATE INDEX IF NOT EXISTS changes_pending ON changes (hlc) WHERE pushed = 0',
+      'CREATE TABLE IF NOT EXISTS sync_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
+    ],
+  },
+  {
+    // Checklist steps of a task, one row each so two devices editing different steps both win.
+    version: 6,
+    statements: () => [
+      `CREATE TABLE IF NOT EXISTS subtasks (id TEXT PRIMARY KEY, task_id TEXT NOT NULL, title TEXT NOT NULL,
+        is_completed INTEGER NOT NULL DEFAULT 0, position REAL NOT NULL,
+        created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT)`,
+      'CREATE INDEX IF NOT EXISTS subtasks_task ON subtasks (task_id)',
+    ],
+  },
 ];
 
 /** Migrations a database at `userVersion` still has to run, in order. */
 export function pendingMigrations(userVersion: number, migrations: Migration[] = MIGRATIONS): Migration[] {
   return migrations.filter((m) => m.version > userVersion).sort((a, b) => a.version - b.version);
+}
+
+/** Runs the pending migrations in order, bumping `user_version` after each one. */
+export async function runMigrations(db: SqlDb, migrations: Migration[] = MIGRATIONS): Promise<void> {
+  const [{ user_version }] = await db.select<{ user_version: number }[]>('PRAGMA user_version');
+  for (const migration of pendingMigrations(user_version, migrations)) {
+    // Re-read the columns each time: the previous migration may have changed them.
+    const columns = await db.select<{ name: string }[]>('PRAGMA table_info(tasks)');
+    for (const sql of migration.statements(new Set(columns.map((c) => c.name)))) {
+      await db.execute(sql);
+    }
+    await db.execute(`PRAGMA user_version = ${migration.version}`);
+  }
 }

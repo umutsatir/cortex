@@ -4,7 +4,12 @@ import { vi } from 'vitest';
 import { startOfWeek } from 'date-fns';
 import { useTaskStore } from '../store/taskStore';
 import { useGeneralStore } from '../store/generalStore';
-import { useLabelStore } from '../store/labelStore';
+import { setLabelRepo, useLabelStore } from '../store/labelStore';
+import { createMemoryLabelRepo } from '../lib/labelRepo';
+import { setSettingsRepo } from '../store/settingsSync';
+import { setSubtaskRepo, useSubtaskStore } from '../store/subtaskStore';
+import { createMemorySubtaskRepo } from '../lib/subtaskRepo';
+import { createMemorySettingsRepo } from '../lib/settingsRepo';
 import { useToastStore } from '../store/toastStore';
 import { setTaskRepo } from '../store/tasks/writes';
 import { createMemoryTaskRepo } from '../lib/taskRepo';
@@ -29,10 +34,14 @@ export function advance(ms: number) {
 }
 
 export function resetStores(today = TODAY) {
+  setSettingsRepo(createMemorySettingsRepo());
   useGeneralStore.setState(generalInitial, true);
   useLabelStore.setState({ ...labelInitial, labels: [] }, true);
+  setLabelRepo(createMemoryLabelRepo());
   useToastStore.setState({ toasts: [] });
   setTaskRepo(createMemoryTaskRepo());
+  setSubtaskRepo(createMemorySubtaskRepo());
+  useSubtaskStore.setState({ subtasks: [] });
   useTaskStore.setState({
     tasks: [],
     currentView: 'main',

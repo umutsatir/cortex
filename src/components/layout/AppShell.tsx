@@ -9,6 +9,7 @@ import { Timebox } from '../timebox/Timebox';
 import { TodayFocus } from '../today/TodayFocus';
 import { TaskDetailPanel } from '../brain-dump/TaskDetailPanel';
 import { TaskDragCard } from '../brain-dump/TaskItem';
+import { useLabelStore } from '../../store/labelStore';
 import { useTaskStore } from '../../store/taskStore';
 import { SIDE_PANEL_W, TIMEBOX_W } from '../../lib/layout';
 import { UpdateBanner } from '../updater/UpdateBanner';
@@ -22,6 +23,8 @@ import { useAppDnd } from '../../hooks/useAppDnd';
 import { useAppEvents } from '../../hooks/useAppEvents';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
 import { useWeeklyReview } from '../../hooks/useWeeklyReview';
+import { loadSettings } from '../../store/settingsSync';
+import { useSubtaskStore } from '../../store/subtaskStore';
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
 // mode="wait", which also waits for every exit animation inside the old view (side panels,
@@ -51,9 +54,13 @@ export function AppShell() {
   const showStats = useCallback(() => setStatsOpen(true), []);
   const showReview = useCallback((week?: string) => setReview({ week }), []);
 
+  const loadLabels = useLabelStore((s) => s.load);
   useEffect(() => {
-    init();
-  }, [init]);
+    void init();
+    void loadLabels();
+    void loadSettings();
+    void useSubtaskStore.getState().load();
+  }, [init, loadLabels]);
   useBackground();
   useAppEvents(showStats, showReview);
   useWeeklyReview();
