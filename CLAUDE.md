@@ -113,6 +113,9 @@ network, forever. A paid plan (Pro) only adds features on top of that.
   A component that animates out must sit directly under the `AnimatePresence` that removes
   it (no second `AnimatePresence` in between, e.g. inside a portal).
 - UI changes are checked in the running app (`pnpm tauri dev`), light and dark theme.
+- `pnpm tauri dev` runs **Cortex Dev** (`com.umut.cortex.dev`, see `scripts/tauri.mjs`): its own
+  database, settings and sign-in, apart from the installed Cortex. Keep it that way; a dev build
+  must never migrate or sync the user's real data.
 
 ## Releases
 

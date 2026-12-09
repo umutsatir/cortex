@@ -25,15 +25,17 @@ async fn respond(stream: &mut tokio::net::TcpStream, status: &str, body: &str) {
 fn read_callback(path: &str, expected_state: &str, provider: &str) -> Option<Result<String, String>> {
     let url = url::Url::parse(&format!("http://127.0.0.1{path}")).ok()?;
     let q: HashMap<String, String> = url.query_pairs().into_owned().collect();
-    if q.get("state").map(String::as_str) != Some(expected_state) {
-        return None;
-    }
+    // An error ends the sign-in even without our state (some providers drop it on errors); the
+    // worst a stray request can do is cancel a sign-in. A code only counts with our state.
     if let Some(err) = q.get("error") {
         return Some(Err(if err == "access_denied" {
             format!("{provider} sign-in was cancelled")
         } else {
             format!("{provider} sign-in failed: {err}")
         }));
+    }
+    if q.get("state").map(String::as_str) != Some(expected_state) {
+        return None;
     }
     q.get("code").map(|code| Ok(code.clone()))
 }
@@ -93,6 +95,10 @@ mod tests {
         assert_eq!(
             read_callback("/?error=server_error&state=s1", "s1", "Apple"),
             Some(Err("Apple sign-in failed: server_error".into()))
+        );
+        assert_eq!(
+            read_callback("/?error=server_error", "s1", "Google"),
+            Some(Err("Google sign-in failed: server_error".into()))
         );
     }
 }

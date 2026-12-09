@@ -5,6 +5,7 @@ import { createSubtaskRepo } from '../lib/db';
 import { checklistOf, copyChecklist, nextPosition } from '../lib/checklist';
 import type { SubtaskRepo, SubtaskUpdate } from '../lib/subtaskRepo';
 import { reportStorageError, SAVE_FAILED } from './storageError';
+import { mergeById } from './mergeById';
 
 let repo: SubtaskRepo = createSubtaskRepo();
 
@@ -25,6 +26,8 @@ const upsert = (list: Subtask[], items: Subtask[]) => [
 interface SubtaskStore {
   subtasks: Subtask[];
   load: () => Promise<void>;
+  /** Reads `ids` again after another device changed them (see `taskStore.refresh`). */
+  refresh: (ids: string[]) => Promise<void>;
   add: (taskId: string, title: string) => Subtask;
   update: (id: string, updates: SubtaskUpdate) => void;
   remove: (id: string) => void;
@@ -40,6 +43,16 @@ export const useSubtaskStore = create<SubtaskStore>((set, get) => ({
   load: async () => {
     try {
       set({ subtasks: await repo.getAll() });
+    } catch (e) {
+      reportStorageError('Couldn’t load your checklists.', e);
+    }
+  },
+
+  refresh: async (ids) => {
+    try {
+      const want = new Set(ids);
+      const fresh = (await repo.getAll()).filter((s) => want.has(s.id));
+      set((s) => ({ subtasks: mergeById(s.subtasks, want, fresh) }));
     } catch (e) {
       reportStorageError('Couldn’t load your checklists.', e);
     }

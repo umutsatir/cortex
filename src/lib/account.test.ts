@@ -44,6 +44,13 @@ describe('authErrorMessage', () => {
     expect(authErrorMessage('Apple sign-in timed out')).toBe('Sign-in took too long. Try again.');
     expect(authErrorMessage(new TypeError('Failed to fetch'))).toBe('Couldn’t reach Cortex. Check your connection.');
     expect(authErrorMessage(new Error('boom'))).toBe('Couldn’t sign in. Try again.');
+    expect(authErrorMessage("Couldn't listen for the sign-in on port 53682: in use")).toBe(
+      'Another app is using the sign-in port. Close it and try again.',
+    );
+    // Only that exact failure: other messages mentioning "port" are ordinary sign-in errors.
+    expect(authErrorMessage(new Error('Unsupported provider: provider is not enabled'))).toBe(
+      'Couldn’t sign in. Try again.',
+    );
   });
 });
 

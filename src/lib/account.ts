@@ -43,7 +43,8 @@ export function authErrorMessage(error: unknown): string {
     return 'Too many tries. Wait a minute, then try again.';
   if (/cancelled/.test(message)) return 'Sign-in was cancelled.';
   if (/timed out/.test(message)) return 'Sign-in took too long. Try again.';
-  if (/port/.test(message)) return 'Another app is using the sign-in port. Close it and try again.';
+  if (/Couldn't listen for the sign-in on port/.test(message))
+    return 'Another app is using the sign-in port. Close it and try again.';
   if (/fetch|network|Failed to/i.test(message)) return 'Couldn’t reach Cortex. Check your connection.';
   return 'Couldn’t sign in. Try again.';
 }

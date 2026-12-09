@@ -1,12 +1,12 @@
 // The change log in SQLite (`changes` and `sync_meta`, migration 5).
 import type { Change, ChangeLog, Entity } from './changeLog';
-import { decodeHlc, encodeHlc, newHlcNode, tickHlc, type Hlc } from './hlc';
+import { decodeHlc, encodeHlc, newHlcNode, receiveHlc, tickHlc, type Hlc } from './hlc';
 import type { SqlDb } from './sqlDb';
 
 type ChangeRow = { entity: Entity; row_id: string; field: string; value: string | null; hlc: string };
 
 /** This device's id, made on first use. Two windows may race; both end up with the stored one. */
-async function deviceId(db: SqlDb): Promise<string> {
+export async function deviceId(db: SqlDb): Promise<string> {
   const read = () => db.select<{ value: string }[]>("SELECT value FROM sync_meta WHERE key = 'device_id'");
   const [row] = await read();
   if (row) return row.value;
@@ -66,11 +66,17 @@ export function createSqlChangeLog(getDb: () => Promise<SqlDb>, now: () => numbe
       }));
     },
 
+    observe: async (hlc) => {
+      const next = receiveHlc(await getClock(), decodeHlc(hlc), now());
+      clock = Promise.resolve(next);
+    },
+
     markPushed: async (changes) => {
       const db = await getDb();
       for (const c of changes) {
         await db.execute(
-          'UPDATE changes SET pushed = 1 WHERE entity = $1 AND row_id = $2 AND field = $3 AND hlc = $4',
+          // The value was only kept to be sent; the time stays, to compare with pulled changes.
+          'UPDATE changes SET pushed = 1, value = NULL WHERE entity = $1 AND row_id = $2 AND field = $3 AND hlc = $4',
           [c.entity, c.rowId, c.field, c.hlc],
         );
       }

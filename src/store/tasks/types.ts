@@ -51,6 +51,11 @@ export interface TaskStore extends NavigationSlice, UndoSlice {
   initialized: boolean;
 
   init: () => Promise<void>;
+  /**
+   * Reads `ids` again after another device's changes to them were written to storage. Only
+   * those: re-reading everything could drop an edit made here meanwhile that isn't saved yet.
+   */
+  refresh: (ids: string[]) => Promise<void>;
   /** `extras.id` is for ids worked out from other data (the next occurrence); new tasks get a random one. */
   addTask: (title: string, extras?: Partial<Omit<Task, 'created_at' | 'updated_at'>>) => Promise<Task>;
   updateTask: (id: string, updates: TaskUpdate) => Promise<void>;

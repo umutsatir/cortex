@@ -25,6 +25,7 @@ import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
 import { useWeeklyReview } from '../../hooks/useWeeklyReview';
 import { loadSettings } from '../../store/settingsSync';
 import { useAccountStore } from '../../store/accountStore';
+import { useSync } from '../../hooks/useSync';
 import { useSubtaskStore } from '../../store/subtaskStore';
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
@@ -65,6 +66,7 @@ export function AppShell() {
     void useAccountStore.getState().init();
   }, [init, loadLabels]);
   useBackground();
+  useSync();
   useAppEvents(showStats, showReview);
   useWeeklyReview();
   useGlobalShortcuts(togglePalette);

@@ -14,6 +14,8 @@ export type AccountStatus = 'unavailable' | 'loading' | 'signed-out' | 'signed-i
 interface AccountStore {
   status: AccountStatus;
   email: string | null;
+  /** The account's id; sync keeps each account's data apart by it. */
+  userId: string | null;
   /** Reads the saved session and follows sign-ins and sign-outs from then on. */
   init: () => Promise<void>;
   sendCode: (email: string) => Promise<void>;
@@ -52,13 +54,18 @@ async function waitForEmailLink(state: string) {
 
 export const useAccountStore = create<AccountStore>((set, get) => {
   const follow = (session: Session | null) => {
-    set({ status: session ? 'signed-in' : 'signed-out', email: session?.user.email ?? null });
+    set({
+      status: session ? 'signed-in' : 'signed-out',
+      email: session?.user.email ?? null,
+      userId: session?.user.id ?? null,
+    });
   };
 
   return {
     // Not `supabase()`: the client is only created once the account is used.
     status: supabaseConfig ? 'loading' : 'unavailable',
     email: null,
+    userId: null,
 
     init: async () => {
       const c = supabase();

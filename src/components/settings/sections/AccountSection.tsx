@@ -5,6 +5,7 @@ import { useT } from '../../../hooks/useT';
 import { SettingRow } from '../controls/SettingRow';
 import { SmallButton } from '../controls/SmallButton';
 import { SignInForm } from './account/SignInForm';
+import { SyncRow } from './account/SyncRow';
 
 /** The Cortex account: only needed for paid features, so the free app never asks for it. */
 export function AccountSection() {
@@ -41,12 +42,15 @@ function SignedIn() {
   const email = useAccountStore((s) => s.email);
   const { busy, run } = useAccountAction();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const { signOut, deleteAccount } = useAccountStore.getState();
 
   return (
     <div>
+      <SyncRow />
       <SettingRow label={t('Signed in')} hint={email ?? ''}>
-        <SmallButton onClick={() => void run('sign-out', signOut)} disabled={busy !== null}>
+        <SmallButton
+          onClick={() => void run('sign-out', () => useAccountStore.getState().signOut())}
+          disabled={busy !== null}
+        >
           {t('Sign out')}
         </SmallButton>
       </SettingRow>
@@ -61,7 +65,7 @@ function SignedIn() {
               {t('Cancel')}
             </SmallButton>
             <button
-              onClick={() => void run('delete', deleteAccount)}
+              onClick={() => void run('delete', () => useAccountStore.getState().deleteAccount())}
               disabled={busy !== null}
               className="px-3 py-1.5 rounded-lg text-[12px] font-medium bg-(--danger) text-white disabled:opacity-50"
             >

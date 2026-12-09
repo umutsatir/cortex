@@ -15,13 +15,13 @@ export function SignInForm() {
   const [email, setEmail] = useState('');
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const [code, setCode] = useState('');
-  const { sendCode, verifyCode, signInWith, cancelSignIn } = useAccountStore.getState();
+  const account = () => useAccountStore.getState();
 
-  const browser = (provider: OAuthProvider) => run(provider, () => signInWith(provider));
+  const browser = (provider: OAuthProvider) => run(provider, () => account().signInWith(provider));
   const send = async () => {
-    if (await run('email', () => sendCode(email))) setCodeSentTo(email.trim());
+    if (await run('email', () => account().sendCode(email))) setCodeSentTo(email.trim());
   };
-  const verify = (digits: string) => codeSentTo && run('code', () => verifyCode(codeSentTo, digits));
+  const verify = (digits: string) => codeSentTo && run('code', () => account().verifyCode(codeSentTo, digits));
   const digits = readCode(code);
 
   return (
@@ -34,7 +34,9 @@ export function SignInForm() {
               : t(provider === 'apple' ? 'Continue with Apple' : 'Continue with Google')}
           </SmallButton>
         ))}
-        {(busy === 'apple' || busy === 'google') && <SmallButton onClick={cancelSignIn}>{t('Cancel')}</SmallButton>}
+        {(busy === 'apple' || busy === 'google') && (
+          <SmallButton onClick={() => account().cancelSignIn()}>{t('Cancel')}</SmallButton>
+        )}
       </div>
 
       {codeSentTo === null ? (

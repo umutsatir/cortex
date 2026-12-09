@@ -35,7 +35,7 @@ import { useAccountStore } from './accountStore';
 import { usePlanStore } from './planStore';
 import { FREE } from '../lib/plans';
 
-const session = { user: { email: 'me@example.com' } };
+const session = { user: { id: 'u1', email: 'me@example.com' } };
 const pro = { plan: 'pro', paid_until: '2999-01-01' };
 
 beforeEach(() => {

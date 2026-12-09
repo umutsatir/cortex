@@ -119,6 +119,13 @@ const dict: Record<Lang, Record<string, string>> = {
     Integrations: 'Entegrasyonlar',
     Plan: 'Plan',
     Account: 'Hesap',
+    'Syncing…': 'Senkronize ediliyor…',
+    'Last synced {time}': 'Son senkronizasyon: {time}',
+    'Sync now': 'Şimdi senkronize et',
+    'This Mac has tasks from another account. They stay here and aren’t uploaded to this one.':
+      'Bu Mac’te başka bir hesabın görevleri var. Burada kalıyorlar, bu hesaba yüklenmiyorlar.',
+    'Sync needs Cortex Pro.': 'Senkronizasyon için Cortex Pro gerekiyor.',
+    'Sync failed. It’ll try again shortly.': 'Senkronizasyon başarısız oldu. Birazdan tekrar denenecek.',
     'Accounts aren’t available in this build.': 'Bu sürümde hesaplar kullanılamıyor.',
     'Loading…': 'Yükleniyor…',
     'An account is only needed for Cortex Pro. Everything else works without one.':
