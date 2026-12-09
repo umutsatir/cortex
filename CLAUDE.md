@@ -54,6 +54,10 @@ A change that alters behaviour comes with a test when the logic is testable: any
 - **SQLite schema:** append a numbered migration to `lib/migrations.ts`; never edit or
   reorder a shipped one. Migrations must work on a fresh install _and_ on every existing
   user database (`PRAGMA user_version`).
+- **Supabase schema:** append a migration to `supabase/migrations/` (applied with
+  `supabase db push --remote`, and by the GitHub integration on merge to `main`). Every table
+  enables row level security and grants its API access explicitly (`grant select … to
+authenticated`): this project gives new tables no access by default. Never grant `anon`.
 - **Persisted Zustand stores** have a `version`; when the saved shape changes, bump it and
   add a `migrate` with a test that old saved data loads correctly (see `store/persist.test.ts`).
 - **Undo:** user-visible task changes go through `taskStore` operations so they can be undone;
@@ -87,7 +91,8 @@ network, forever. A paid plan (Pro) only adds features on top of that.
 - **The plan is device-only state** (`planStore`, persisted as `cortex-plan`), set from what
   the account server returns. It's never in `SYNCED_SETTINGS` or the change log. A paid plan
   stays on `GRACE_DAYS` past `paidUntil`, so being offline at renewal doesn't switch it off.
-- Dev builds have Settings › Plan › "Pretend Pro" to try paid features without an account.
+- To try paid features, give your own account a Pro row in `entitlements` (SQL editor, as
+  the service role); there's no client-side switch, so the server checks get tested too.
 
 ## UI
 

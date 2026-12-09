@@ -24,6 +24,7 @@ import { useAppEvents } from '../../hooks/useAppEvents';
 import { useGlobalShortcuts } from '../../hooks/useGlobalShortcuts';
 import { useWeeklyReview } from '../../hooks/useWeeklyReview';
 import { loadSettings } from '../../store/settingsSync';
+import { useAccountStore } from '../../store/accountStore';
 import { useSubtaskStore } from '../../store/subtaskStore';
 
 // Views swap instantly and only fade in. They used to go through AnimatePresence
@@ -60,6 +61,8 @@ export function AppShell() {
     void loadLabels();
     void loadSettings();
     void useSubtaskStore.getState().load();
+    // In the background: the app never waits for the account (or the network).
+    void useAccountStore.getState().init();
   }, [init, loadLabels]);
   useBackground();
   useAppEvents(showStats, showReview);
