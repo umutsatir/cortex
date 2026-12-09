@@ -16,6 +16,8 @@ export interface SyncLocal {
   apply: (changes: Change[]) => Promise<Touched>;
   /** Moves the local clock past a pulled time. */
   observe: (hlc: string) => Promise<void>;
+  /** Folds together records two devices made separately (same-named labels); logged to push. */
+  mergeDuplicates: () => Promise<Touched>;
   pending: () => Promise<Change[]>;
   markPushed: (changes: Change[]) => Promise<void>;
 }
@@ -71,14 +73,16 @@ export async function syncOnce(local: SyncLocal, remote: SyncRemote, account: st
   let pulled = 0;
   let pushed = 0;
 
+  const addTouched = (more: Touched) => {
+    for (const [entity, ids] of more) touched.set(entity, new Set([...(touched.get(entity) ?? []), ...ids]));
+  };
+
   /** Applies a response and moves the cursor past it. */
   const take = async (response: SyncResponse) => {
     if (response.skipped > 0) console.error(`[sync] The server skipped ${response.skipped} malformed rows`);
     // Pulled values are compared field by field with what's here (unpushed edits win when newer).
     if (response.changes.length > 0) {
-      for (const [entity, ids] of await local.apply(response.changes)) {
-        touched.set(entity, new Set([...(touched.get(entity) ?? []), ...ids]));
-      }
+      addTouched(await local.apply(response.changes));
       await local.observe(latest(response.changes));
     }
     since = response.version;
@@ -100,5 +104,7 @@ export async function syncOnce(local: SyncLocal, remote: SyncRemote, account: st
     await local.markPushed(batch);
     pushed += batch.length;
   }
+  // New labels from elsewhere may repeat ones made here; merging logs changes for the next round.
+  if (touched.has('label')) addTouched(await local.mergeDuplicates());
   return { pulled, pushed, touched, preparation, refused: false };
 }

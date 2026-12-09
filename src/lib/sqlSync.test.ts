@@ -88,6 +88,27 @@ describe('applyRemote', () => {
   });
 });
 
+describe('applyRemote in bulk', () => {
+  it('writes thousands of pulled fields with few statements', async () => {
+    const { db, tasks } = await setup();
+    let statements = 0;
+    const counted = {
+      select: (sql: string, params?: unknown[]) => (statements++, db.select(sql, params)),
+      execute: (sql: string, params?: unknown[]) => (statements++, db.execute(sql, params)),
+    } as typeof db;
+    const changes = Array.from({ length: 500 }, (_, i) => [
+      change('title', `Task ${i}`, at(1000), `t${i}`),
+      change('notes', null, at(1000), `t${i}`),
+      change('is_completed', false, at(1000), `t${i}`),
+      change('created_at', '2026-11-20T08:00:00.000Z', at(1000), `t${i}`),
+      change('deleted_at', null, at(1000), `t${i}`),
+    ]).flat();
+    await applyRemote(counted, changes);
+    expect(await tasks.getAll()).toHaveLength(500);
+    expect(statements).toBeLessThan(530); // ~1 per row, instead of 4 per field (10,000)
+  });
+});
+
 describe('prepareSync', () => {
   it('logs data from before the change log, timed at its last edit', async () => {
     const { db, log } = await setup();

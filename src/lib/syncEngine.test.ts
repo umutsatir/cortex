@@ -6,6 +6,7 @@ import { ProRequiredError, PUSH_BATCH, syncOnce, type SyncRemote } from './syncE
 import { createSqlSyncLocal } from './sqlSync';
 import { createSqlChangeLog } from './sqlChangeLog';
 import { createSqlTaskRepo } from './sqlTaskRepo';
+import { createSqlLabelRepo } from './sqlLabelRepo';
 import { runMigrations } from './migrations';
 import type { Entity } from './changeLog';
 import { fromPulledRows, type PulledRow, type PushRow } from './syncRows';
@@ -67,6 +68,7 @@ async function createDevice(clock: () => number) {
   const log = createSqlChangeLog(async () => db, clock);
   return {
     tasks: createSqlTaskRepo(async () => db, log),
+    labels: createSqlLabelRepo(async () => db, log),
     sync: (server: SyncRemote) =>
       syncOnce(
         createSqlSyncLocal(async () => db, log),
@@ -183,5 +185,25 @@ describe('syncOnce', () => {
     expect(server.rows.has('task|t2')).toBe(false);
     await phone.sync(server);
     expect(server.rows.has('task|t2')).toBe(true);
+  });
+
+  it('makes one label of the same name made on two devices, on both', async () => {
+    const server = createServer();
+    const mac = await createDevice(() => T + 1000);
+    const phone = await createDevice(() => T + 2000);
+    await mac.labels.create({ id: 'label-b', name: 'Work', color: '#10B981' });
+    await mac.tasks.create(makeTask({ id: 't1', label: 'label-b' }));
+    await phone.labels.create({ id: 'label-a', name: ' work ', color: '#6366F1' });
+    await phone.tasks.create(makeTask({ id: 't2', label: 'label-a' }));
+
+    await mac.sync(server);
+    await phone.sync(server); // pulls the mac's "Work" and merges into its own
+    await phone.sync(server); // pushes the merge
+    await mac.sync(server);
+
+    for (const device of [mac, phone]) {
+      expect(await device.labels.getAll()).toMatchObject([{ id: 'label-a' }]);
+      expect((await device.tasks.getAll()).map((t) => t.label)).toEqual(['label-a', 'label-a']);
+    }
   });
 });

@@ -31,36 +31,28 @@ const FIELDS: Record<Exclude<Entity, 'setting'>, readonly string[]> = {
 
 const TABLE = { task: 'tasks', label: 'labels', subtask: 'subtasks' } as const;
 
-/** A row that only exists through a pulled field, filled in by the rest of its fields. */
-const PLACEHOLDER = {
-  task: "INSERT INTO tasks (id, title, created_at, updated_at) VALUES ($1, '', $2, $2)",
-  label: "INSERT INTO labels (id, name, color, created_at, updated_at) VALUES ($1, '', '#64748B', $2, $2)",
+/**
+ * Rows that only exist through pulled fields, made for the ids in `$2` (a JSON array) and
+ * filled in by their fields. `WHERE true` lets SQLite read the upsert after a SELECT.
+ */
+const PLACEHOLDERS = {
+  task: `INSERT INTO tasks (id, title, created_at, updated_at)
+    SELECT value, '', $1, $1 FROM json_each($2) WHERE true ON CONFLICT(id) DO NOTHING`,
+  label: `INSERT INTO labels (id, name, color, created_at, updated_at)
+    SELECT value, '', '#64748B', $1, $1 FROM json_each($2) WHERE true ON CONFLICT(id) DO NOTHING`,
   subtask: `INSERT INTO subtasks (id, task_id, title, position, created_at, updated_at)
-    VALUES ($1, '', '', 0, $2, $2)`,
+    SELECT value, '', '', 0, $1, $1 FROM json_each($2) WHERE true ON CONFLICT(id) DO NOTHING`,
 } as const;
 
 const toSql = (v: unknown) => (typeof v === 'boolean' ? (v ? 1 : 0) : (v ?? null));
 
-/** Writes one pulled field into its table; false for a field this version doesn't know. */
-async function writeField(db: SqlDb, c: Change, now: string): Promise<boolean> {
-  if (c.entity === 'setting') {
-    if (c.field !== 'value') return false;
-    await db.execute(
-      `INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, $3)
-       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
-      [c.rowId, JSON.stringify(c.value ?? null), now],
-    );
-    return true;
-  }
-  if (!FIELDS[c.entity].includes(c.field)) return false;
-  await db.execute(`${PLACEHOLDER[c.entity]} ON CONFLICT(id) DO NOTHING`, [c.rowId, now]);
-  // `c.field` is one of FIELDS, never text from the server, so it's safe in the SQL.
-  await db.execute(`UPDATE ${TABLE[c.entity]} SET ${c.field} = $2, updated_at = $3 WHERE id = $1`, [
-    c.rowId,
-    toSql(c.value),
-    now,
-  ]);
-  return true;
+/** Rows per statement when a list goes into SQL; keeps statements and their parameters small. */
+const CHUNK = 200;
+
+function chunks<T>(list: T[], size = CHUNK): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
 }
 
 /** The wall-clock time of a pulled change, as the row's `updated_at` (see `queueEverything`). */
@@ -72,27 +64,140 @@ function pulledAt(hlc: string): string | null {
 /** Ids of the records a pull changed, per entity (setting ids are their keys). */
 export type Touched = Map<Entity, Set<string>>;
 
+const rowKey = (c: Pick<Change, 'entity' | 'rowId'>) => `${c.entity}|${c.rowId}`;
+const fieldKey = (c: Pick<Change, 'entity' | 'rowId' | 'field'>) => `${c.entity}|${c.rowId}|${c.field}`;
+
+/** This device's time of every field of the rows `changes` touch, by `fieldKey`. */
+async function localTimes(db: SqlDb, changes: Change[]): Promise<Map<string, string>> {
+  const times = new Map<string, string>();
+  for (const keys of chunks([...new Set(changes.map(rowKey))], 500)) {
+    const rows = await db.select<{ entity: Entity; row_id: string; field: string; hlc: string }[]>(
+      `SELECT entity, row_id, field, hlc FROM changes
+       WHERE entity || '|' || row_id IN (SELECT value FROM json_each($1))`,
+      [JSON.stringify(keys)],
+    );
+    for (const r of rows) times.set(fieldKey({ entity: r.entity, rowId: r.row_id, field: r.field }), r.hlc);
+  }
+  return times;
+}
+
+/** Writes one record's winning fields: one statement for the row, whatever the field count. */
+async function writeRow(db: SqlDb, entity: Entity, id: string, fields: Change[], updatedAt: string) {
+  if (entity === 'setting') {
+    const value = fields.find((c) => c.field === 'value');
+    if (!value) return false;
+    await db.execute(
+      `INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, $3)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      [id, JSON.stringify(value.value ?? null), updatedAt],
+    );
+    return true;
+  }
+  // Only columns from FIELDS reach the SQL, never field names as the server sent them.
+  const known = fields.filter((c) => FIELDS[entity].includes(c.field));
+  if (known.length === 0) return false;
+  const sets = known.map((c, i) => `${c.field} = $${i + 3}`).join(', ');
+  await db.execute(`UPDATE ${TABLE[entity]} SET ${sets}, updated_at = $2 WHERE id = $1`, [
+    id,
+    updatedAt,
+    ...known.map((c) => toSql(c.value)),
+  ]);
+  return true;
+}
+
 /**
  * Applies pulled changes that are newer than this device's value of the same field (last
- * writer wins, per field) and logs their times. Returns the records it changed.
+ * writer wins, per field) and logs their times. Returns the records it changed. Batched: a
+ * few statements per few hundred rows, so a first sync of thousands of tasks stays quick.
  */
 export async function applyRemote(db: SqlDb, changes: Change[], now = new Date().toISOString()): Promise<Touched> {
-  const touched: Touched = new Map();
+  const local = await localTimes(db, changes);
+  // The newest pulled value of each field that beats this device's.
+  const winners = new Map<string, Change>();
   for (const c of changes) {
-    const [local] = await db.select<{ hlc: string }[]>(
-      'SELECT hlc FROM changes WHERE entity = $1 AND row_id = $2 AND field = $3',
-      [c.entity, c.rowId, c.field],
-    );
-    if (local && local.hlc >= c.hlc) continue;
-    if (await writeField(db, c, pulledAt(c.hlc) ?? now))
-      touched.set(c.entity, (touched.get(c.entity) ?? new Set()).add(c.rowId));
+    const key = fieldKey(c);
+    if ((local.get(key) ?? '') >= c.hlc) continue;
+    const seen = winners.get(key);
+    if (!seen || seen.hlc < c.hlc) winners.set(key, c);
+  }
+
+  const byRow = new Map<string, Change[]>();
+  for (const c of winners.values()) byRow.set(rowKey(c), [...(byRow.get(rowKey(c)) ?? []), c]);
+
+  // Rows that only exist through pulled fields get a placeholder first, filled by the updates.
+  for (const entity of ['task', 'label', 'subtask'] as const) {
+    const ids = [...byRow.values()]
+      .filter((fields) => fields[0].entity === entity && fields.some((c) => FIELDS[entity].includes(c.field)))
+      .map(([c]) => c.rowId);
+    for (const part of chunks(ids)) {
+      await db.execute(PLACEHOLDERS[entity], [now, JSON.stringify(part)]);
+    }
+  }
+
+  const touched: Touched = new Map();
+  for (const fields of byRow.values()) {
+    const { entity, rowId } = fields[0];
+    const latest = fields.reduce((max, c) => (c.hlc > max ? c.hlc : max), '');
+    if (await writeRow(db, entity, rowId, fields, pulledAt(latest) ?? now)) {
+      touched.set(entity, (touched.get(entity) ?? new Set()).add(rowId));
+    }
+  }
+
+  // Their times go in the log (values aren't kept: they're already in the tables).
+  for (const part of chunks([...winners.values()])) {
+    const values = part
+      .map((_, i) => `($${i * 4 + 1}, $${i * 4 + 2}, $${i * 4 + 3}, NULL, $${i * 4 + 4}, 1)`)
+      .join(', ');
     await db.execute(
-      `INSERT INTO changes (entity, row_id, field, value, hlc, pushed) VALUES ($1, $2, $3, NULL, $4, 1)
+      `INSERT INTO changes (entity, row_id, field, value, hlc, pushed) VALUES ${values}
        ON CONFLICT(entity, row_id, field) DO UPDATE SET value = NULL, hlc = excluded.hlc, pushed = 1`,
-      [c.entity, c.rowId, c.field, c.hlc],
+      part.flatMap((c) => [c.entity, c.rowId, c.field, c.hlc]),
     );
   }
   return touched;
+}
+
+/** How label names compare: case, surrounding spaces and inner spacing don't count. */
+const labelName = (name: string) => name.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
+
+/**
+ * Makes labels with the same name one label: the same "Work" made on two devices before they
+ * synced. Every device picks the same survivor (the smallest id), so they all agree without
+ * talking; the others' tasks move to it and the others are deleted, logged so it syncs.
+ */
+export async function mergeDuplicateLabels(
+  db: SqlDb,
+  log: ChangeLog,
+  now = new Date().toISOString(),
+): Promise<Touched> {
+  const touched: Touched = new Map([
+    ['label', new Set<string>()],
+    ['task', new Set<string>()],
+  ]);
+  const labels = await db.select<{ id: string; name: string }[]>(
+    'SELECT id, name FROM labels WHERE deleted_at IS NULL',
+  );
+  const groups = new Map<string, string[]>();
+  for (const l of labels) {
+    if (!l.name.trim()) continue; // not filled in yet by its pulled fields
+    groups.set(labelName(l.name), [...(groups.get(labelName(l.name)) ?? []), l.id]);
+  }
+  for (const ids of groups.values()) {
+    if (ids.length < 2) continue;
+    const [survivor, ...others] = [...ids].sort();
+    for (const other of others) {
+      const tasks = await db.select<{ id: string }[]>('SELECT id FROM tasks WHERE label = $1', [other]);
+      await db.execute('UPDATE tasks SET label = $1, updated_at = $3 WHERE label = $2', [survivor, other, now]);
+      for (const { id } of tasks) {
+        await log.record('task', id, { label: survivor });
+        touched.get('task')!.add(id);
+      }
+      await db.execute('UPDATE labels SET deleted_at = $2, updated_at = $2 WHERE id = $1', [other, now]);
+      await log.record('label', other, { deleted_at: now });
+      touched.get('label')!.add(other);
+    }
+  }
+  return new Map([...touched].filter(([, ids]) => ids.size > 0));
 }
 
 type Row = Record<string, unknown> & { updated_at: string };
@@ -221,6 +326,7 @@ export function createSqlSyncLocal(getDb: () => Promise<SqlDb>, log: ChangeLog):
       await setPullCursor(await getDb(), seq);
     },
     apply: async (changes) => applyRemote(await getDb(), changes),
+    mergeDuplicates: async () => mergeDuplicateLabels(await getDb(), log),
     observe: log.observe,
     pending: log.pending,
     markPushed: log.markPushed,

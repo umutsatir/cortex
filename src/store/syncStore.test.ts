@@ -20,6 +20,7 @@ function fakeSides(remote: Partial<SyncRemote> = {}) {
     setCursor: async () => {},
     apply: async () => new Map([['task' as const, new Set(['t'])]]),
     observe: async () => {},
+    mergeDuplicates: async () => new Map(),
     pending: async () => [{ entity: 'task' as const, rowId: 't', field: 'notes', value: null, hlc: 'h' }],
     markPushed: async () => {},
   };
