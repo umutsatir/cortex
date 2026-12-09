@@ -64,6 +64,31 @@ A change that alters behaviour comes with a test when the logic is testable: any
 - **Dates/times:** use `lib/date.ts` (`toYmd`, `todayYmd`) and `lib/time.ts` / `lib/format.ts`;
   don't hand-roll `yyyy-MM-dd` or `padStart` formatting.
 
+## Free and paid
+
+Cortex is local-first. The free plan is the whole app on one device, with no account and no
+network, forever. A paid plan (Pro) only adds features on top of that.
+
+- **Free never breaks.** Nothing on the free path may need an account, a network call or our
+  servers. Startup, tasks, labels, settings, integrations and backups work offline and logged
+  out. Sync code runs only when the plan includes `sync`; without it, the change log just fills
+  locally (it's an upsert per field, so it stays bounded).
+- **A plan ending never costs data.** When Pro lapses, paid features stop (sync pauses); local
+  data stays, fully editable. Never lock, hide or delete what the user made.
+- **Every paid feature is registered** in `PAID_FEATURES` (`lib/plans.ts`) with its plan, a
+  label and a one-line pitch (both i18n keys). Settings › Plan lists them from there.
+- **Gate in one of three ways**, never with ad-hoc plan checks:
+  - UI: `<PaidGate feature="…">` (shows `LockedFeature` with "See plans" otherwise), or
+    `usePaidFeature('…')` when the control should stay visible but behave differently.
+  - Entry points (shortcuts, palette, menus): `if (!requirePaid('…')) return;` from `lib/actions.ts`.
+  - Non-React code: `canUseNow('…')` from `store/planStore.ts`.
+- **The client check is only UX.** Anything a paid feature gets from our servers is enforced
+  there (the server checks the plan); assume a patched client.
+- **The plan is device-only state** (`planStore`, persisted as `cortex-plan`), set from what
+  the account server returns. It's never in `SYNCED_SETTINGS` or the change log. A paid plan
+  stays on `GRACE_DAYS` past `paidUntil`, so being offline at renewal doesn't switch it off.
+- Dev builds have Settings › Plan › "Pretend Pro" to try paid features without an account.
+
 ## UI
 
 - Every user-facing string goes through `t('…')` (or `translate`) with a Turkish entry in

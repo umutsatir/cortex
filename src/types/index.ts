@@ -1,6 +1,7 @@
 export type EisenhowerQuadrant = 'do_first' | 'schedule' | 'delegate' | 'eliminate';
 export type Priority = 'low' | 'medium' | 'high';
-export type Recurrence = 'daily' | 'weekdays' | 'weekly';
+/** A repeat rule as stored; see `lib/recurrence.ts` for the format. */
+export type Recurrence = 'daily' | 'weekdays' | 'weekly' | `${'day' | 'week' | 'month' | 'year'}:${string}`;
 
 export interface Task {
   id: string;
@@ -21,6 +22,22 @@ export interface Task {
   completed_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface Label {
+  id: string;
+  name: string;
+  color: string;
+}
+
+/** One step of a task's checklist. */
+export interface Subtask {
+  id: string;
+  task_id: string;
+  title: string;
+  is_completed: boolean;
+  /** Order within the task's checklist, ascending. */
+  position: number;
 }
 
 export type TaskUpdate = Partial<Omit<Task, 'id' | 'created_at'>>;

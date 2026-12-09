@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { useShallow } from 'zustand/react/shallow';
 import { useTaskStore } from '../../store/taskStore';
 import { useLabelStore } from '../../store/labelStore';
+import { useSubtaskStore } from '../../store/subtaskStore';
+import { checklistProgress } from '../../lib/checklist';
 import { LabelPicker } from '../common/LabelPicker';
 import { PriorityPicker } from '../common/PriorityPicker';
 import type { Task } from '../../types';
@@ -35,6 +37,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
   );
   const labels = useLabelStore((s) => s.labels);
   const label = labels.find((l) => l.id === task.label) ?? null;
+  const checklist = useSubtaskStore(useShallow((s) => checklistProgress(s.subtasks, task.id)));
 
   const [hovered, setHovered] = useState(false);
   // The button a picker is open from (null = closed); kept in state so render never reads a ref.
@@ -49,7 +52,7 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
   // The DragOverlay follows the pointer; the original stays put as a placeholder.
   const active = hovered && !isDragging;
 
-  const hasSubInfo = label || task.due_date || task.priority || task.recurrence || auto || dateHint;
+  const hasSubInfo = label || task.due_date || task.priority || task.recurrence || auto || dateHint || checklist;
 
   return (
     <>
@@ -97,7 +100,14 @@ export function TaskItem({ task, dragIdPrefix = '', onRemove, checkColor, auto =
             style={{ gridTemplateRows: active || hasSubInfo ? '1fr' : '0fr' }}
           >
             <div className="min-h-0 overflow-hidden grid">
-              <TaskMetaRow task={task} label={label} active={active} auto={auto} dateHint={dateHint} />
+              <TaskMetaRow
+                task={task}
+                label={label}
+                active={active}
+                auto={auto}
+                dateHint={dateHint}
+                checklist={checklist}
+              />
               <TaskQuickActions
                 label={label}
                 priority={task.priority}

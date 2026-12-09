@@ -8,9 +8,8 @@ import { useLabelStore, labelSlug } from '../../store/labelStore';
 import { formatDuration, formatTimeStr } from '../../lib/format';
 import { toYmd, todayYmd } from '../../lib/date';
 import { tokenColor, tokenInk, tokenWash } from './tokenColors';
+import { describeRecurrence } from '../../lib/recurrence';
 import { PriorityIcon, RepeatIcon } from '../ui/icons';
-
-const REPEAT_KEY = { daily: 'Every day', weekdays: 'Weekdays', weekly: 'Every week' } as const;
 
 function Chip({
   icon,
@@ -124,7 +123,7 @@ export function ParsePreview({ parsed, compact = false }: { parsed: ParsedTask |
     chips.push({
       key: 'repeat',
       icon: I.repeat,
-      text: t(REPEAT_KEY[parsed.recurrence]),
+      text: describeRecurrence(parsed.recurrence, language),
       color: tokenColor('repeat', parsed),
     });
   if (parsed.priority) {

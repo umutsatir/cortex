@@ -8,6 +8,8 @@ import { toYmd } from '../../lib/date';
 import { DueFlag } from './DueFlag';
 import { MonthEventChip } from './MonthEventChip';
 import { MonthTaskChip } from './MonthTaskChip';
+import { repeatsOnDay } from '../../lib/recurrence';
+import { RepeatGhostCard } from '../weekly/RepeatGhostCard';
 
 /** Rows of items a day cell shows before "+N more". */
 const MAX_ITEMS = 4;
@@ -20,6 +22,8 @@ export function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
   const due = useTaskStore(
     useShallow((s) => s.tasks.filter((x) => x.due_date === dateStr && x.scheduled_date !== dateStr)),
   );
+  // Coming occurrences of repeating tasks; not counted in the day's progress.
+  const repeats = useTaskStore(useShallow((s) => repeatsOnDay(s.tasks, dateStr, s.today)));
   const events = useDayEvents(dateStr);
   const { setNodeRef, isOver } = useDroppable({ id: `day__${dateStr}` });
   const t = useT();
@@ -31,6 +35,7 @@ export function DayCell({ date, inMonth }: { date: Date; inMonth: boolean }) {
   const items: React.ReactNode[] = [
     ...due.map((x) => <DueFlag key={`due-${x.id}`} task={x} today={today} />),
     ...sorted.map((x) => <MonthTaskChip key={x.id} task={x} />),
+    ...repeats.map((x) => <RepeatGhostCard key={`${x.id}@${dateStr}`} task={x} compact />),
     ...events.map((ev) => <MonthEventChip key={ev.key} event={ev} />),
   ];
   const shown = items.slice(0, MAX_ITEMS);

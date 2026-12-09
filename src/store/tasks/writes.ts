@@ -1,9 +1,7 @@
 import type { Task, TaskUpdate } from '../../types';
 import type { TaskRepo } from '../../lib/taskRepo';
 import { createTaskRepo } from '../../lib/db';
-import { translate } from '../../i18n';
-import { toast, useToastStore } from '../toastStore';
-import { useGeneralStore } from '../generalStore';
+import { reportStorageError, SAVE_FAILED } from '../storageError';
 import type { GetTasks, SetTasks } from './types';
 
 let repo: TaskRepo = createTaskRepo();
@@ -14,16 +12,6 @@ export function setTaskRepo(next: TaskRepo) {
 }
 
 export const taskRepo = () => repo;
-
-/** Logs a storage failure and tells the user once, without throwing into the UI. */
-export function reportStorageError(message: string, error: unknown) {
-  console.error(`[tasks] ${message}`, error);
-  const text = translate(message, useGeneralStore.getState().language);
-  // A failing database fails every write; one toast on screen is enough.
-  if (!useToastStore.getState().toasts.some((t) => t.text === text)) toast(text);
-}
-
-const SAVE_FAILED = 'Couldn’t save your change. It may be gone after Cortex restarts.';
 
 /** Runs a write. On failure the in-memory change still happens, but the user is told. */
 async function persist(write: () => Promise<void>) {

@@ -4,14 +4,17 @@ import { create } from 'zustand';
 import type { Task } from '../types';
 import { nextOccurrence } from '../lib/recurrence';
 import { todayYmd } from '../lib/date';
+import { derivedId } from '../lib/ids';
 import { createNavigationSlice } from './tasks/navigation';
 import { createUndo } from './tasks/undo';
-import { createWrites, reportStorageError, taskRepo } from './tasks/writes';
+import { createWrites, taskRepo } from './tasks/writes';
+import { reportStorageError } from './storageError';
+import { useSubtaskStore } from './subtaskStore';
 import type { TaskStore } from './tasks/types';
 
 export const useTaskStore = create<TaskStore>((set, get) => {
   const writes = createWrites(set, get);
-  const { insert, patch, remove } = writes;
+  const { insert, patch, remove, restore, exists } = writes;
   const { record, slice: undoSlice } = createUndo(set, get, writes);
 
   return {
@@ -63,6 +66,14 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       await patch(id, updates);
     },
 
+    putTasks: async (list) => {
+      record(
+        'Import backup',
+        list.map((t) => t.id),
+      );
+      for (const task of list) await (exists(task.id) ? restore(task) : insert(task));
+    },
+
     deleteTask: async (id) => {
       record('Delete task', [id]);
       await remove(id);
@@ -73,23 +84,39 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       if (!task) return;
       const done = !task.is_completed;
 
-      // A repeating task hands its rule to the next occurrence when it's checked off.
-      if (done && task.recurrence) {
-        await get().batch('Complete task', async () => {
-          const today = todayYmd();
-          const next = nextOccurrence(task.recurrence!, task.scheduled_date ?? today, today);
-          // Snapshot the original too, so undo reopens it with its rule (not just the new copy).
-          record('Complete task', [id]);
-          await patch(id, { is_completed: true, completed_at: new Date().toISOString(), recurrence: null });
-          const { id: _id, created_at: _c, updated_at: _u, ...rest } = task;
-          await get().addTask(task.title, {
-            ...rest,
-            is_completed: false,
-            completed_at: null,
-            scheduled_date: next,
-            due_date: null,
-          });
-        });
+      // A repeating task hands its rule to the next occurrence when it's checked off. A rule
+      // this version can't read (from a newer one) stays on the task, which just completes.
+      const today = todayYmd();
+      const next =
+        done && task.recurrence ? nextOccurrence(task.recurrence, task.scheduled_date ?? today, today) : null;
+      if (next) {
+        // The next occurrence gets the checklist, unchecked; undo removes those copies again.
+        const nextId = derivedId(id, 'next');
+        let copies: string[] = [];
+        const removeCopies = () => copies.forEach((c) => useSubtaskStore.getState().remove(c));
+        await get().batch(
+          'Complete task',
+          async () => {
+            // Snapshot the original too, so undo reopens it with its rule (not just the new copy).
+            record('Complete task', [id]);
+            await patch(id, { is_completed: true, completed_at: new Date().toISOString(), recurrence: null });
+            const { id: _id, created_at: _c, updated_at: _u, ...rest } = task;
+            await get().addTask(task.title, {
+              ...rest,
+              // From the completed task's id, so two devices completing it make one next occurrence.
+              id: nextId,
+              is_completed: false,
+              completed_at: null,
+              scheduled_date: next,
+              due_date: null,
+            });
+            copies = useSubtaskStore
+              .getState()
+              .copy(id, nextId)
+              .map((c) => c.id);
+          },
+          removeCopies,
+        );
         return;
       }
 

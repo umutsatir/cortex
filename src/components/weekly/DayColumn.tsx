@@ -16,6 +16,8 @@ import { minutesToTime } from '../../lib/time';
 import { addTaskFromText, parseInput } from '../../lib/actions';
 import { ParsePreview } from '../common/ParsePreview';
 import { SmartInput } from '../common/SmartInput';
+import { repeatsOnDay } from '../../lib/recurrence';
+import { RepeatGhostCard } from './RepeatGhostCard';
 
 const EVENTS_SHOWN = 3;
 
@@ -140,6 +142,8 @@ export function DayColumn({ date, last = false }: Props) {
   const locale = useDateLocale();
 
   const tasks = useTaskStore(useShallow((s) => s.tasks.filter((task) => task.scheduled_date === dateStr)));
+  // Coming occurrences of repeating tasks; not counted in the day's progress.
+  const repeats = useTaskStore(useShallow((s) => repeatsOnDay(s.tasks, dateStr, s.today)));
 
   const events = useDayEvents(dateStr);
   const { setNodeRef, isOver } = useDroppable({ id: `day__${dateStr}` });
@@ -207,8 +211,11 @@ export function DayColumn({ date, last = false }: Props) {
             <TaskItem key={task.id} task={task} />
           ))}
         </AnimatePresence>
+        {repeats.map((task) => (
+          <RepeatGhostCard key={`${task.id}@${dateStr}`} task={task} />
+        ))}
         <div
-          className={`transition-opacity duration-200 ${tasks.length || events.length ? 'opacity-0 group-hover/day:opacity-100 focus-within:opacity-100' : 'opacity-60 group-hover/day:opacity-100'}`}
+          className={`transition-opacity duration-200 ${tasks.length || events.length || repeats.length ? 'opacity-0 group-hover/day:opacity-100 focus-within:opacity-100' : 'opacity-60 group-hover/day:opacity-100'}`}
         >
           <InlineAdd dateStr={dateStr} />
         </div>
