@@ -20,5 +20,14 @@ export function createSqlSettingsRepo(getDb: () => Promise<SqlDb>, log: ChangeLo
       );
       await log.record('setting', key, { value: JSON.parse(value) as unknown });
     },
+
+    setDefault: async (key, value) => {
+      const db = await getDb();
+      // The epoch date makes the first sync upload it with the lowest possible time (see `prepareSync`).
+      await db.execute(
+        "INSERT INTO settings (key, value, updated_at) VALUES ($1, $2, '1970-01-01T00:00:00.000Z') ON CONFLICT(key) DO NOTHING",
+        [key, value],
+      );
+    },
   };
 }

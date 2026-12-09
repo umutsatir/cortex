@@ -3,6 +3,7 @@ import type { Label } from '../types';
 import { createLabelRepo } from '../lib/db';
 import { LEGACY_LABELS_KEY, parseLegacyLabels, type LabelRepo } from '../lib/labelRepo';
 import { reportStorageError, SAVE_FAILED } from './storageError';
+import { mergeById } from './mergeById';
 
 export type { Label };
 
@@ -26,6 +27,8 @@ interface LabelStore {
   deleteLabel: (id: string) => void;
   /** Adds labels as given, keeping their ids (import). */
   putLabels: (labels: Label[]) => void;
+  /** Reads `ids` again after another device changed them (see `taskStore.refresh`). */
+  refresh: (ids: string[]) => Promise<void>;
 }
 
 /** Writes in the background; on failure the in-memory change stays and the user is told. */
@@ -59,6 +62,16 @@ export const useLabelStore = create<LabelStore>((set) => ({
   deleteLabel: (id) => {
     set((s) => ({ labels: s.labels.filter((l) => l.id !== id) }));
     void persist(repo.delete(id));
+  },
+
+  refresh: async (ids) => {
+    try {
+      const want = new Set(ids);
+      const fresh = (await repo.getAll()).filter((l) => want.has(l.id));
+      set((s) => ({ labels: mergeById(s.labels, want, fresh) }));
+    } catch (e) {
+      reportStorageError('Couldn’t load your labels.', e);
+    }
   },
 
   putLabels: (labels) => {
