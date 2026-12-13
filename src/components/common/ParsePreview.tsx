@@ -4,7 +4,8 @@ import type { ParsedTask } from '../../lib/parseTask';
 import { useT } from '../../hooks/useT';
 import { useDateLocale } from '../../hooks/useDateLocale';
 import { useGeneralStore } from '../../store/generalStore';
-import { useLabelStore, labelSlug } from '../../store/labelStore';
+import { useLabelStore } from '../../store/labelStore';
+import { findLabelByName } from '../../lib/labelNames';
 import { formatDuration, formatTimeStr } from '../../lib/format';
 import { toYmd, todayYmd } from '../../lib/date';
 import { tokenColor, tokenInk, tokenWash } from './tokenColors';
@@ -135,8 +136,7 @@ export function ParsePreview({ parsed, compact = false }: { parsed: ParsedTask |
     });
   }
   if (parsed.labelName) {
-    const slug = labelSlug(parsed.labelName);
-    const existing = labels.find((l) => labelSlug(l.name) === slug);
+    const existing = findLabelByName(labels, parsed.labelName);
     chips.push({
       key: 'label',
       icon: <span>#</span>,
