@@ -1,3 +1,4 @@
+mod account;
 mod backup;
 mod caldav;
 #[cfg(desktop)]
@@ -7,6 +8,7 @@ mod quick;
 mod events;
 mod google;
 mod ical;
+mod loopback;
 mod secrets;
 
 /// Removes whatever credential is stored for an integration account.
@@ -30,6 +32,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(google::TokenCache::default())
+        .manage(account::PendingSignIn::default())
         .setup(|app| {
             use tauri::Manager;
             secrets::init(app.path().app_data_dir()?);
@@ -39,6 +42,11 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             integration_forget,
+            account::account_storage_get,
+            account::account_storage_set,
+            account::account_storage_remove,
+            account::account_browser_sign_in,
+            account::account_cancel_sign_in,
             backup::backup_save,
             backup::backup_open,
             caldav::caldav_connect,

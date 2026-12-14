@@ -16,11 +16,11 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 use tokio::sync::Notify;
 
 use crate::events::{auth_err, CalEvent, EventsResult, AUTH_ERR};
+use crate::loopback;
 use crate::secrets;
 
 // Desktop OAuth clients cannot keep a secret; Google documents that it is embedded in
@@ -66,60 +66,6 @@ fn random_token(bytes: usize) -> String {
 
 pub fn account_id(email: &str) -> String {
     format!("google:{}", email.trim().to_lowercase())
-}
-
-// ── Loopback redirect ─────────────────────────────────────────────────────────
-
-const DONE_PAGE: &str = r#"<!doctype html><html><head><meta charset="utf-8"><title>Cortex</title>
-<style>body{font:15px -apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;color:#333}</style>
-</head><body><div style="text-align:center"><h2>Cortex</h2><p>You can close this tab and return to Cortex.<br>Bu sekmeyi kapatıp Cortex'e dönebilirsiniz.</p></div></body></html>"#;
-
-async fn respond(stream: &mut tokio::net::TcpStream, status: &str, body: &str) {
-    let resp = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    );
-    let _ = stream.write_all(resp.as_bytes()).await;
-    let _ = stream.shutdown().await;
-}
-
-/// Waits for Google's redirect to the loopback server and returns the auth code.
-async fn wait_for_code(listener: &TcpListener, expected_state: &str) -> Result<String, String> {
-    loop {
-        let (mut stream, _) = listener.accept().await.map_err(|e| e.to_string())?;
-        let mut buf = vec![0u8; 8192];
-        let mut len = 0;
-        while len < buf.len() {
-            let n = stream.read(&mut buf[len..]).await.map_err(|e| e.to_string())?;
-            if n == 0 {
-                break;
-            }
-            len += n;
-            if buf[..len].windows(4).any(|w| w == b"\r\n\r\n") {
-                break;
-            }
-        }
-        let req = String::from_utf8_lossy(&buf[..len]);
-        let path = req.lines().next().and_then(|l| l.split_whitespace().nth(1)).unwrap_or("/");
-        let Ok(url) = url::Url::parse(&format!("http://127.0.0.1{path}")) else {
-            respond(&mut stream, "400 Bad Request", "").await;
-            continue;
-        };
-        let q: HashMap<String, String> = url.query_pairs().into_owned().collect();
-
-        if let Some(err) = q.get("error") {
-            respond(&mut stream, "200 OK", DONE_PAGE).await;
-            return Err(if err == "access_denied" { "Google sign-in was cancelled".into() } else { format!("Google sign-in failed: {err}") });
-        }
-        match (q.get("code"), q.get("state")) {
-            (Some(code), Some(state)) if state == expected_state => {
-                respond(&mut stream, "200 OK", DONE_PAGE).await;
-                return Ok(code.clone());
-            }
-            // favicon requests, stray hits, or a stale tab from an older attempt
-            _ => respond(&mut stream, "404 Not Found", "").await,
-        }
-    }
 }
 
 // ── Tokens ────────────────────────────────────────────────────────────────────
@@ -342,7 +288,7 @@ pub async fn google_connect(app: AppHandle, cache: State<'_, TokenCache>) -> Res
     app.opener().open_url(auth_url.as_str(), None::<&str>).map_err(|e| e.to_string())?;
 
     let code = tokio::select! {
-        r = wait_for_code(&listener, &state) => r,
+        r = loopback::wait_for_code(&listener, &state, "Google") => r,
         _ = cancel.notified() => Err("Google sign-in was cancelled".to_string()),
         _ = tokio::time::sleep(LOGIN_TIMEOUT) => Err("Google sign-in timed out".to_string()),
     };

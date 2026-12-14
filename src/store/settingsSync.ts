@@ -10,6 +10,8 @@ import { reportStorageError, SAVE_FAILED } from './storageError';
 let repo: SettingsRepo = createSettingsRepo();
 let stopWriting: (() => void) | null = null;
 let loads = 0;
+/** Set while pulled settings go into the store, so they aren't written back as local edits. */
+let applyingPulled = false;
 
 /** Swaps the storage and stops writing to the old one (tests use a fresh in-memory repo). */
 export function setSettingsRepo(next: SettingsRepo) {
@@ -32,8 +34,12 @@ export async function loadSettings(): Promise<void> {
   try {
     const current = useGeneralStore.getState();
     const stored = readSettings(await repo.getAll(), SYNCED_SETTINGS, current);
+    const defaults = useGeneralStore.getInitialState();
     for (const key of SYNCED_SETTINGS.filter((k) => !(k in stored))) {
-      await repo.set(key, JSON.stringify(current[key]));
+      // Still the default: stored as one, so it never beats a choice made on another device.
+      // Anything else came from the user (saved by a version before 0.8) and counts as an edit.
+      const value = JSON.stringify(current[key]);
+      await (current[key] === defaults[key] ? repo.setDefault(key, value) : repo.set(key, value));
     }
     useGeneralStore.setState(stored);
   } catch (e) {
@@ -41,6 +47,21 @@ export async function loadSettings(): Promise<void> {
   }
   if (run !== loads) return;
   stopWriting = useGeneralStore.subscribe((next, prev) => {
+    if (applyingPulled) return;
     for (const [key, value] of changedSettings(SYNCED_SETTINGS, prev, next)) void write(key, value);
   });
+}
+
+/** Puts settings another device changed (already in the database) into the store, only `keys`. */
+export async function refreshSettings(keys: string[]): Promise<void> {
+  try {
+    const rows = (await repo.getAll()).filter((r) => keys.includes(r.key));
+    const stored = readSettings(rows, SYNCED_SETTINGS, useGeneralStore.getState());
+    applyingPulled = true;
+    useGeneralStore.setState(stored);
+  } catch (e) {
+    reportStorageError('Couldn’t load your settings.', e);
+  } finally {
+    applyingPulled = false;
+  }
 }

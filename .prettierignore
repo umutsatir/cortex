@@ -4,3 +4,7 @@ src-tauri
 pnpm-lock.yaml
 CHANGELOG.md
 .claude
+# Written by the Supabase CLI
+supabase/.temp
+supabase/.branches
+supabase/config.jsonc

@@ -21,6 +21,21 @@ const SECTIONS: SectionDef[] = [
     ),
   },
   {
+    id: 'account',
+    labelKey: 'Account',
+    icon: (
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <circle cx="7" cy="5" r="2.5" stroke="currentColor" strokeWidth="1.2" />
+        <path
+          d="M2.5 12.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
     id: 'plan',
     labelKey: 'Plan',
     icon: (

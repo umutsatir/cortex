@@ -11,6 +11,7 @@ import { createWrites, taskRepo } from './tasks/writes';
 import { reportStorageError } from './storageError';
 import { useSubtaskStore } from './subtaskStore';
 import type { TaskStore } from './tasks/types';
+import { keepSelection, mergeById } from './mergeById';
 
 export const useTaskStore = create<TaskStore>((set, get) => {
   const writes = createWrites(set, get);
@@ -31,6 +32,19 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       } catch (e) {
         reportStorageError('Couldn’t load your tasks.', e);
         set({ initialized: true });
+      }
+    },
+
+    refresh: async (ids) => {
+      try {
+        const want = new Set(ids);
+        const fresh = (await taskRepo().getAll()).filter((t) => want.has(t.id));
+        set((s) => ({
+          tasks: mergeById(s.tasks, want, fresh),
+          selectedTaskId: keepSelection(s.selectedTaskId, want, fresh),
+        }));
+      } catch (e) {
+        reportStorageError('Couldn’t load your tasks.', e);
       }
     },
 
