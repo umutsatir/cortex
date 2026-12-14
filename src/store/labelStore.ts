@@ -3,6 +3,7 @@ import type { Label } from '../types';
 import { createLabelRepo } from '../lib/db';
 import { LEGACY_LABELS_KEY, parseLegacyLabels, type LabelRepo } from '../lib/labelRepo';
 import { reportStorageError, SAVE_FAILED } from './storageError';
+import { findLabelByName, labelSlug } from '../lib/labelNames';
 
 export type { Label };
 
@@ -72,12 +73,9 @@ export function getLabelById(id: string | null): Label | null {
   return useLabelStore.getState().labels.find((l) => l.id === id) ?? null;
 }
 
-/** How a label is written after "#": lower case, spaces as dashes ("Deep work" → "deep-work"). */
-export function labelSlug(name: string): string {
-  return name.trim().toLocaleLowerCase('tr').replace(/\s+/g, '-');
-}
+export { labelSlug };
 
+/** The label "#slug" means. When names differ only in case, the exact spelling wins. */
 export function findLabelBySlug(slug: string): Label | null {
-  const want = labelSlug(slug);
-  return useLabelStore.getState().labels.find((l) => labelSlug(l.name) === want) ?? null;
+  return findLabelByName(useLabelStore.getState().labels, slug);
 }

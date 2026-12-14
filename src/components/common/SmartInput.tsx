@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ParsedTask } from '../../lib/parseTask';
-import { useLabelStore, labelSlug, type Label } from '../../store/labelStore';
+import { useLabelStore, type Label } from '../../store/labelStore';
+import { labelKey, labelSlug } from '../../lib/labelNames';
 import { useT } from '../../hooks/useT';
 import { tokenColor, tokenInk, tokenWash } from './tokenColors';
 
@@ -30,12 +31,12 @@ function hashQuery(value: string, caret: number): { start: number; end: number; 
 }
 
 function matchLabels(labels: Label[], query: string): Label[] {
-  const q = labelSlug(query);
+  const q = labelKey(query);
   return labels
-    .filter((l) => labelSlug(l.name).includes(q))
+    .filter((l) => labelKey(l.name).includes(q))
     .sort(
       (a, b) =>
-        Number(!labelSlug(a.name).startsWith(q)) - Number(!labelSlug(b.name).startsWith(q)) ||
+        Number(!labelKey(a.name).startsWith(q)) - Number(!labelKey(b.name).startsWith(q)) ||
         a.name.localeCompare(b.name),
     )
     .slice(0, MAX_SUGGESTIONS);

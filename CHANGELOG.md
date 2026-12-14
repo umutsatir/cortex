@@ -4,6 +4,16 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.8.1 — 2026-12-14
+
+### Fixed
+- **Tags find labels with a capital I.** Typing "#inbox" in quick add made a second, lowercase "inbox" next to your "Inbox" label (the same for "Ideas", "Iş" and others). It now uses the label you have, and the label picker no longer offers to make a copy that differs only in case.
+
+---
+
+### Düzeltmeler
+- **Etiketler büyük I harfiyle de bulunuyor.** Hızlı eklemede "#inbox" yazınca "Inbox" etiketinin yanına küçük harfli ikinci bir "inbox" oluşuyordu ("Ideas", "Iş" ve diğerlerinde de aynısı). Artık var olan etiketi kullanıyor; etiket seçici de sadece büyük-küçük harfle ayrılan bir kopya oluşturmayı önermiyor.
+
 ## v0.8.0 — 2026-12-09
 
 ### New

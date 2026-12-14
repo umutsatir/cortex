@@ -73,6 +73,13 @@ describe('addTaskFromText', () => {
     expect(useLabelStore.getState().labels).toHaveLength(1);
   });
 
+  it('reuses a capitalised label whatever case the tag is typed in', async () => {
+    const inbox = useLabelStore.getState().addLabel('Inbox', '#000000');
+    expect((await addTaskFromText('Sort mail #inbox'))?.label).toBe(inbox.id);
+    expect((await addTaskFromText('Sort mail #INBOX'))?.label).toBe(inbox.id);
+    expect(useLabelStore.getState().labels).toHaveLength(1);
+  });
+
   it('new labels cycle through the preset colors', async () => {
     useLabelStore.getState().addLabel('a', '#000000');
     await addTaskFromText('X #fresh');
