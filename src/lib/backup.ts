@@ -1,6 +1,7 @@
 // Backups: everything the user made, as one JSON file they keep. Free on every plan, since
 // it's their data. Importing only adds and updates; it never deletes anything.
 import type { Label, Subtask, Task } from '../types';
+import { sameLabelName } from './labelNames';
 
 export const BACKUP_FORMAT = 'cortex-backup';
 /** Bump when the file's shape changes, and keep reading the older versions. */
@@ -139,8 +140,6 @@ export interface ImportPlan {
   subtasks: Subtask[];
 }
 
-const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
-
 /**
  * Merges a backup into what's here: missing rows are added, a task in both keeps whichever was
  * edited last, and nothing is removed. A backup label with the name of one here becomes that
@@ -151,7 +150,7 @@ export function planImport(current: Omit<BackupData, 'settings'>, backup: Backup
   const labels: Label[] = [];
   for (const label of backup.labels) {
     const match =
-      current.labels.find((l) => l.id === label.id) ?? current.labels.find((l) => sameName(l.name, label.name));
+      current.labels.find((l) => l.id === label.id) ?? current.labels.find((l) => sameLabelName(l.name, label.name));
     if (match) labelIds.set(label.id, match.id);
     else labels.push(label);
   }
