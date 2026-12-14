@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
 import { useLabelStore, PRESET_COLORS, type Label } from '../../store/labelStore';
+import { labelKey, sameLabelName } from '../../lib/labelNames';
 import { useT } from '../../hooks/useT';
 import { useDismiss } from '../../hooks/useDismiss';
 import { CloseIcon } from '../ui/icons';
@@ -27,8 +28,8 @@ export function LabelPicker({ anchorEl, selectedId, onSelect, onClose }: Props) 
 
   useDismiss(pickerRef, anchorEl, onClose);
 
-  const filtered = labels.filter((l) => l.name.toLowerCase().includes(query.toLowerCase()));
-  const exactMatch = labels.find((l) => l.name.toLowerCase() === query.trim().toLowerCase());
+  const filtered = labels.filter((l) => labelKey(l.name).includes(labelKey(query)));
+  const exactMatch = labels.find((l) => sameLabelName(l.name, query));
   const showCreate = query.trim() && !exactMatch;
 
   function handleCreate() {
