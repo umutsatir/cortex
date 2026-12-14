@@ -5,6 +5,7 @@ import type { SyncLocal } from './syncEngine';
 import { decodeHlc, encodeHlc } from './hlc';
 import { deviceId } from './sqlChangeLog';
 import type { SqlDb } from './sqlDb';
+import { labelKey } from './labelNames';
 
 /** The fields sync may write, per entity; others (from a newer version) are kept but not applied. */
 const FIELDS: Record<Exclude<Entity, 'setting'>, readonly string[]> = {
@@ -157,9 +158,6 @@ export async function applyRemote(db: SqlDb, changes: Change[], now = new Date()
   return touched;
 }
 
-/** How label names compare: case, surrounding spaces and inner spacing don't count. */
-const labelName = (name: string) => name.trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
-
 /**
  * Makes labels with the same name one label: the same "Work" made on two devices before they
  * synced. Every device picks the same survivor (the smallest id), so they all agree without
@@ -180,7 +178,7 @@ export async function mergeDuplicateLabels(
   const groups = new Map<string, string[]>();
   for (const l of labels) {
     if (!l.name.trim()) continue; // not filled in yet by its pulled fields
-    groups.set(labelName(l.name), [...(groups.get(labelName(l.name)) ?? []), l.id]);
+    groups.set(labelKey(l.name), [...(groups.get(labelKey(l.name)) ?? []), l.id]);
   }
   for (const ids of groups.values()) {
     if (ids.length < 2) continue;
