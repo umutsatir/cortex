@@ -85,10 +85,13 @@ export const useTaskStore = create<TaskStore>((set, get) => {
       const done = !task.is_completed;
 
       // A repeating task hands its rule to the next occurrence when it's checked off. A rule
-      // this version can't read (from a newer one) stays on the task, which just completes.
+      // this version can't read (from a newer one) stays on the task, which just completes, and
+      // so does the last occurrence before its due date: the due date ends the series.
       const today = todayYmd();
       const next =
-        done && task.recurrence ? nextOccurrence(task.recurrence, task.scheduled_date ?? today, today) : null;
+        done && task.recurrence
+          ? nextOccurrence(task.recurrence, task.scheduled_date ?? today, today, task.due_date)
+          : null;
       if (next) {
         // The next occurrence gets the checklist, unchecked; undo removes those copies again.
         const nextId = derivedId(id, 'next');
@@ -108,7 +111,6 @@ export const useTaskStore = create<TaskStore>((set, get) => {
               is_completed: false,
               completed_at: null,
               scheduled_date: next,
-              due_date: null,
             });
             copies = useSubtaskStore
               .getState()
