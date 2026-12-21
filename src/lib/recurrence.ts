@@ -98,14 +98,21 @@ function step(rule: RepeatRule, d: Date): Date {
 /**
  * The date of the next occurrence after `base` (`YYYY-MM-DD`) that is not in the past:
  * completing today's daily task gives tomorrow, completing an overdue one gives today.
- * Null when the rule can't be read.
+ * Null when the rule can't be read, or when the next one would fall after `until` (the
+ * task's due date: it ends the series).
  */
-export function nextOccurrence(rule: Recurrence | string, base: string, today: string): string | null {
+export function nextOccurrence(
+  rule: Recurrence | string,
+  base: string,
+  today: string,
+  until: string | null = null,
+): string | null {
   const parsed = parseRule(rule);
   if (!parsed) return null;
   let d = step(parsed, parseISO(base));
   while (toYmd(d) < today) d = step(parsed, d);
-  return toYmd(d);
+  const next = toYmd(d);
+  return until && next > until ? null : next;
 }
 
 /** Steps to look ahead before giving up (a daily task about a year out). */
@@ -117,6 +124,8 @@ const LOOKAHEAD = 400;
  */
 export function repeatsOn(task: Task, date: string, today: string): boolean {
   if (task.is_completed || !task.scheduled_date || date <= task.scheduled_date) return false;
+  // The due date ends the series.
+  if (task.due_date && date > task.due_date) return false;
   const rule = parseRule(task.recurrence);
   if (!rule) return false;
   // The first one as `nextOccurrence` gives it: never before today.

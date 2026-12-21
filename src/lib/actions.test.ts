@@ -176,6 +176,30 @@ describe('overdueTasks / moveOverdueToToday', () => {
     expect(byId('yesterday-rep')?.scheduled_date).toBe('2026-11-25');
   });
 
+  it('repeating tasks keep their rhythm: they land on their next occurrence, not on today', async () => {
+    seed(
+      // Tuesdays; today is a Thursday, so the next one is Dec 1.
+      makeTask({ id: 'tue', scheduled_date: '2026-11-17', recurrence: 'week:1:2' }),
+      // Mon/Thu: Nov 26 (today) is one of its days.
+      makeTask({ id: 'mon-thu', scheduled_date: '2026-11-16', recurrence: 'week:1:1,4' }),
+      makeTask({ id: 'plain', scheduled_date: '2026-11-20' }),
+    );
+    await moveOverdueToToday();
+    expect(byId('tue')?.scheduled_date).toBe('2026-12-01');
+    expect(byId('mon-thu')?.scheduled_date).toBe(TODAY);
+    expect(byId('plain')?.scheduled_date).toBe(TODAY);
+    expect(toastTexts()).toEqual(['2 tasks moved to today, 1 repeating tasks moved to their next day']);
+
+    await store().undo();
+    expect(byId('tue')?.scheduled_date).toBe('2026-11-17');
+  });
+
+  it('a repeating task past its due date has no next day: it goes to today', async () => {
+    seed(makeTask({ id: 'ended', scheduled_date: '2026-11-17', recurrence: 'week:1:2', due_date: '2026-11-24' }));
+    await moveOverdueToToday();
+    expect(byId('ended')?.scheduled_date).toBe(TODAY);
+  });
+
   it('does nothing (no toast, no dismissal) when nothing is overdue', async () => {
     seed(makeTask({ scheduled_date: TODAY }));
     await moveOverdueToToday();

@@ -4,6 +4,22 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.8.2 — 2026-12-21
+
+### Improved
+- **A due date ends a repeating task.** Give a repeating task a due date and it stops repeating after it: the last repeat lands on the due date, and the week and month views stop showing faded repeats past it. The detail panel says so under the due date.
+
+### Fixed
+- **"Move to today" keeps repeating tasks on their rhythm.** A missed Tuesday/Thursday task used to be pulled onto Monday. It now skips the days it missed and moves to its next repeat; the message tells you how many went where.
+
+---
+
+### İyileştirmeler
+- **Son tarih, tekrarlayan görevi bitiriyor.** Tekrarlayan bir göreve son tarih verirsen, o tarihten sonra tekrarlamıyor: son tekrar son tarihe düşüyor, haftalık ve aylık görünüm de o tarihten sonrası için soluk tekrarları göstermiyor. Detay paneli bunu son tarihin altında söylüyor.
+
+### Düzeltmeler
+- **"Bugüne taşı" tekrarlayan görevlerin ritmini koruyor.** Kaçırılan bir salı/perşembe görevi eskiden pazartesiye çekiliyordu. Artık kaçırdığı günleri atlayıp bir sonraki tekrarına taşınıyor; mesaj kaç görevin nereye gittiğini söylüyor.
+
 ## v0.8.1 — 2026-12-14
 
 ### Fixed
