@@ -345,7 +345,7 @@ describe('taskStore: toggleComplete', () => {
       scheduled_date: next,
       is_completed: false,
       completed_at: null,
-      due_date: null,
+      due_date: '2026-12-31', // kept: it ends the series
       priority: 'high',
       label: 'lbl',
       notes: 'n',
@@ -356,6 +356,26 @@ describe('taskStore: toggleComplete', () => {
       created_at: NOW.toISOString(),
     });
     expect(store().undoStack.map((e) => e.label)).toEqual(['Complete task']);
+  });
+
+  it('the due date ends a repeating task: the last occurrence before it just completes', async () => {
+    seed(makeTask({ id: 'r', recurrence: 'daily', scheduled_date: TODAY, due_date: '2026-11-27' }));
+    await store().toggleComplete('r');
+    // Tomorrow is the due date itself, so it still comes once more...
+    const last = tasks().find((x) => x.id !== 'r');
+    expect(last).toMatchObject({ scheduled_date: '2026-11-27', recurrence: 'daily', due_date: '2026-11-27' });
+
+    // ...and completing that one on the due date ends the series.
+    await store().toggleComplete(last!.id);
+    expect(tasks()).toHaveLength(2);
+    expect(byId(last!.id)).toMatchObject({ is_completed: true });
+  });
+
+  it('an overdue repeating task past its due date does not come back when completed', async () => {
+    seed(makeTask({ id: 'r', recurrence: 'daily', scheduled_date: '2026-11-20', due_date: '2026-11-22' }));
+    await store().toggleComplete('r');
+    expect(tasks()).toHaveLength(1);
+    expect(byId('r')).toMatchObject({ is_completed: true });
   });
 
   it('a repeating task without a date counts from today', async () => {

@@ -14,6 +14,7 @@ import { planDay } from './planDay';
 import { eventsForDay } from './calendarEvents';
 import { minutesToTime, timeToMinutes, SLOT_MIN } from './time';
 import { todayYmd } from './date';
+import { nextOccurrence } from './recurrence';
 import type { Subtask, Task } from '../types';
 import { inScope, suggestQuadrant } from './eisenhower';
 import { shiftWeek } from './weeklyReview';
@@ -93,18 +94,32 @@ export function overdueTasks(tasks: Task[], today: string): Task[] {
   return tasks.filter((x) => !x.is_completed && x.scheduled_date !== null && x.scheduled_date < today);
 }
 
+/**
+ * Where an overdue task goes on rollover: today, except a repeating task, which skips the
+ * days it missed and lands on its next occurrence (a Tue/Thu task on a Monday goes to Tuesday,
+ * not Monday, so its rhythm survives). Same rule as completing an overdue repeating task.
+ * One whose series has ended (past its due date) has no next day, so it goes to today.
+ */
+export function rolloverDate(task: Task, today: string): string {
+  if (!task.recurrence || !task.scheduled_date) return today;
+  return nextOccurrence(task.recurrence, task.scheduled_date, today, task.due_date) ?? today;
+}
+
 export async function moveOverdueToToday() {
   const s = useTaskStore.getState();
   const today = todayYmd();
   const list = overdueTasks(s.tasks, today);
   if (!list.length) return;
+  const targets = list.map((x) => ({ id: x.id, date: rolloverDate(x, today) }));
   await s.batch('Move to today', async () => {
-    for (const x of list) {
-      await s.updateTask(x.id, { scheduled_date: today, timebox_start: null, timebox_end: null });
+    for (const { id, date } of targets) {
+      await s.updateTask(id, { scheduled_date: date, timebox_start: null, timebox_end: null });
     }
   });
   useGeneralStore.getState().dismissRollover(today);
-  toast(`${list.length} ${t('tasks moved to today')}`, {
+  const later = targets.filter((x) => x.date !== today).length;
+  const text = `${list.length - later} ${t('tasks moved to today')}`;
+  toast(later ? `${text}, ${later} ${t('repeating tasks moved to their next day')}` : text, {
     label: t('Undo'),
     run: () => {
       void undoLast();

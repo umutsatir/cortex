@@ -11,6 +11,14 @@ import {
 import { makeTask } from '../test/stores';
 import type { Task } from '../types';
 
+describe('nextOccurrence until', () => {
+  it('is null when the next one falls after the end date, inclusive of the end date itself', () => {
+    expect(nextOccurrence('daily', '2026-11-26', '2026-11-26', '2026-11-27')).toBe('2026-11-27');
+    expect(nextOccurrence('daily', '2026-11-27', '2026-11-26', '2026-11-27')).toBeNull();
+    expect(nextOccurrence('daily', '2026-11-26', '2026-11-26', null)).toBe('2026-11-27');
+  });
+});
+
 describe('nextOccurrence', () => {
   it('moves forward one step from today', () => {
     expect(nextOccurrence('daily', '2026-11-26', '2026-11-26')).toBe('2026-11-27');
@@ -108,6 +116,13 @@ describe('repeatsOn', () => {
     expect(repeatsOn(weekly, '2026-11-09', today)).toBe(false);
     expect(repeatsOn(weekly, '2026-11-30', today)).toBe(true);
     expect(repeatsOn(weekly, '2026-12-07', today)).toBe(true);
+  });
+
+  it('stops after the due date', () => {
+    const limited = task({ due_date: '2026-11-29' });
+    expect(repeatsOn(limited, '2026-11-29', today)).toBe(true);
+    expect(repeatsOn(limited, '2026-11-30', today)).toBe(false);
+    expect(repeatsOn(limited, '2026-12-31', today)).toBe(false);
   });
 
   it('nothing for done, unscheduled, plain or unreadable tasks', () => {
