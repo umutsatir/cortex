@@ -366,6 +366,7 @@ const dict: Record<Lang, Record<string, string>> = {
     'Update available': 'Güncelleme var',
     Install: 'Yükle',
     'Downloading update…': 'Güncelleme indiriliyor…',
+    'Update failed. Try again.': 'Güncelleme başarısız oldu. Tekrar dene.',
     'Update installed — relaunching…': 'Güncelleme yüklendi — yeniden başlatılıyor…',
     '{n}d overdue': '{n}g gecikmiş',
     'Due in {n}d': 'Bitiş: {n}g',
