@@ -4,6 +4,16 @@ Every release, in English and Turkish. The release notes on GitHub (and in the i
 
 Her sürüm, İngilizce ve Türkçe. GitHub'daki (ve uygulama içi güncellemedeki) sürüm notları, çıkan sürümün bölümünden alınır.
 
+## v0.8.3 — 2026-12-24
+
+### Fixed
+- **Updating no longer breaks when you switch apps.** Pressing Install and then coming back to Cortex used to bring the "Update available" bubble back while the download was running, and pressing Install again failed. The download now carries on, and if an update fails you get a message and can try again.
+
+---
+
+### Düzeltmeler
+- **Başka uygulamaya geçince güncelleme bozulmuyor.** Install'a basıp Cortex'e geri dönünce, indirme sürerken "Güncelleme var" baloncuğu tekrar çıkıyor ve yeniden Install'a basınca hata veriyordu. Artık indirme kesintisiz sürüyor; güncelleme başarısız olursa mesaj çıkıyor ve tekrar deneyebiliyorsun.
+
 ## v0.8.2 — 2026-12-21
 
 ### Improved
